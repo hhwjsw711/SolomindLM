@@ -40,9 +40,10 @@ export function buildHomePrerenderBody(): string {
 
   return `    <main>\n      <article data-seo-prerender="true" id="seo-prerender-content">
       <header>
+        <p>Better Memory</p>
         <h1>AI Study &amp; Research Assistant for Your PDFs</h1>
         <p>AI that makes you think, not thinks for you.</p>
-        <p>${escapeHtml(SEO_DEFAULT_DESCRIPTION)}</p>
+        <p>Better Memory is an AI study and research workspace for students and researchers. ${escapeHtml(SEO_DEFAULT_DESCRIPTION)}</p>
       </header>
       <section aria-labelledby="seo-prerender-resources">
         <h2 id="seo-prerender-resources">Explore Better Memory</h2>
@@ -60,6 +61,10 @@ ${toolLinks}
       <section aria-labelledby="seo-prerender-faq">
         <h2 id="seo-prerender-faq">Frequently asked questions</h2>
 ${faqItems}
+      </section>
+      <section aria-labelledby="seo-prerender-google-api">
+        <h2 id="seo-prerender-google-api">About Better Memory and Google API compliance</h2>
+        <p>Better Memory uses Google Sign-In solely for account authentication and user-initiated study document workflows, in accordance with the Google APIs Terms of Service and the Google API Services User Data Policy (including Limited Use requirements). Better Memory is a document-grounded study and research tool; it does not generate, edit, host, or distribute AI-generated non-consensual intimate imagery (AI NCII) and does not use Google APIs for AI NCII.</p>
       </section>
       <footer>
         <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>

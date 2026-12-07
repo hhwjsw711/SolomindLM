@@ -124,9 +124,27 @@ export const Footer: React.FC = () => {
           </FooterLinkColumn>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-border/50 pt-8 font-sans text-sm text-muted-foreground sm:flex-row sm:justify-between">
-          <p>Copyright &copy; {currentYear} Better Memory. All rights reserved.</p>
-          <p>Made for people who'd rather understand it.</p>
+        <div className="mt-14 space-y-3 border-t border-border/50 pt-8 font-sans text-sm text-muted-foreground">
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
+            <p>Copyright &copy; {currentYear} Better Memory. All rights reserved.</p>
+            <p>Made for people who'd rather understand it.</p>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground/85">
+            Better Memory is an AI study and research workspace for PDFs, notes, and academic
+            sources. Google Sign-In is used solely for user authentication in compliance with the
+            Google APIs Terms of Service and Google API Services User Data Policy (including Limited
+            Use requirements). Better Memory does not generate, edit, host, or distribute
+            AI-generated non-consensual intimate imagery (AI NCII) and does not use Google APIs for
+            AI NCII. See our{" "}
+            <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">
+              Terms of Service
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </footer>

@@ -23,6 +23,13 @@ if (!fs.existsSync(indexPath)) {
 
 const templateHtml = fs.readFileSync(indexPath, "utf-8");
 
+// Preserve the clean Vite SPA shell (empty #root, no landing-page prerender HTML) for
+// authenticated/app routes (/home, /notebook/*, /sign-in, /billing) so refreshing them
+// never flashes the marketing landing page before React mounts.
+const appShellPath = path.join(distDir, "app.html");
+fs.writeFileSync(appShellPath, templateHtml, "utf-8");
+console.log(`[prerender-seo] Wrote clean app shell -> ${path.relative(distDir, appShellPath)}`);
+
 for (const page of getIndexablePublicSeoPages()) {
   let html = applySeoToHtml(templateHtml, SEO_BASE_URL, seoPageToHeadInput(page));
   const prerenderBody = buildPublicSeoPrerenderBody(page.path);

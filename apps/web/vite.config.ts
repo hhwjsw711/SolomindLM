@@ -55,8 +55,8 @@ function brandRuntimeHead(env: Record<string, string>) {
           tags.push(
             {
               tag: "script",
-              attrs: { src: "/gtag-init.js", "data-gtm-id": gaId },
-              injectTo: "head-prepend",
+              attrs: { defer: true, src: "/gtag-init.js", "data-gtm-id": gaId },
+              injectTo: "head",
             },
             {
               tag: "script",
@@ -64,7 +64,7 @@ function brandRuntimeHead(env: Record<string, string>) {
                 async: true,
                 src: `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gaId)}`,
               },
-              injectTo: "head-prepend",
+              injectTo: "head",
             }
           );
         } else {
@@ -75,12 +75,12 @@ function brandRuntimeHead(env: Record<string, string>) {
                 async: true,
                 src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`,
               },
-              injectTo: "head-prepend",
+              injectTo: "head",
             },
             {
               tag: "script",
-              attrs: { src: "/gtag-init.js", "data-ga-id": gaId },
-              injectTo: "head-prepend",
+              attrs: { defer: true, src: "/gtag-init.js", "data-ga-id": gaId },
+              injectTo: "head",
             }
           );
         }

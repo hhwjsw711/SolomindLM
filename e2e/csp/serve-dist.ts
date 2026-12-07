@@ -22,13 +22,13 @@ if (!existsSync(path.join(distDir, "index.html"))) {
 const vercelJson = path.resolve(repoRoot, "apps/web/vercel.json");
 const globalHeaders = vercelGlobalHeaders(vercelJson);
 
-// After `handle: filesystem`, vercel.json sends the SPA routes to /index.html and everything
-// else to 404.html with status 404. Vercel anchors each `src` pattern.
+// After `handle: filesystem`, vercel.json sends the SPA routes to /app.html or /index.html
+// and everything else to 404.html with status 404. Vercel anchors each `src` pattern.
 const routes = vercelRoutes(vercelJson);
 const spaRoutes = routes
   .slice(routes.findIndex((route) => route.handle === "filesystem") + 1)
-  .filter((route) => route.src && route.dest === "/index.html")
-  .map((route) => new RegExp(`^${route.src}$`));
+  .filter((route) => route.src && (route.dest === "/index.html" || route.dest === "/app.html"))
+  .map((route) => ({ pattern: new RegExp(`^${route.src}$`), dest: route.dest as string }));
 
 const contentTypes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -55,8 +55,9 @@ function resolveFile(urlPath: string): { file: string; status: number } | null {
     return { file: candidate, status: 200 };
   const asIndex = path.join(candidate, "index.html");
   if (existsSync(asIndex)) return { file: asIndex, status: 200 };
-  if (spaRoutes.some((route) => route.test(decoded))) {
-    return { file: path.join(distDir, "index.html"), status: 200 };
+  const matchedSpa = spaRoutes.find((route) => route.pattern.test(decoded));
+  if (matchedSpa) {
+    return { file: path.join(distDir, matchedSpa.dest.slice(1)), status: 200 };
   }
   const notFound = path.join(distDir, "404.html");
   return existsSync(notFound) ? { file: notFound, status: 404 } : null;
