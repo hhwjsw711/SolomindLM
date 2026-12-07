@@ -17,11 +17,11 @@ import { verifyTurnstileToken } from "./turnstile";
 function corsHeaders(origin: string | null): Record<string, string> {
   const allowed = allowedOrigins();
   return {
-    "Access-Control-Allow-Origin": origin && allowed.includes(origin) ? origin : allowed[0],
+    ...(origin && allowed.includes(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
-    Vary: "origin",
+    Vary: "Origin",
   };
 }
 

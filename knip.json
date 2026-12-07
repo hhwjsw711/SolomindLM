@@ -44,7 +44,7 @@
       ],
       "convex": false,
       "ignoreBinaries": ["conda"],
-      "ignoreDependencies": ["vite", "@langchain/openai"]
+      "ignoreDependencies": ["vite"]
     },
     "apps/web": {
       "entry": ["scripts/**/*.ts!", "src/test/mocks/**/*.ts"],

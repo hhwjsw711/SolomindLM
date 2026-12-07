@@ -109,7 +109,18 @@ describe("POST /tools/flashcards", () => {
       headers: { Origin: "http://localhost:5173" },
     });
     expect(res.status).toBe(204);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("http://localhost:5173");
     expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
+  });
+
+  test("omits Access-Control-Allow-Origin for disallowed origins", async () => {
+    const t = makeT();
+    const preflight = await t.fetch("/tools/flashcards", {
+      method: "OPTIONS",
+      headers: { Origin: "https://evil.example.com" },
+    });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
 
   test("400 on invalid JSON and on short text, without calling Turnstile", async () => {

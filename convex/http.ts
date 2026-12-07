@@ -20,14 +20,15 @@ auth.addHttpRoutes(http);
 // SITE_URL (single canonical origin) + CORS_EXTRA_ORIGINS — see convex/_lib/allowedOrigins.ts.
 const getCorsHeaders = (origin?: string | null): Record<string, string> => {
   const allowed = allowedOrigins();
-  const allowOrigin = origin && allowed.includes(origin) ? origin : allowed[0];
+  const isAllowed = Boolean(origin && allowed.includes(origin));
   return {
-    "Access-Control-Allow-Origin": allowOrigin,
+    ...(isAllowed && origin
+      ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true" }
+      : {}),
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
-    "Access-Control-Allow-Credentials": "true",
     "Access-Control-Max-Age": "86400",
-    Vary: "origin",
+    Vary: "Origin",
   };
 };
 
