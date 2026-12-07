@@ -36,6 +36,35 @@ function getDisplayTitle(fileName: string): string {
   return fileName.replace(/\.[^/.]+$/, "");
 }
 
+/**
+ * Build a minimal spec-valid single-page PDF containing extractable text
+ * (blank PDFs have no content stream and fail OCR/text extraction).
+ */
+function createMinimalTextPdf(text: string): string {
+  const escaped = text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const stream = `BT /F1 12 Tf 72 720 Td (${escaped}) Tj ET`;
+  const objects = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n",
+    `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
+    "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  for (const obj of objects) {
+    offsets.push(pdf.length);
+    pdf += obj;
+  }
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) {
+    pdf += `${String(off).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+  return pdf;
+}
+
 test.describe("File Uploads", () => {
   // Cleanup any temp files after each test
   const tempFiles: string[] = [];
@@ -60,7 +89,9 @@ test.describe("File Uploads", () => {
     await expect(page.getByRole("dialog", { name: "Add sources" })).toBeVisible();
 
     // Set files on the hidden file input inside the dialog
-    const fileInput = page.locator('input[type="file"]').first();
+    const fileInput = page
+      .getByRole("dialog", { name: "Add sources" })
+      .locator('input[type="file"]');
     await fileInput.setInputFiles(filePath);
 
     // The dialog closes after file selection (processFiles handles this via state changes)
@@ -86,7 +117,9 @@ test.describe("File Uploads", () => {
     await expect(page.getByRole("dialog", { name: "Add sources" })).toBeVisible();
 
     // Upload both files at once
-    const fileInput = page.locator('input[type="file"]').first();
+    const fileInput = page
+      .getByRole("dialog", { name: "Add sources" })
+      .locator('input[type="file"]');
     await fileInput.setInputFiles([filePath1, filePath2]);
 
     // Wait for both sources to appear (titles have extensions stripped)
@@ -154,16 +187,19 @@ test.describe("File Uploads", () => {
     const page = notebookPage;
     const fileName = `e2e-pdf-${Date.now()}.pdf`;
     const displayTitle = getDisplayTitle(fileName);
-    // Minimal valid PDF content (PDF header)
-    const pdfContent =
-      "%PDF-1.4\n1 0 obj\n<<\n/Type /Catalog\n/Pages 2 0 R\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Kids [3 0 R]\n/Count 1\n>>\nendobj\n3 0 obj\n<<\n/Type /Page\n/Parent 2 0 R\n/MediaBox [0 0 612 792]\n>>\nendobj\nxref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \ntrailer\n<<\n/Size 4\n/Root 1 0 R\n>>\nstartxref\n196\n%%EOF";
+    // Valid minimal PDF containing extractable text for OCR/ingestion verification
+    const pdfContent = createMinimalTextPdf(
+      "SolomindLM E2E PDF upload test document. This page contains extractable text for ingestion and embedding verification."
+    );
     const filePath = createTempFile(fileName, pdfContent);
     tempFiles.push(filePath);
 
     await openAddSourceModal(page);
     await expect(page.getByRole("dialog", { name: "Add sources" })).toBeVisible();
 
-    const fileInput = page.locator('input[type="file"]').first();
+    const fileInput = page
+      .getByRole("dialog", { name: "Add sources" })
+      .locator('input[type="file"]');
     await fileInput.setInputFiles(filePath);
 
     await expect(getSourceCard(page, displayTitle)).toBeVisible({ timeout: 15_000 });
@@ -233,7 +269,9 @@ test.describe("File Uploads", () => {
     await openAddSourceModal(page);
     await expect(page.getByRole("dialog", { name: "Add sources" })).toBeVisible();
 
-    const fileInput = page.locator('input[type="file"]').first();
+    const fileInput = page
+      .getByRole("dialog", { name: "Add sources" })
+      .locator('input[type="file"]');
     await fileInput.setInputFiles(filePath);
 
     await expect(getSourceCard(page, displayTitle)).toBeVisible({ timeout: 15_000 });
@@ -258,7 +296,9 @@ test.describe("File Uploads", () => {
     await openAddSourceModal(page);
     await expect(page.getByRole("dialog", { name: "Add sources" })).toBeVisible();
 
-    const fileInput = page.locator('input[type="file"]').first();
+    const fileInput = page
+      .getByRole("dialog", { name: "Add sources" })
+      .locator('input[type="file"]');
     await fileInput.setInputFiles(filePath);
 
     await expect(getSourceCard(page, displayTitle)).toBeVisible({ timeout: 15_000 });
@@ -277,7 +317,9 @@ test.describe("File Uploads", () => {
     await openAddSourceModal(page);
     await expect(page.getByRole("dialog", { name: "Add sources" })).toBeVisible();
 
-    const fileInput = page.locator('input[type="file"]').first();
+    const fileInput = page
+      .getByRole("dialog", { name: "Add sources" })
+      .locator('input[type="file"]');
     await fileInput.setInputFiles(filePath);
 
     await expect(getSourceCard(page, displayTitle)).toBeVisible({ timeout: 15_000 });

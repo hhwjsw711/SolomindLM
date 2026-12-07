@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { TEST_EMAIL, TEST_PASSWORD } from "../fixtures/auth.fixture";
 
 test.describe("Auth — Sign-in flow", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test.beforeEach(async ({ page }) => {
     // Auth tests need a clean, unauthenticated context
     await page.context().clearCookies();

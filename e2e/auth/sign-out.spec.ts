@@ -2,11 +2,12 @@ import { expect, test } from "@playwright/test";
 import { TEST_EMAIL, TEST_PASSWORD } from "../fixtures/auth.fixture";
 
 test.describe("Auth — Sign-out flow", () => {
+  // Start each test unauthenticated so /sign-in does not race an existing storageState redirect
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test("sign out from authenticated state clears auth", async ({ page }) => {
     // Sign in first
     await page.goto("/sign-in");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
     await page.getByPlaceholder("Enter your email").fill(TEST_EMAIL);
     await page.getByPlaceholder("Password").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Continue with email" }).click();
@@ -21,19 +22,14 @@ test.describe("Auth — Sign-out flow", () => {
     await expect(logoutButton).toBeVisible();
     await logoutButton.click();
 
-    // Wait a moment for the auth state to update
-    await page.waitForTimeout(1_000);
-
-    // Open the avatar menu again to verify it now shows "Login" instead of "Logout"
-    await avatarButton.click();
-    await expect(page.getByRole("menuitem", { name: "Login" })).toBeVisible();
+    // AuthContext.signOut clears auth state and navigates to /sign-in
+    await page.waitForURL("/sign-in", { timeout: 10_000 });
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   });
 
   test("after sign-out, protected content requires login", async ({ page }) => {
     // Sign in
     await page.goto("/sign-in");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
     await page.getByPlaceholder("Enter your email").fill(TEST_EMAIL);
     await page.getByPlaceholder("Password").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Continue with email" }).click();
@@ -45,8 +41,8 @@ test.describe("Auth — Sign-out flow", () => {
     await avatarButton.click();
     await page.getByRole("menuitem", { name: "Logout" }).click();
 
-    // Wait for auth state to clear
-    await page.waitForTimeout(1_000);
+    // Wait for sign-out redirect to complete
+    await page.waitForURL("/sign-in", { timeout: 10_000 });
 
     // Clear storage to simulate fresh session
     await page.context().clearCookies();
@@ -64,8 +60,6 @@ test.describe("Auth — Sign-out flow", () => {
   test("clearing cookies prevents access to protected routes", async ({ page }) => {
     // Sign in
     await page.goto("/sign-in");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
     await page.getByPlaceholder("Enter your email").fill(TEST_EMAIL);
     await page.getByPlaceholder("Password").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Continue with email" }).click();
