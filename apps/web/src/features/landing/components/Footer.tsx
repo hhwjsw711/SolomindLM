@@ -33,7 +33,7 @@ const LEGAL_LINKS = [
 ] as const;
 
 const SOCIAL_LINKS = [
-  { label: "GitHub", href: "https://github.com/hhwjsw711/Better Memory", Icon: GitHubIcon },
+  { label: "GitHub", href: "https://github.com/hhwjsw711/SolomindLM", Icon: GitHubIcon },
 ] as const;
 
 function FooterLinkColumn({ title, children }: { title: string; children: React.ReactNode }) {

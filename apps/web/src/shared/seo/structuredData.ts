@@ -34,7 +34,7 @@ export const generateOrganizationStructuredData = () => ({
   url: SEO_BASE_URL,
   logo: SEO_DEFAULT_OG_IMAGE,
   description: SEO_DEFAULT_DESCRIPTION,
-  sameAs: ["https://github.com/hhwjsw711/Better Memory", "https://twitter.com/solomindlm"],
+  sameAs: ["https://github.com/hhwjsw711/SolomindLM"],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
