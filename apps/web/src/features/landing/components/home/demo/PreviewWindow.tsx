@@ -219,7 +219,7 @@ function PreviewHeader() {
   return (
     <div className="flex h-11 shrink-0 items-center justify-between border-b border-border/50 px-4">
       <div className="flex items-center gap-2.5 font-display text-sm font-bold">
-        <img src="/SolomindLM_logo.png" alt="" className="size-5 object-contain" />
+        <img src="/logo.png" alt="" className="size-5 object-contain" />
         <span className="h-4 w-px bg-border" />
         Pharmacology · Week 6
       </div>

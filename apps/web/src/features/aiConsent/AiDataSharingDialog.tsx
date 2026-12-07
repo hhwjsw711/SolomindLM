@@ -48,7 +48,7 @@ export function AiDataSharingDialog({ open, onOpenChange }: AiDataSharingDialogP
         <AlertDialogHeader>
           <AlertDialogTitle>AI data sharing</AlertDialogTitle>
           <AlertDialogDescription>
-            You allowed SolomindLM to send your content to these services. Turning this off locks
+            You allowed Better Memory to send your content to these services. Turning this off locks
             the app until you allow it again.
           </AlertDialogDescription>
         </AlertDialogHeader>

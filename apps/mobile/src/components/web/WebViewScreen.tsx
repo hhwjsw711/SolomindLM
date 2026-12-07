@@ -195,7 +195,7 @@ function WebShellIframe({ uri, onMessage }: WebShellIframeProps) {
 
   return createElement("iframe", {
     src: uri,
-    title: "SolomindLM",
+    title: "Better Memory",
     style: {
       border: "none",
       width: "100%",

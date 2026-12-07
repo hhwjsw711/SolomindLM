@@ -73,13 +73,13 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
     pageType: "guide",
     title: "How to Study From PDFs With AI",
     description:
-      "Learn how to turn PDFs, lecture notes, and class readings into flashcards, quizzes, mind maps, audio overviews, and study guides with SolomindLM.",
+      "Learn how to turn PDFs, lecture notes, and class readings into flashcards, quizzes, mind maps, audio overviews, and study guides with Better Memory.",
     keywords:
       "how to study from PDFs with AI, AI flashcards from PDF, turn lecture slides into quizzes, chat with PDF study guide",
     h1: "How to Study From PDFs With AI",
     h1Accent: "With AI",
     intro:
-      "The best AI study workflow starts with your own material: textbook chapters, lecture slides, reading packets, and notes. SolomindLM is built for this workflow by letting you upload sources into a notebook, chat with them, and turn them into flashcards, quizzes, written questions with feedback, mind maps, reports, and audio overviews—all grounded in the documents you provide.",
+      "The best AI study workflow starts with your own material: textbook chapters, lecture slides, reading packets, and notes. Better Memory is built for this workflow by letting you upload sources into a notebook, chat with them, and turn them into flashcards, quizzes, written questions with feedback, mind maps, reports, and audio overviews—all grounded in the documents you provide.",
     sections: [
       {
         h2: "Step 1 — Add your source material",
@@ -133,7 +133,7 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "Why this works better than manual copying",
         paragraphs: [
-          "SolomindLM starts from your actual study sources rather than asking you to build everything card by card. That makes it closer to a source-grounded study workflow than a blank flashcard app—you upload once, then branch into the formats you need for each exam.",
+          "Better Memory starts from your actual study sources rather than asking you to build everything card by card. That makes it closer to a source-grounded study workflow than a blank flashcard app—you upload once, then branch into the formats you need for each exam.",
         ],
       },
     ],
@@ -141,7 +141,7 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Can AI make flashcards from PDFs?",
         answer:
-          "Yes. Upload or paste your PDF into a SolomindLM notebook, select the sources, and generate a flashcard deck. Review and edit each card against the original text before studying.",
+          "Yes. Upload or paste your PDF into a Better Memory notebook, select the sources, and generate a flashcard deck. Review and edit each card against the original text before studying.",
       },
       {
         question: "Can I turn lecture slides into quizzes?",
@@ -151,7 +151,7 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Should I trust AI-generated study materials?",
         answer:
-          "Treat them as drafts. SolomindLM grounds outputs in your uploads, but you should verify wording, definitions, and edge cases against the original PDFs before exams or graded work.",
+          "Treat them as drafts. Better Memory grounds outputs in your uploads, but you should verify wording, definitions, and edge cases against the original PDFs before exams or graded work.",
       },
       {
         question: "Do I need to upload sources first?",
@@ -187,8 +187,8 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
         description: "Build multiple-choice practice from lectures and readings.",
       },
       {
-        path: "/compare/solomindlm-vs-notebooklm",
-        label: "SolomindLM vs NotebookLM",
+        path: "/compare/better-memory-vs-notebooklm",
+        label: "Better Memory vs NotebookLM",
         description: "See how written questions with feedback compares to NotebookLM study tools.",
       },
     ],
@@ -199,9 +199,9 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
   {
     path: "/guides/how-to-do-an-ai-literature-review",
     pageType: "guide",
-    title: "How to Do an AI Literature Review | SolomindLM",
+    title: "How to Do an AI Literature Review | Better Memory",
     description:
-      "Learn a source-grounded workflow to build a paper set, screen studies, synthesize themes, and format citations with SolomindLM.",
+      "Learn a source-grounded workflow to build a paper set, screen studies, synthesize themes, and format citations with Better Memory.",
     keywords:
       "ai for literature review, how to do literature review with AI, ai for research literature review, AI literature review from papers, import DOI BibTeX Zotero",
     h1: "How to use AI for literature review with your papers",
@@ -215,7 +215,7 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
           "Start by discovering or importing papers into one research notebook. Scope the topic early so chat and literature review run on a coherent reading list rather than a random pile of PDFs.",
         ],
         bullets: [
-          "Discover papers through academic search in SolomindLM",
+          "Discover papers through academic search in Better Memory",
           "Import via DOI, BibTeX, Zotero, or Mendeley",
           "Upload PDFs directly when you already have files",
         ],
@@ -259,7 +259,7 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "What it is not",
         paragraphs: [
-          "SolomindLM is not a substitute for a preregistered or fully systematic review protocol. It does not replace manual judgment on paper quality, inclusion criteria, or claims evaluation. Use it to accelerate reading and drafting while you retain responsibility for methodology and conclusions.",
+          "Better Memory is not a substitute for a preregistered or fully systematic review protocol. It does not replace manual judgment on paper quality, inclusion criteria, or claims evaluation. Use it to accelerate reading and drafting while you retain responsibility for methodology and conclusions.",
         ],
       },
       {
@@ -281,14 +281,14 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
           "Yes. Add papers to a notebook, then use chat or literature review mode to summarize themes, methods, and gaps across the set. Always verify summaries against the original PDFs.",
       },
       {
-        question: "Is SolomindLM a systematic review tool?",
+        question: "Is Better Memory a systematic review tool?",
         answer:
           "No. It supports AI-assisted literature review and synthesis, but not preregistered systematic review protocols, screening workflows, or meta-analysis. Use it to orient and draft—not as a replacement for formal systematic methods.",
       },
       {
         question: "Can I import papers from Zotero or DOI?",
         answer:
-          "Yes. SolomindLM supports imports from DOI, BibTeX, Zotero, and Mendeley into research notebooks alongside direct PDF uploads.",
+          "Yes. Better Memory supports imports from DOI, BibTeX, Zotero, and Mendeley into research notebooks alongside direct PDF uploads.",
       },
       {
         question: "Can I chat with my reading list?",
@@ -327,15 +327,15 @@ const GUIDE_PAGES: SeoContentPageConfig[] = [
 const COMPARE_HUB_PAGE: SeoContentPageConfig = {
   path: COMPARE_HUB_PATH,
   pageType: "compareHub",
-  title: "Compare SolomindLM With AI Research and Study Tools",
+  title: "Compare Better Memory With AI Research and Study Tools",
   description:
-    "Side-by-side comparisons of SolomindLM with NotebookLM (Gemini Notebook), Elicit, Consensus, SciSpace, ChatPDF, Humata, STORM, Quizlet, and Perplexity.",
+    "Side-by-side comparisons of Better Memory with NotebookLM (Gemini Notebook), Elicit, Consensus, SciSpace, ChatPDF, Humata, STORM, Quizlet, and Perplexity.",
   keywords:
     "NotebookLM alternatives, Elicit alternatives, best AI tools for literature review, AI study tool comparison, ChatPDF alternative, Quizlet alternative",
-  h1: "How SolomindLM compares with other AI research and study tools",
+  h1: "How Better Memory compares with other AI research and study tools",
   h1Accent: "other AI research and study tools",
   intro:
-    "Each comparison below puts SolomindLM next to one other tool, with a feature table, the cases where the other tool is the better pick, and links to the public pages we checked. Use them to match a tool to the job: studying from your own course material, reviewing academic literature, chatting with a few PDFs, or answering questions from the web.",
+    "Each comparison below puts Better Memory next to one other tool, with a feature table, the cases where the other tool is the better pick, and links to the public pages we checked. Use them to match a tool to the job: studying from your own course material, reviewing academic literature, chatting with a few PDFs, or answering questions from the web.",
   sections: [
     {
       h2: "Which tool fits which job?",
@@ -343,17 +343,17 @@ const COMPARE_HUB_PAGE: SeoContentPageConfig = {
         "These tools overlap less than their marketing suggests. Start from the job you need done, then read the comparison for the tools that fit it.",
       ],
       bullets: [
-        "Study from your own PDFs, slides, and notes: SolomindLM, Gemini Notebook (formerly NotebookLM), Quizlet",
-        "Search and screen academic papers: SolomindLM, Elicit, Consensus, SciSpace",
-        "Ask questions of a handful of documents: ChatPDF, Humata, SolomindLM",
+        "Study from your own PDFs, slides, and notes: Better Memory, Gemini Notebook (formerly NotebookLM), Quizlet",
+        "Search and screen academic papers: Better Memory, Elicit, Consensus, SciSpace",
+        "Ask questions of a handful of documents: ChatPDF, Humata, Better Memory",
         "Get cited answers from the open web: Perplexity",
         "Draft a Wikipedia-style overview of a topic from web sources: STORM",
       ],
     },
     {
-      h2: "What SolomindLM is built for",
+      h2: "What Better Memory is built for",
       paragraphs: [
-        "SolomindLM keeps your sources in a notebook and answers from them with citations. From the same notebook you can search academic databases, import papers by DOI or BibTeX, run a literature review with visible screening counts, and turn the material into flashcards, quizzes, written questions with feedback, mind maps, reports, and audio overviews.",
+        "Better Memory keeps your sources in a notebook and answers from them with citations. From the same notebook you can search academic databases, import papers by DOI or BibTeX, run a literature review with visible screening counts, and turn the material into flashcards, quizzes, written questions with feedback, mind maps, reports, and audio overviews.",
         "It is not a reference manager, a full systematic-review platform, or a general web search engine. The comparisons say where another tool does those jobs better.",
       ],
     },
@@ -362,12 +362,12 @@ const COMPARE_HUB_PAGE: SeoContentPageConfig = {
     {
       question: "Which AI tools answer only from my own sources?",
       answer:
-        "Notebook tools such as SolomindLM and Gemini Notebook (formerly NotebookLM), and document-chat tools such as ChatPDF and Humata, answer from files you upload and cite them. Perplexity and STORM answer mainly from the web, and Elicit, Consensus, and SciSpace answer mainly from their academic paper indexes.",
+        "Notebook tools such as Better Memory and Gemini Notebook (formerly NotebookLM), and document-chat tools such as ChatPDF and Humata, answer from files you upload and cite them. Perplexity and STORM answer mainly from the web, and Elicit, Consensus, and SciSpace answer mainly from their academic paper indexes.",
     },
     {
       question: "Which AI tool is best for a literature review?",
       answer:
-        "For a formal systematic review with large-scale screening, Elicit is the most complete. For quick evidence answers, Consensus is fast. SolomindLM fits a student or researcher who wants search, screening counts, an evidence table, and a written review with formatted citations in the same notebook as their own PDFs, at a lower price.",
+        "For a formal systematic review with large-scale screening, Elicit is the most complete. For quick evidence answers, Consensus is fast. Better Memory fits a student or researcher who wants search, screening counts, an evidence table, and a written review with formatted citations in the same notebook as their own PDFs, at a lower price.",
     },
     {
       question: "How are these comparisons kept accurate?",
@@ -375,13 +375,13 @@ const COMPARE_HUB_PAGE: SeoContentPageConfig = {
         "Each page lists the competitor's public pages we checked and the date we checked them. We only state what those pages say; where a feature or price could not be confirmed, the page says so or leaves it out. Plans change often, so check the other tool's site before you buy.",
     },
     {
-      question: "Is SolomindLM free to try?",
+      question: "Is Better Memory free to try?",
       answer:
         "Yes. The free plan includes notebooks, sources per notebook, and daily generation limits, with no credit card required. Pro raises those limits.",
     },
   ],
-  ctaLabel: "Try SolomindLM free",
-  conversionPromise: "Try SolomindLM free with your own PDFs, papers, and lecture notes.",
+  ctaLabel: "Try Better Memory free",
+  conversionPromise: "Try Better Memory free with your own PDFs, papers, and lecture notes.",
   breadcrumbParent: { name: "Home", path: "/" },
   navLabel: "Compare",
   relatedLinks: COMPARE_PAGES.map((page) => ({

@@ -21,7 +21,9 @@ export function notebookHeaderProps(
   return {
     renamable: access === "owner",
     canShare: access === "owner",
-    byline: isViewer ? `Public · by ${activeNotebook?.ownerName ?? "SolomindLM user"}` : undefined,
+    byline: isViewer
+      ? `Public · by ${activeNotebook?.ownerName ?? "Better Memory user"}`
+      : undefined,
     canFork: isViewer,
   };
 }

@@ -138,7 +138,7 @@ export function AddSourceMenu({
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
         <p className="max-w-prose text-sm text-muted-foreground">
-          Sources let SolomindLM base its responses on the information that matters most to you,
+          Sources let Better Memory base its responses on the information that matters most to you,
           like course reading, research notes, meeting transcripts or plans.
         </p>
         <Button

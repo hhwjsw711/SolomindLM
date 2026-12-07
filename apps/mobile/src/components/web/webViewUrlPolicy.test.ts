@@ -1,10 +1,10 @@
 import { shouldLoadUrlInWebView } from "./webViewUrlPolicy";
 
-const WEB_BASE_URL = "https://app.solomindlm.com";
+const WEB_BASE_URL = "https://app.better-memory.com";
 
 describe("shouldLoadUrlInWebView", () => {
   it("allows the exact web base origin", () => {
-    expect(shouldLoadUrlInWebView("https://app.solomindlm.com/home", WEB_BASE_URL)).toBe(true);
+    expect(shouldLoadUrlInWebView("https://app.better-memory.com/home", WEB_BASE_URL)).toBe(true);
   });
 
   it("allows the Android emulator dev origin", () => {
@@ -32,7 +32,9 @@ describe("shouldLoadUrlInWebView", () => {
   });
 
   it("allows a same-origin URL with a different path or query", () => {
-    expect(shouldLoadUrlInWebView("https://app.solomindlm.com/other?x=1", WEB_BASE_URL)).toBe(true);
+    expect(shouldLoadUrlInWebView("https://app.better-memory.com/other?x=1", WEB_BASE_URL)).toBe(
+      true
+    );
   });
 
   it("denies a foreign origin", () => {
@@ -47,8 +49,8 @@ describe("shouldLoadUrlInWebView", () => {
   it("denies a URL that embeds the trusted host as userinfo before a foreign host", () => {
     // A naive `url.startsWith(webBaseUrl)` check would pass here — the string
     // literally starts with the trusted origin — but a real browser resolves
-    // this to host "evil.com" with "app.solomindlm.com" as the username.
-    expect(shouldLoadUrlInWebView("https://app.solomindlm.com@evil.com/", WEB_BASE_URL)).toBe(
+    // this to host "evil.com" with "app.better-memory.com" as the username.
+    expect(shouldLoadUrlInWebView("https://app.better-memory.com@evil.com/", WEB_BASE_URL)).toBe(
       false
     );
   });
@@ -58,13 +60,13 @@ describe("shouldLoadUrlInWebView", () => {
   });
 
   it("denies a subdomain-confusion host that textually starts with the trusted origin", () => {
-    expect(shouldLoadUrlInWebView("https://app.solomindlm.com.evil.com/", WEB_BASE_URL)).toBe(
+    expect(shouldLoadUrlInWebView("https://app.better-memory.com.evil.com/", WEB_BASE_URL)).toBe(
       false
     );
   });
 
   it("denies an http downgrade of the trusted origin", () => {
-    expect(shouldLoadUrlInWebView("http://app.solomindlm.com/home", WEB_BASE_URL)).toBe(false);
+    expect(shouldLoadUrlInWebView("http://app.better-memory.com/home", WEB_BASE_URL)).toBe(false);
   });
 
   it("denies a javascript: URL", () => {
@@ -75,7 +77,7 @@ describe("shouldLoadUrlInWebView", () => {
     // Without the http(s)-only scheme guard, URL.origin is the literal string
     // "null" for every non-special scheme, so a non-http(s) webBaseUrl would
     // make this compare equal to the "trusted" origin and incorrectly pass.
-    expect(shouldLoadUrlInWebView("javascript:alert(1)", "solomindlm://app")).toBe(false);
+    expect(shouldLoadUrlInWebView("javascript:alert(1)", "bettermemory://app")).toBe(false);
   });
 });
 
@@ -98,6 +100,6 @@ describe("shouldLoadUrlInWebView in production builds (__DEV__ = false)", () => 
   });
 
   it("still allows the real web base origin when __DEV__ is false", () => {
-    expect(shouldLoadUrlInWebView("https://app.solomindlm.com/home", WEB_BASE_URL)).toBe(true);
+    expect(shouldLoadUrlInWebView("https://app.better-memory.com/home", WEB_BASE_URL)).toBe(true);
   });
 });

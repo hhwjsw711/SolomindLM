@@ -9,7 +9,7 @@ const onePage =
     page === 1 ? deployments : [];
 const status = (state: string, id: number) => ({
   state,
-  environment_url: `https://solomindlm-d${id}-samintisars-projects.vercel.app`,
+  environment_url: `https://better-memory-d${id}-hhwjsw711s-projects.vercel.app`,
 });
 
 describe("findPreviousDeploymentUrl", () => {
@@ -28,7 +28,7 @@ describe("findPreviousDeploymentUrl", () => {
       fetchLatestStatus,
     });
 
-    expect(url).toBe("https://solomindlm-d10-samintisars-projects.vercel.app");
+    expect(url).toBe("https://better-memory-d10-hhwjsw711s-projects.vercel.app");
     expect(fetchLatestStatus).not.toHaveBeenCalledWith(deployment(12));
     expect(fetchLatestStatus).not.toHaveBeenCalledWith(deployment(9));
   });
@@ -39,7 +39,7 @@ describe("findPreviousDeploymentUrl", () => {
       currentId: 6,
       fetchLatestStatus: async () => status("inactive", 5),
     });
-    expect(url).toBe("https://solomindlm-d5-samintisars-projects.vercel.app");
+    expect(url).toBe("https://better-memory-d5-hhwjsw711s-projects.vercel.app");
   });
 
   it("returns null when no older deployment succeeded", async () => {
@@ -65,23 +65,23 @@ describe("findPreviousDeploymentUrl", () => {
       fetchLatestStatus: async (d) => status("success", d.id),
     });
 
-    expect(url).toBe("https://solomindlm-d19-samintisars-projects.vercel.app");
+    expect(url).toBe("https://better-memory-d19-hhwjsw711s-projects.vercel.app");
     expect(listDeployments).not.toHaveBeenCalledWith(4);
   });
 });
 
 describe("canReceiveBypassSecret", () => {
   it("allows production and this project's Vercel deployment URLs over https", () => {
-    expect(canReceiveBypassSecret("https://www.solomindlm.com")).toBe(true);
+    expect(canReceiveBypassSecret("https://better-memory.com")).toBe(true);
     expect(
-      canReceiveBypassSecret("https://solomindlm-g4ueabmeb-samintisars-projects.vercel.app")
+      canReceiveBypassSecret("https://better-memory-g4ueabmeb-hhwjsw711s-projects.vercel.app")
     ).toBe(true);
   });
 
   it("rejects other hosts, plain http, and malformed URLs", () => {
     expect(canReceiveBypassSecret("https://evil.example")).toBe(false);
     expect(canReceiveBypassSecret("https://solomindlm-x-other-projects.vercel.app")).toBe(false);
-    expect(canReceiveBypassSecret("http://www.solomindlm.com")).toBe(false);
+    expect(canReceiveBypassSecret("http://better-memory.com")).toBe(false);
     expect(canReceiveBypassSecret("not a url")).toBe(false);
   });
 });

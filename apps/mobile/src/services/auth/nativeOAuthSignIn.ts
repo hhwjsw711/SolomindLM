@@ -13,14 +13,14 @@ type SignInFn = (
  * App scheme from app.json — used for OAuth callback into the native shell.
  * A fixed literal instead of `makeRedirectUri({ scheme })`: that helper calls
  * `Linking.createURL`, which — while connected to a Metro dev server — embeds the
- * dev server's current LAN host into the URL (e.g. `solomindlm://192.168.x.x:8081`)
- * instead of a bare `solomindlm://`. That makes the redirect target change with
+ * dev server's current LAN host into the URL (e.g. `bettermemory://192.168.x.x:8081`)
+ * instead of a bare `bettermemory://`. That makes the redirect target change with
  * whatever network the dev machine is on and differ from EAS-built binaries,
  * which is unnecessary risk in an OAuth round trip that already goes through
  * Convex Auth's server-side redirect allowlist.
  */
 function getNativeOAuthRedirectUri(): string {
-  return "solomindlm://";
+  return "bettermemory://";
 }
 
 /**

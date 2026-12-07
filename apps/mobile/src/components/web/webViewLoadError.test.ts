@@ -1,12 +1,12 @@
 import { getLoadErrorCopy } from "./webViewLoadError";
 
-const URI = "https://www.solomindlm.com/home";
+const URI = "https://better-memory.com/home";
 
 describe("getLoadErrorCopy", () => {
   it("tells users to check their connection on a network error", () => {
     const copy = getLoadErrorCopy({ kind: "network" }, URI, false);
 
-    expect(copy.title).toBe("Can't reach SolomindLM");
+    expect(copy.title).toBe("Can't reach Better Memory");
     expect(copy.message).toMatch(/internet connection/);
     expect(copy.devDetails).toBeNull();
   });

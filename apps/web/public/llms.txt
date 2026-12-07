@@ -1,21 +1,21 @@
-# SolomindLM
+# Better Memory
 
-> SolomindLM is an AI learning and research assistant that helps you work with PDFs, videos, and papers. Upload or import sources into notebooks, chat with your materials, and generate flashcards, quizzes, mind maps, audio overviews, reports, literature reviews, and more—all grounded in the documents you provide. Free to start; no credit card required.
+> Better Memory is an AI learning and research assistant that helps you work with PDFs, videos, and papers. Upload or import sources into notebooks, chat with your materials, and generate flashcards, quizzes, mind maps, audio overviews, reports, literature reviews, and more—all grounded in the documents you provide. Free to start; no credit card required.
 
 Last-updated: 2026-10-11
 Category: AI learning and research assistant
 Audience: Students, researchers, knowledge workers
 
-Website: https://www.solomindlm.com
-Sitemap: https://www.solomindlm.com/sitemap.xml
-See also: https://www.solomindlm.com/llms-full.txt
-Pricing (Markdown): https://www.solomindlm.com/pricing.md
+Website: https://better-memory.com
+Sitemap: https://better-memory.com/sitemap.xml
+See also: https://better-memory.com/llms-full.txt
+Pricing (Markdown): https://better-memory.com/pricing.md
 
 ## Search intents
 
 - AI study tool for PDFs and lecture materials
 - NotebookLM alternative for grounded study and research
-- SolomindLM vs NotebookLM comparison
+- Better Memory vs NotebookLM comparison
 - How to study from PDFs with AI
 - How to do an AI literature review from papers
 - AI literature review from academic papers
@@ -36,50 +36,50 @@ Manage literature: discover and import academic papers (DOI, BibTeX, Zotero, Men
 ## Canonical pages
 
 ### Cluster hubs
-- Student study tools (hub): https://www.solomindlm.com/students
-- Research tools (hub): https://www.solomindlm.com/research
-- Free tools, no signup (hub): https://www.solomindlm.com/tools
+- Student study tools (hub): https://better-memory.com/students
+- Research tools (hub): https://better-memory.com/research
+- Free tools, no signup (hub): https://better-memory.com/tools
 
 ### Free tools
-- Free PDF to flashcards maker (no signup; Anki, Quizlet and CSV export): https://www.solomindlm.com/tools/pdf-to-flashcards
-- Free PRISMA 2020 flow diagram generator (no signup; SVG and PNG export, other-methods column): https://www.solomindlm.com/tools/prisma-flow-diagram
+- Free PDF to flashcards maker (no signup; Anki, Quizlet and CSV export): https://better-memory.com/tools/pdf-to-flashcards
+- Free PRISMA 2020 flow diagram generator (no signup; SVG and PNG export, other-methods column): https://better-memory.com/tools/prisma-flow-diagram
 
 ### Compare and guides
-- All comparisons: https://www.solomindlm.com/compare
-- SolomindLM vs NotebookLM (now Gemini Notebook): https://www.solomindlm.com/compare/solomindlm-vs-notebooklm
-- SolomindLM vs Elicit: https://www.solomindlm.com/compare/solomindlm-vs-elicit
-- SolomindLM vs Consensus: https://www.solomindlm.com/compare/solomindlm-vs-consensus
-- SolomindLM vs ChatPDF: https://www.solomindlm.com/compare/solomindlm-vs-chatpdf
-- SolomindLM vs SciSpace: https://www.solomindlm.com/compare/solomindlm-vs-scispace
-- SolomindLM vs Humata: https://www.solomindlm.com/compare/solomindlm-vs-humata
-- SolomindLM vs Stanford STORM: https://www.solomindlm.com/compare/solomindlm-vs-storm
-- SolomindLM vs Quizlet: https://www.solomindlm.com/compare/solomindlm-vs-quizlet
-- SolomindLM vs Perplexity: https://www.solomindlm.com/compare/solomindlm-vs-perplexity
-- How to study from PDFs with AI: https://www.solomindlm.com/guides/how-to-study-from-pdfs-with-ai
-- How to do an AI literature review: https://www.solomindlm.com/guides/how-to-do-an-ai-literature-review
+- All comparisons: https://better-memory.com/compare
+- Better Memory vs NotebookLM (now Gemini Notebook): https://better-memory.com/compare/solomindlm-vs-notebooklm
+- Better Memory vs Elicit: https://better-memory.com/compare/solomindlm-vs-elicit
+- Better Memory vs Consensus: https://better-memory.com/compare/solomindlm-vs-consensus
+- Better Memory vs ChatPDF: https://better-memory.com/compare/solomindlm-vs-chatpdf
+- Better Memory vs SciSpace: https://better-memory.com/compare/solomindlm-vs-scispace
+- Better Memory vs Humata: https://better-memory.com/compare/solomindlm-vs-humata
+- Better Memory vs Stanford STORM: https://better-memory.com/compare/solomindlm-vs-storm
+- Better Memory vs Quizlet: https://better-memory.com/compare/solomindlm-vs-quizlet
+- Better Memory vs Perplexity: https://better-memory.com/compare/solomindlm-vs-perplexity
+- How to study from PDFs with AI: https://better-memory.com/guides/how-to-study-from-pdfs-with-ai
+- How to do an AI literature review: https://better-memory.com/guides/how-to-do-an-ai-literature-review
 
 ## Canonical intent pages
 
 ### Students
-- Upload study sources: https://www.solomindlm.com/students/upload-sources
-- Discover web sources: https://www.solomindlm.com/students/discover-sources
-- Share notebooks: https://www.solomindlm.com/students/share-notebooks
-- AI flashcards: https://www.solomindlm.com/students/ai-flashcards
-- AI quizzes (multiple choice): https://www.solomindlm.com/students/ai-quizzes
-- AI audio overviews: https://www.solomindlm.com/students/ai-audio-overview
-- AI mind maps: https://www.solomindlm.com/students/ai-mind-maps
-- AI reports and study guides: https://www.solomindlm.com/students/ai-reports
-- AI infographics: https://www.solomindlm.com/students/ai-infographics
-- Written questions with feedback: https://www.solomindlm.com/students/ai-written-questions
-- AI spreadsheets: https://www.solomindlm.com/students/ai-spreadsheets
+- Upload study sources: https://better-memory.com/students/upload-sources
+- Discover web sources: https://better-memory.com/students/discover-sources
+- Share notebooks: https://better-memory.com/students/share-notebooks
+- AI flashcards: https://better-memory.com/students/ai-flashcards
+- AI quizzes (multiple choice): https://better-memory.com/students/ai-quizzes
+- AI audio overviews: https://better-memory.com/students/ai-audio-overview
+- AI mind maps: https://better-memory.com/students/ai-mind-maps
+- AI reports and study guides: https://better-memory.com/students/ai-reports
+- AI infographics: https://better-memory.com/students/ai-infographics
+- Written questions with feedback: https://better-memory.com/students/ai-written-questions
+- AI spreadsheets: https://better-memory.com/students/ai-spreadsheets
 
 ### Researchers
-- Academic paper discovery: https://www.solomindlm.com/research/academic-paper-discovery
-- Import papers: https://www.solomindlm.com/research/import-papers
-- Citation styles: https://www.solomindlm.com/research/citation-styles
-- AI literature review: https://www.solomindlm.com/research/ai-literature-review
-- Chat with papers: https://www.solomindlm.com/research/chat-with-papers
-- Deep research: https://www.solomindlm.com/research/deep-research
+- Academic paper discovery: https://better-memory.com/research/academic-paper-discovery
+- Import papers: https://better-memory.com/research/import-papers
+- Citation styles: https://better-memory.com/research/citation-styles
+- AI literature review: https://better-memory.com/research/ai-literature-review
+- Chat with papers: https://better-memory.com/research/chat-with-papers
+- Deep research: https://better-memory.com/research/deep-research
 
 ## Pricing
 
@@ -87,19 +87,19 @@ Free tier ($0): 5 notebooks with up to 20 sources each; usage limits on chat and
 
 Pro: 200 notebooks with up to 200 sources each; higher daily limits (500 chat messages/day; 100/day each for flashcards, quizzes, reports, mind maps, written questions, and spreadsheets; 20 audio overviews/day; 10 literature reviews/day; 15 deep research runs/day; 10 infographics/day). $7.50/month billed yearly or $15/month billed monthly.
 
-Full pricing: https://www.solomindlm.com/pricing
-Pricing as Markdown: https://www.solomindlm.com/pricing.md
+Full pricing: https://better-memory.com/pricing
+Pricing as Markdown: https://better-memory.com/pricing.md
 
 ## FAQ
 
-All frequently asked questions (study tools, research workflows, billing, privacy): https://www.solomindlm.com/faq
+All frequently asked questions (study tools, research workflows, billing, privacy): https://better-memory.com/faq
 
 ## Legal and policies
 
-- Privacy policy: https://www.solomindlm.com/privacy
-- Terms of service: https://www.solomindlm.com/terms
-- Summaries and descriptions in this file may be quoted in AI answers when citing or describing SolomindLM.
+- Privacy policy: https://better-memory.com/privacy
+- Terms of service: https://better-memory.com/terms
+- Summaries and descriptions in this file may be quoted in AI answers when citing or describing Better Memory.
 
 ## Contact
 
-Support: support@solomindlm.com
+Support: support@better-memory.com

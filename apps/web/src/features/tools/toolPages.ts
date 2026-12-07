@@ -17,7 +17,7 @@ export type ToolPageConfig = {
 export const PDF_TO_FLASHCARDS_PAGE: ToolPageConfig = {
   path: "/tools/pdf-to-flashcards",
   navLabel: "PDF to flashcards",
-  title: "Free PDF to Flashcards Maker — No Signup, Anki & Quizlet Export | SolomindLM",
+  title: "Free PDF to Flashcards Maker — No Signup, Anki & Quizlet Export | Better Memory",
   description:
     "Turn a PDF or your notes into flashcards for free, no account needed. Export to Anki, Quizlet or CSV, or save the deck to study with spaced repetition.",
   keywords:
@@ -48,7 +48,7 @@ export const PDF_TO_FLASHCARDS_PAGE: ToolPageConfig = {
       heading: "Why flashcards made from your own material work",
       paragraphs: [
         "Retrieval practice, answering a question before you see the answer, is one of the most reliable ways to remember what you read. Cards built from your own PDF test the facts, terms and reasoning your course actually covers.",
-        "Spaced repetition then brings each card back just before you would forget it. Anki and SolomindLM both schedule reviews this way, so a short daily session keeps the whole deck fresh.",
+        "Spaced repetition then brings each card back just before you would forget it. Anki and Better Memory both schedule reviews this way, so a short daily session keeps the whole deck fresh.",
       ],
     },
     {
@@ -66,7 +66,7 @@ export const PDF_TO_FLASHCARDS_PAGE: ToolPageConfig = {
     {
       heading: "What the free tool can and can’t read",
       paragraphs: [
-        "The free tool reads the text layer of a PDF in your browser; your file is not uploaded. Scanned pages are images with no text layer, so they come back empty. A free SolomindLM account runs OCR on scanned PDFs and also takes slides, YouTube videos and web pages.",
+        "The free tool reads the text layer of a PDF in your browser; your file is not uploaded. Scanned pages are images with no text layer, so they come back empty. A free Better Memory account runs OCR on scanned PDFs and also takes slides, YouTube videos and web pages.",
       ],
     },
   ],
@@ -112,7 +112,7 @@ export const PDF_TO_FLASHCARDS_PAGE: ToolPageConfig = {
 export const PRISMA_FLOW_DIAGRAM_PAGE: ToolPageConfig = {
   path: "/tools/prisma-flow-diagram",
   navLabel: "PRISMA flow diagram",
-  title: "Free PRISMA 2020 Flow Diagram Generator — No Signup, SVG & PNG | SolomindLM",
+  title: "Free PRISMA 2020 Flow Diagram Generator — No Signup, SVG & PNG | Better Memory",
   description:
     "Make a PRISMA 2020 flow diagram for your systematic review in the browser. Type your counts, check the arithmetic, and download SVG or PNG. Free, no account.",
   keywords:

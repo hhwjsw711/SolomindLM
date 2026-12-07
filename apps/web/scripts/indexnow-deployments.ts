@@ -5,8 +5,8 @@ export type DeploymentStatus = { state: string; environment_url?: string };
 
 /** Hosts that may receive the Vercel bypass secret (same list as e2e/csp/check-deployed-headers.ts). */
 const DEPLOYMENT_HOSTS = [
-  /^www\.solomindlm\.com$/,
-  /^solomindlm-(?:web-)?[a-z0-9-]+-samintisars-projects\.vercel\.app$/,
+  /^(?:www\.)?better-memory\.com$/,
+  /^(?:better-memory|solomindlm)-(?:web-)?[a-z0-9-]+-(?:hhwjsw711s?|better-memory)-projects\.vercel\.app$/,
 ];
 
 export function canReceiveBypassSecret(url: string): boolean {

@@ -10,7 +10,7 @@
  * Deployment URLs, production ones included, sit behind Vercel Authentication: set
  * VERCEL_AUTOMATION_BYPASS_SECRET (Project Settings → Deployment Protection → Protection Bypass
  * for Automation). The secret is only ever sent over HTTPS to this project's own hosts
- * (DEPLOYMENT_HOSTS). www.solomindlm.com is behind Cloudflare, which may challenge scripted
+ * (DEPLOYMENT_HOSTS). better-memory.com is behind Cloudflare, which may challenge scripted
  * requests or serve a cached static file, so CI checks the deployment URL instead.
  *
  * VERCEL_JSON points at the vercel.json to compare against (default: this checkout's). CI runs
@@ -21,8 +21,8 @@ import { vercelGlobalHeaders } from "./vercelHeaders";
 
 /** Hosts that may receive the bypass secret: production and this project's Vercel URLs. */
 const DEPLOYMENT_HOSTS = [
-  /^www\.solomindlm\.com$/,
-  /^solomindlm-(?:web-)?[a-z0-9-]+-samintisars-projects\.vercel\.app$/,
+  /^(?:www\.)?better-memory\.com$/,
+  /^(?:better-memory|solomindlm)-(?:web-)?[a-z0-9-]+-(?:hhwjsw711s?|better-memory)-projects\.vercel\.app$/,
 ];
 
 const REQUEST_TIMEOUT_MS = 15_000;

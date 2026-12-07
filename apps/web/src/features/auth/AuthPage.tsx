@@ -478,18 +478,18 @@ export function AuthPage() {
       <header className="relative z-1 flex shrink-0 items-center justify-between px-6 py-5 sm:px-10">
         {nativeShell ? (
           <div className="flex items-center gap-2.5 text-foreground">
-            <img src="/SolomindLM_logo.png" alt="SolomindLM" className="size-8 object-contain" />
-            <span className="font-serif text-lg font-semibold tracking-tight">SolomindLM</span>
+            <img src="/logo.png" alt="Better Memory" className="size-8 object-contain" />
+            <span className="font-serif text-lg font-semibold tracking-tight">Better Memory</span>
           </div>
         ) : (
           <>
             <Link
               to="/"
               className="flex items-center gap-2.5 text-foreground transition hover:opacity-80"
-              aria-label="SolomindLM home"
+              aria-label="Better Memory home"
             >
-              <img src="/SolomindLM_logo.png" alt="SolomindLM" className="size-8 object-contain" />
-              <span className="font-serif text-lg font-semibold tracking-tight">SolomindLM</span>
+              <img src="/logo.png" alt="Better Memory" className="size-8 object-contain" />
+              <span className="font-serif text-lg font-semibold tracking-tight">Better Memory</span>
             </Link>
             <Button asChild variant="outline" size="sm">
               <Link to="/">Back to home</Link>

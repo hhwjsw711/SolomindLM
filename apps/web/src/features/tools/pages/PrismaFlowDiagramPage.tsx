@@ -174,12 +174,12 @@ export default function PrismaFlowDiagramPage() {
           <section className="mx-auto mt-10 max-w-3xl rounded-2xl bg-card p-6 text-center shadow-xs ring-1 ring-hairline">
             <p className="font-display text-lg text-foreground">Let the review do the counting</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              SolomindLM's literature review searches academic databases, removes duplicates,
+              Better Memory's literature review searches academic databases, removes duplicates,
               screens papers against your criteria and shows the count at every step.
             </p>
             {isAuthenticated ? (
               <Button className="mt-4" asChild>
-                <Link to="/home">Open SolomindLM</Link>
+                <Link to="/home">Open Better Memory</Link>
               </Button>
             ) : (
               <Button className="mt-4" onClick={() => setAuthOpen(true)}>

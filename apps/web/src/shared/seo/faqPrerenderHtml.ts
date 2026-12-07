@@ -21,11 +21,11 @@ export function buildFaqPrerenderBody(): string {
   return `    <main>\n      <article data-seo-prerender="true" id="seo-prerender-content">
       <header>
         <h1>Frequently asked questions</h1>
-        <p>Answers about SolomindLM study tools, research workflows, pricing, privacy, and getting started.</p>
+        <p>Answers about Better Memory study tools, research workflows, pricing, privacy, and getting started.</p>
       </header>
 ${sections}
       <footer>
-        <p><a href="/">SolomindLM home</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
+        <p><a href="/">Better Memory home</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
 ${buildPrerenderFreeToolsNavHtml()}
       </footer>
       </article>\n    </main>`;

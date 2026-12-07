@@ -79,24 +79,24 @@ describe("auth.getSignInOptions", () => {
 });
 
 describe("isAllowedRedirect", () => {
-  const PROD_BASES = ["https://solomindlm.com"];
+  const PROD_BASES = ["https://better-memory.com"];
   const DEV_BASES = ["http://localhost:5173"];
   const DEV = { allowDevTargets: true };
 
   test("allows relative paths, the configured origins and the native app scheme", () => {
     expect(isAllowedRedirect("/home", PROD_BASES)).toBe(true);
     expect(isAllowedRedirect("?code=1", PROD_BASES)).toBe(true);
-    expect(isAllowedRedirect("https://solomindlm.com", PROD_BASES)).toBe(true);
-    expect(isAllowedRedirect("https://solomindlm.com/home", PROD_BASES)).toBe(true);
-    expect(isAllowedRedirect("https://solomindlm.com?code=1", PROD_BASES)).toBe(true);
-    expect(isAllowedRedirect("solomindlm://", PROD_BASES)).toBe(true);
+    expect(isAllowedRedirect("https://better-memory.com", PROD_BASES)).toBe(true);
+    expect(isAllowedRedirect("https://better-memory.com/home", PROD_BASES)).toBe(true);
+    expect(isAllowedRedirect("https://better-memory.com?code=1", PROD_BASES)).toBe(true);
+    expect(isAllowedRedirect("bettermemory://", PROD_BASES)).toBe(true);
   });
 
   test("rejects other hosts and lookalikes of a configured origin", () => {
     expect(isAllowedRedirect("https://evil.com/home", PROD_BASES)).toBe(false);
-    expect(isAllowedRedirect("https://solomindlm.com.evil.com/home", PROD_BASES)).toBe(false);
-    expect(isAllowedRedirect("https://solomindlm.com@evil.com/", PROD_BASES)).toBe(false);
-    expect(isAllowedRedirect("http://solomindlm.com/home", PROD_BASES)).toBe(false);
+    expect(isAllowedRedirect("https://better-memory.com.evil.com/home", PROD_BASES)).toBe(false);
+    expect(isAllowedRedirect("https://better-memory.com@evil.com/", PROD_BASES)).toBe(false);
+    expect(isAllowedRedirect("http://better-memory.com/home", PROD_BASES)).toBe(false);
     expect(isAllowedRedirect("javascript:alert(1)", PROD_BASES)).toBe(false);
     expect(isAllowedRedirect("not a url", PROD_BASES)).toBe(false);
   });
@@ -153,7 +153,7 @@ describe("isLocalDevSite", () => {
   test("is true only for a plain-http localhost site", () => {
     expect(isLocalDevSite("http://localhost:5173")).toBe(true);
     expect(isLocalDevSite("http://127.0.0.1:5173")).toBe(true);
-    expect(isLocalDevSite("https://solomindlm.com")).toBe(false);
+    expect(isLocalDevSite("https://better-memory.com")).toBe(false);
     expect(isLocalDevSite("http://localhost.evil.com")).toBe(false);
     expect(isLocalDevSite("not a url")).toBe(false);
     expect(isLocalDevSite("")).toBe(false);

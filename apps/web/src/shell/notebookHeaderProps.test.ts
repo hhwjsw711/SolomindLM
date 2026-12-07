@@ -39,7 +39,7 @@ describe("notebookHeaderProps", () => {
 
   test("viewer without an owner name falls back to a generic author", () => {
     expect(notebookHeaderProps(nb({ access: "viewer" }), true).byline).toBe(
-      "Public · by SolomindLM user"
+      "Public · by Better Memory user"
     );
   });
 

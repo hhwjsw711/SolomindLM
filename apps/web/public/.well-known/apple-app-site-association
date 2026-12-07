@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "5TNBJBPR85.com.solomindlm.app",
+        "appID": "REPLACE_WITH_APPLE_TEAM_ID.com.bettermemory.app",
         "paths": ["/notebook/*", "/share/*"]
       }
     ]

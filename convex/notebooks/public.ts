@@ -35,7 +35,7 @@ async function toPublicNotebookDTO(
     isPublic: true,
     isFeatured: notebook.isFeatured ?? false,
     publishedAt: notebook.publishedAt ?? notebook.updatedAt,
-    ownerName: owner?.name ?? "SolomindLM user",
+    ownerName: owner?.name ?? "Better Memory user",
     isOwnedByViewer: notebook.userId === viewerId,
   };
 }

@@ -24,7 +24,7 @@ export function buildSeoContentPrerenderBody(page: SeoContentPageConfig): string
     ? `      <section aria-labelledby="seo-prerender-quick-answer">
         <h2 id="seo-prerender-quick-answer">Quick answer</h2>
         ${page.quickAnswer.chooseCompetitor ? `<p><strong>${escapeHtml(page.competitorName ?? "Alternative")}:</strong> ${escapeHtml(page.quickAnswer.chooseCompetitor)}</p>` : ""}
-        <p><strong>SolomindLM:</strong> ${escapeHtml(page.quickAnswer.chooseSolomindlm)}</p>
+        <p><strong>Better Memory:</strong> ${escapeHtml(page.quickAnswer.chooseSolomindlm)}</p>
       </section>`
     : "";
 
@@ -43,7 +43,7 @@ export function buildSeoContentPrerenderBody(page: SeoContentPageConfig): string
         <h2 id="seo-prerender-comparison">Comparison</h2>
         <table>
           <thead>
-            <tr><th>Topic</th><th>SolomindLM</th><th>${escapeHtml(page.competitorName ?? "Alternative")}</th></tr>
+            <tr><th>Topic</th><th>Better Memory</th><th>${escapeHtml(page.competitorName ?? "Alternative")}</th></tr>
           </thead>
           <tbody>
 ${page.comparisonTable
@@ -114,7 +114,7 @@ ${relatedLinks}
         <p>${escapeHtml(page.ctaLabel)}</p>
       </section>
       <footer>
-        <p><a href="/">SolomindLM home</a></p>
+        <p><a href="/">Better Memory home</a></p>
 ${buildPrerenderFreeToolsNavHtml()}
       </footer>
       </article>\n    </main>`;

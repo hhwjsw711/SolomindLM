@@ -715,16 +715,16 @@ export const SHOWCASE_NOTEBOOKS: ShowcaseNotebook[] = [
     ],
   },
   {
-    slug: "getting-started-with-solomindlm",
-    title: "Getting Started with SolomindLM",
+    slug: "getting-started-with-better-memory",
+    title: "Getting Started with Better Memory",
     icon: "Lightbulb",
     coverColor: "bg-vintage-brown-300",
     sources: [
       {
         kind: "text",
-        title: "Getting Started with SolomindLM",
+        title: "Getting Started with Better Memory",
         text: GETTING_STARTED_GUIDE,
-        licence: "Original (SolomindLM)",
+        licence: "Original (Better Memory)",
       },
       // Practice material, one source of each kind, on one topic: the Moon.
       {
@@ -768,7 +768,7 @@ export const SHOWCASE_NOTEBOOKS: ShowcaseNotebook[] = [
       {
         kind: "infographic",
         prompt:
-          "How a SolomindLM notebook works: add sources, chat with them, create in Studio, share",
+          "How a Better Memory notebook works: add sources, chat with them, create in Studio, share",
         orientation: "landscape",
         detailLevel: "concise",
       },

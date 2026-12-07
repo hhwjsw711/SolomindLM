@@ -51,7 +51,7 @@ ${related}
         </ul>
       </section>
       <footer>
-        <p><a href="/">SolomindLM home</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
+        <p><a href="/">Better Memory home</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
 ${buildPrerenderFreeToolsNavHtml()}
       </footer>
       </article>\n    </main>`;

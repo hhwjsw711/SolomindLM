@@ -166,7 +166,7 @@ export const AUDIENCES: Audience[] = [
       "Ask about anything that doesn't click",
       "Revise with flashcards and practice quizzes",
     ],
-    link: { label: "SolomindLM for students", to: "/students" },
+    link: { label: "Better Memory for students", to: "/students" },
     notebook: {
       title: "ECON 101 · Midterm",
       meta: "14 sources · edited today",

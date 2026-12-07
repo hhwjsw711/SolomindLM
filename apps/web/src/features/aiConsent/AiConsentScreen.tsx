@@ -45,10 +45,10 @@ export function AiConsentScreen({ onDeclined }: AiConsentScreenProps) {
   return (
     <main className="flex min-h-dvh w-full justify-center bg-background px-4 py-8">
       <div className="flex w-full max-w-md flex-col gap-5">
-        <h1 className="font-display text-2xl text-foreground">How SolomindLM uses AI</h1>
+        <h1 className="font-display text-2xl text-foreground">How Better Memory uses AI</h1>
         <p className="text-muted-foreground">
-          To answer your questions and build study materials, SolomindLM sends some of your content
-          to these services:
+          To answer your questions and build study materials, Better Memory sends some of your
+          content to these services:
         </p>
         <AiProviderList />
         <p className="text-sm text-muted-foreground">

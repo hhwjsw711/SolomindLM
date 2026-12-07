@@ -43,7 +43,7 @@ export function buildPricingMarkdown(): string {
     .map((faq) => `### ${faq.question}\n\n${faq.answer}`)
     .join("\n\n");
 
-  return `# SolomindLM pricing
+  return `# Better Memory pricing
 
 > ${PRICING_PAGE.lede}
 

@@ -25,10 +25,10 @@ export function FaqSection() {
             <p className="mt-4 font-serif text-base leading-relaxed text-foreground/70">
               Can't find yours? Email{" "}
               <a
-                href="mailto:support@solomindlm.com"
+                href="mailto:support@better-memory.com"
                 className="font-medium text-primary hover:underline"
               >
-                support@solomindlm.com
+                support@better-memory.com
               </a>
               , a person reads every message.
             </p>

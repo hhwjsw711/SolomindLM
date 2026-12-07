@@ -72,7 +72,7 @@ export function HowItWorks() {
             number={1}
             label="Read with it"
             title="Every answer shows its working."
-            body="Ask anything about your material. SolomindLM answers only from the sources in your notebook and cites each claim. Hover a number to see the passage; click it to open the page."
+            body="Ask anything about your material. Better Memory answers only from the sources in your notebook and cites each claim. Hover a number to see the passage; click it to open the page."
             points={[
               "Citations on every claim",
               "Chat, deep research or literature review",

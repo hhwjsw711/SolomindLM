@@ -43,7 +43,7 @@ const VERSION_RANK: Record<FullTextVersion, number> = {
 };
 
 export function openAccessUserAgent(): string {
-  return `SolomindLM/1.0 (mailto:${env.OPEN_ACCESS_CONTACT_EMAIL})`;
+  return `BetterMemory/1.0 (mailto:${env.OPEN_ACCESS_CONTACT_EMAIL})`;
 }
 
 /** URL with the fragment removed (scheme kept: some repositories serve http only), or null for non-http(s). */

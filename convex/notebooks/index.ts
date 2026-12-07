@@ -155,7 +155,7 @@ export const get = query({
             : notebook.chatSettings,
       },
       sourceCount,
-      { access, ownerName: owner?.name ?? "SolomindLM user" }
+      { access, ownerName: owner?.name ?? "Better Memory user" }
     );
   },
 });

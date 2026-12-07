@@ -26,7 +26,7 @@ const bySlug = (slug: string) => {
   if (!notebook) throw new Error(`missing ${slug}`);
   return notebook;
 };
-const GUIDE = bySlug("getting-started-with-solomindlm");
+const GUIDE = bySlug("getting-started-with-better-memory");
 const ECON = bySlug("econ-101-midterm-prep");
 const TEN_K = bySlug("reading-a-10-k");
 const REVIEW = bySlug("spaced-repetition-literature-review");

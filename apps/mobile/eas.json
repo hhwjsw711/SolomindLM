@@ -25,9 +25,9 @@
   "submit": {
     "production": {
       "ios": {
-        "appleId": "samintisaruni@gmail.com",
-        "ascAppId": "6812221524",
-        "appleTeamId": "5TNBJBPR85"
+        "appleId": "REPLACE_WITH_YOUR_APPLE_ID",
+        "ascAppId": "REPLACE_WITH_YOUR_ASC_APP_ID",
+        "appleTeamId": "REPLACE_WITH_YOUR_APPLE_TEAM_ID"
       }
     }
   }

@@ -201,7 +201,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
           <div className="min-w-0 flex-1 space-y-1">
             <Label htmlFor="notebook-public">Make public</Label>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Anyone signed in to SolomindLM can find this notebook on the Public tab, read its
+              Anyone signed in to Better Memory can find this notebook on the Public tab, read its
               sources and Studio items, chat with it privately, and fork a copy. They can't change
               it, and your name is shown as the author.
             </p>

@@ -27,7 +27,7 @@ type ToolsHubPageConfig = {
 export const TOOLS_HUB_PAGE: ToolsHubPageConfig = {
   path: TOOLS_HUB_PATH,
   navLabel: "Free tools",
-  title: "Free AI Study and Research Tools — No Signup | SolomindLM",
+  title: "Free AI Study and Research Tools — No Signup | Better Memory",
   description:
     "Free tools for students and researchers that work in your browser with no account and no watermark. Pick a tool, download the result and get back to work.",
   keywords:
@@ -48,9 +48,9 @@ export const TOOLS_HUB_PAGE: ToolsHubPageConfig = {
         "No. Use a tool and download the result without an account. Sign up free only if you want to keep your material in a notebook, chat with it and generate more from it.",
     },
     {
-      question: "How are the free tools different from a SolomindLM account?",
+      question: "How are the free tools different from a Better Memory account?",
       answer:
-        "A free tool takes one input and gives one result. A SolomindLM notebook keeps your PDFs, slides, videos and papers together, answers questions from them with citations, and turns them into flashcards, quizzes, mind maps, reports and audio overviews.",
+        "A free tool takes one input and gives one result. A Better Memory notebook keeps your PDFs, slides, videos and papers together, answers questions from them with citations, and turns them into flashcards, quizzes, mind maps, reports and audio overviews.",
     },
   ],
   ctaLabel: "Create free account",

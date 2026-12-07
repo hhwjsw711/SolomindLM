@@ -17,9 +17,9 @@ export function FaqPage() {
     <>
       <SEOMeta
         pagePath="/faq"
-        title="FAQ | SolomindLM"
-        description="Answers about SolomindLM study tools, research workflows, pricing, privacy, and how to get started with notebooks and sources."
-        keywords="SolomindLM FAQ, study tools help, research assistant questions, pricing limits, AI learning"
+        title="FAQ | Better Memory"
+        description="Answers about Better Memory study tools, research workflows, pricing, privacy, and how to get started with notebooks and sources."
+        keywords="Better Memory FAQ, study tools help, research assistant questions, pricing limits, AI learning"
       />
       <MarketingPage closing={CLOSING}>
         {() => (

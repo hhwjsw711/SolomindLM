@@ -84,7 +84,7 @@ ${faqItems}
         <p>${escapeHtml(page.ctaLabel)}</p>
       </section>
       <footer>
-        <p><a href="/">SolomindLM home</a></p>
+        <p><a href="/">Better Memory home</a></p>
 ${buildPrerenderFreeToolsNavHtml()}
       </footer>
       </article>\n    </main>`;

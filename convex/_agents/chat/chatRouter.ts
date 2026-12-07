@@ -17,7 +17,7 @@ const GREETING_RE =
   /^\s*(hi|hello|hey|good\s+(morning|afternoon|evening)|thanks|thank\s+you|thx|bye|goodbye|ok|okay|cool|nice)\b[!?.\s]*$/i;
 
 const META_APP_RE =
-  /\b(how\s+do\s+i\s+use|how\s+does\s+this\s+app|what\s+is\s+solomind|solomind\s+lm|upload\s+a\s+file|how\s+to\s+upload)\b/i;
+  /\b(how\s+do\s+i\s+use|how\s+does\s+this\s+app|what\s+is\s+(?:better\s+memory|solomind)|solomind\s+lm|upload\s+a\s+file|how\s+to\s+upload)\b/i;
 
 function getAwaitingGuidedResponse(metadata: unknown): boolean | undefined {
   if (!metadata || typeof metadata !== "object") return undefined;

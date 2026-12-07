@@ -139,8 +139,8 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="Go to Home"
         >
           <img
-            src="/SolomindLM_logo.png"
-            alt="SolomindLM Logo"
+            src="/logo.png"
+            alt="Better Memory Logo"
             className="w-8 h-8 object-contain"
             onError={(e) => {
               // Fallback to 'N' if image doesn't exist
@@ -156,7 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
         {isHome ? (
           <span className="text-xl font-display font-bold text-foreground tracking-tight">
-            SolomindLM
+            Better Memory
           </span>
         ) : (
           <>

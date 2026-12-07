@@ -17,7 +17,7 @@ describe("AudienceTabs", () => {
     renderTabs();
     expect(screen.getByRole("tab", { name: "Students" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Nine days. Fourteen lectures. One notebook.")).toBeVisible();
-    expect(screen.getByRole("link", { name: /SolomindLM for students/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Better Memory for students/ })).toHaveAttribute(
       "href",
       "/students"
     );

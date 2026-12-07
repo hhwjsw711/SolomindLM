@@ -30,15 +30,15 @@ export const generateFAQStructuredData = (
 export const generateOrganizationStructuredData = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "SolomindLM",
+  name: "Better Memory",
   url: SEO_BASE_URL,
   logo: SEO_DEFAULT_OG_IMAGE,
   description: SEO_DEFAULT_DESCRIPTION,
-  sameAs: ["https://github.com/samintisar/SolomindLM", "https://twitter.com/solomindlm"],
+  sameAs: ["https://github.com/hhwjsw711/Better Memory", "https://twitter.com/solomindlm"],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
-    email: "support@solomindlm.com",
+    email: "support@better-memory.com",
   },
 });
 
@@ -46,7 +46,7 @@ export const generateOrganizationStructuredData = () => ({
 export const generateWebSiteStructuredData = () => ({
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "SolomindLM",
+  name: "Better Memory",
   url: SEO_BASE_URL,
   description: SEO_DEFAULT_DESCRIPTION,
 });
@@ -54,7 +54,7 @@ export const generateWebSiteStructuredData = () => ({
 export const generateSoftwareApplicationStructuredData = () => ({
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "SolomindLM",
+  name: "Better Memory",
   applicationCategory: "https://schema.org/ResearchTool",
   url: SEO_BASE_URL,
   description: SEO_DEFAULT_DESCRIPTION,
@@ -127,12 +127,12 @@ export const generateArticleStructuredData = ({
   dateModified,
   author: {
     "@type": "Organization",
-    name: "SolomindLM",
+    name: "Better Memory",
     url: SEO_BASE_URL,
   },
   publisher: {
     "@type": "Organization",
-    name: "SolomindLM",
+    name: "Better Memory",
     logo: {
       "@type": "ImageObject",
       url: SEO_DEFAULT_OG_IMAGE,
@@ -166,7 +166,7 @@ export const generateCollectionPageStructuredData = (args: {
   description: args.description,
   url: `${SEO_BASE_URL}${args.path}`,
   dateModified: args.dateModified,
-  isPartOf: { "@type": "WebSite", name: "SolomindLM", url: SEO_BASE_URL },
+  isPartOf: { "@type": "WebSite", name: "Better Memory", url: SEO_BASE_URL },
   mainEntity: {
     "@type": "ItemList",
     numberOfItems: args.items.length,
@@ -193,7 +193,7 @@ export const generateWebApplicationStructuredData = (args: {
   operatingSystem: "Any (web browser)",
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  provider: { "@type": "Organization", name: "SolomindLM", url: SEO_BASE_URL },
+  provider: { "@type": "Organization", name: "Better Memory", url: SEO_BASE_URL },
 });
 
 export const generateHowToStructuredData = (args: {

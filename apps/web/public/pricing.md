@@ -1,8 +1,8 @@
-# SolomindLM pricing
+# Better Memory pricing
 
 > Start free with no credit card. Pro raises the notebook, source and daily generation limits when you need more.
 
-Full page: https://www.solomindlm.com/pricing
+Full page: https://better-memory.com/pricing
 
 ## Prices
 

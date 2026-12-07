@@ -20,7 +20,7 @@ export function HeroSection({ onGetStarted }: { onGetStarted: () => void }) {
             </span>
           </h1>
           <p className="mt-6 max-w-md font-serif text-lg leading-relaxed text-foreground/75">
-            SolomindLM won't write your essay. It reads your sources with you, answers with
+            Better Memory won't write your essay. It reads your sources with you, answers with
             citations, and quizzes you until it sticks — so what you know at the exam is actually
             yours.
           </p>

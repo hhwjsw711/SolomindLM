@@ -93,7 +93,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
               {status?.hasSubscription
                 ? "Manage your subscription and billing information below"
                 : purchasable
-                  ? "Unlock unlimited access to all SolomindLM features"
+                  ? "Unlock unlimited access to all Better Memory features"
                   : "Here's what your plan includes"}
             </p>
           </div>

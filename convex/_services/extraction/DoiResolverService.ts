@@ -10,7 +10,7 @@ export interface PaperRecord extends BasePaperRecord {
 }
 
 const DOI_REGEX = /^10\.\d{4,}\/.+/;
-const USER_AGENT = "SolomindLM/1.0 (mailto:support@solomindlm.com)";
+const USER_AGENT = "BetterMemory/1.0 (mailto:support@better-memory.com)";
 
 /** arXiv registers a DOI for every paper under this prefix, with DataCite rather than Crossref. */
 const ARXIV_DOI_REGEX = /^10\.48550\/arxiv\.(.+)$/i;

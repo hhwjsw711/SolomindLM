@@ -18,7 +18,7 @@ const MOBILE_DEV_WEB_ORIGINS = [
 const LAN_HOSTNAME = /^192\.168\.\d{1,3}\.\d{1,3}$/;
 /** Hosts a browser on the dev machine reaches a local web dev server on. */
 const LOCALHOST_HOSTNAMES = new Set(["localhost", "127.0.0.1"]);
-const NATIVE_APP_SCHEME = /^solomindlm:\/\//;
+const NATIVE_APP_SCHEME = /^bettermemory:\/\//;
 const EXPO_DEV_SCHEME = /^exp:\/\//;
 
 function parseUrl(url: string): URL | null {

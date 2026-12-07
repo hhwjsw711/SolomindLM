@@ -71,7 +71,7 @@ function RootLayout() {
 
   useEffect(() => {
     if (error) {
-      console.warn("[SolomindLM] Font load failed; continuing without custom fonts.", error);
+      console.warn("[Better Memory] Font load failed; continuing without custom fonts.", error);
       void SplashScreen.hideAsync();
     }
   }, [error]);

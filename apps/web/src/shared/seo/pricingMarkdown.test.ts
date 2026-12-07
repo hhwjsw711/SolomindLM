@@ -30,7 +30,7 @@ describe("pricing.md", () => {
   });
 
   it("links the canonical /pricing page", () => {
-    expect(markdown).toContain("https://www.solomindlm.com/pricing");
+    expect(markdown).toContain("https://better-memory.com/pricing");
   });
 
   it("matches the committed public/pricing.md (run scripts/generate-pricing-md.ts)", () => {
@@ -43,8 +43,8 @@ describe("llms.txt and llms-full.txt", () => {
     "%s links /pricing and /pricing.md, not /#pricing",
     (file) => {
       const text = readPublic(file);
-      expect(text).toContain("https://www.solomindlm.com/pricing\n");
-      expect(text).toContain("https://www.solomindlm.com/pricing.md");
+      expect(text).toContain("https://better-memory.com/pricing\n");
+      expect(text).toContain("https://better-memory.com/pricing.md");
       expect(text).not.toContain("/#pricing");
     }
   );

@@ -103,7 +103,9 @@ function QuickAnswer({ page, onSignup }: { page: SeoContentPageConfig; onSignup:
             className={answer.chooseCompetitor ? undefined : "md:col-span-2"}
           >
             <div className="p-6 md:p-7">
-              <h3 className="font-display text-lg font-bold text-primary">Choose SolomindLM if…</h3>
+              <h3 className="font-display text-lg font-bold text-primary">
+                Choose Better Memory if…
+              </h3>
               <p className="mt-3 font-serif text-base leading-relaxed text-foreground/80">
                 {answer.chooseSolomindlm}
               </p>
@@ -138,7 +140,7 @@ function ComparisonTable({ page }: { page: SeoContentPageConfig }) {
                   Topic
                 </TableHead>
                 <TableHead scope="col" highlight>
-                  SolomindLM
+                  Better Memory
                 </TableHead>
                 <TableHead scope="col">{competitorOf(page)}</TableHead>
               </TableRow>
@@ -235,7 +237,7 @@ function RelatedPages({ links }: { links: SeoContentPageConfig["relatedLinks"] }
               Related <Accent>pages</Accent>
             </>
           }
-          sub="Continue with SolomindLM study and research workflows."
+          sub="Continue with Better Memory study and research workflows."
         />
         <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {links.map((link) => (

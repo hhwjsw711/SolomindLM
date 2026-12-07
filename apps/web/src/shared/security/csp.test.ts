@@ -124,11 +124,16 @@ describe("vercel.json Content-Security-Policy", () => {
     expect(inline, "move inline scripts to apps/web/public/*.js").toHaveLength(0);
   });
 
-  it("allows every external script origin that index.html loads", () => {
+  it("allows every external script origin that index.html or vite.config.ts loads", () => {
     const scriptSrc = directives.get("script-src") ?? [];
-    const origins = [
+    const viteConfig = readFileSync(path.join(webRoot, "vite.config.ts"), "utf-8");
+    const htmlOrigins = [
       ...indexHtml.matchAll(/<script\b[^>]*\bsrc\s*=\s*["'](https?:\/\/[^"']+)["']/gi),
     ].map(([, src]) => new URL(src).origin);
+    const viteOrigins = [...viteConfig.matchAll(/src:\s*[`"'](https?:\/\/[^`"'$]+)[`"'$]/gi)].map(
+      ([, src]) => new URL(src).origin
+    );
+    const origins = [...new Set([...htmlOrigins, ...viteOrigins])];
     expect(origins.length).toBeGreaterThan(0);
     for (const origin of origins) {
       expect(scriptSrc, `script-src is missing ${origin}`).toContain(origin);

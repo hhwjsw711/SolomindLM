@@ -35,9 +35,9 @@ describe("FaqSection", () => {
 
   it("links to support and to the full FAQ", () => {
     renderFaq();
-    expect(screen.getByRole("link", { name: "support@solomindlm.com" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "support@better-memory.com" })).toHaveAttribute(
       "href",
-      "mailto:support@solomindlm.com"
+      "mailto:support@better-memory.com"
     );
     expect(screen.getByRole("link", { name: /See all questions/ })).toHaveAttribute("href", "/faq");
   });

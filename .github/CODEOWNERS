@@ -4,15 +4,15 @@
 # enforcement, every solo-authored PR to main would be permanently blocked.
 
 # Default owner
-*                       @samintisar
+*                       @hhwjsw711
 
 # Auth, schema, HTTP surface — review carefully
-/convex/auth.ts         @samintisar
-/convex/schema.ts       @samintisar
-/convex/http.ts         @samintisar
-/convex/_lib/           @samintisar
+/convex/auth.ts         @hhwjsw711
+/convex/schema.ts       @hhwjsw711
+/convex/http.ts         @hhwjsw711
+/convex/_lib/           @hhwjsw711
 
 # Deploy + CI config
-/apps/web/vercel.json   @samintisar
-/.github/               @samintisar
-/renovate.json          @samintisar
+/apps/web/vercel.json   @hhwjsw711
+/.github/               @hhwjsw711
+/renovate.json          @hhwjsw711

@@ -15,11 +15,11 @@ export function getLoadErrorCopy(
   const copy =
     error.kind === "network"
       ? {
-          title: "Can't reach SolomindLM",
+          title: "Can't reach Better Memory",
           message: "Check your internet connection and try again.",
         }
       : {
-          title: "SolomindLM didn't load",
+          title: "Better Memory didn't load",
           message: `The server returned an error (HTTP ${error.status}). Try again in a moment.`,
         };
 

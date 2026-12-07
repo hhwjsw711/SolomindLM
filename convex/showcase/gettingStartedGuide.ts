@@ -1,7 +1,7 @@
-/** Pasted-text source for "Getting Started with SolomindLM". Plain, factual, no pricing. */
-export const GETTING_STARTED_GUIDE = `# Getting Started with SolomindLM
+/** Pasted-text source for "Getting Started with Better Memory". Plain, factual, no pricing. */
+export const GETTING_STARTED_GUIDE = `# Getting Started with Better Memory
 
-SolomindLM is a notebook for studying and research. You collect sources in a notebook, ask questions about them in chat, and turn them into study and research material in Studio. Everything is written from the sources you select, and chat answers cite the passages they use.
+Better Memory is a notebook for studying and research. You collect sources in a notebook, ask questions about them in chat, and turn them into study and research material in Studio. Everything is written from the sources you select, and chat answers cite the passages they use.
 
 ## 1. Create a notebook
 

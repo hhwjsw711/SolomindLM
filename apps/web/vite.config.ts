@@ -28,6 +28,73 @@ function pdfjsWorker() {
   };
 }
 
+/**
+ * Inject optional analytics scripts (VITE_GA_MEASUREMENT_ID, VITE_AHREFS_ANALYTICS_KEY)
+ * and Convex preconnect links from the active deployment env so no third-party IDs are
+ * hardcoded in index.html.
+ */
+function brandRuntimeHead(env: Record<string, string>) {
+  const gaId = env.VITE_GA_MEASUREMENT_ID?.trim();
+  const ahrefsKey = env.VITE_AHREFS_ANALYTICS_KEY?.trim();
+  const convexCloud = env.VITE_CONVEX_URL?.trim();
+  const convexSite =
+    env.VITE_CONVEX_SITE_URL?.trim() || (convexCloud ? convexCloud.replace(".cloud", ".site") : "");
+
+  return {
+    name: "brand-runtime-head",
+    transformIndexHtml() {
+      const tags: Array<{
+        tag: string;
+        attrs: Record<string, string | boolean>;
+        injectTo: "head-prepend" | "head";
+      }> = [];
+      if (gaId) {
+        tags.push(
+          {
+            tag: "script",
+            attrs: {
+              async: true,
+              src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`,
+            },
+            injectTo: "head-prepend",
+          },
+          {
+            tag: "script",
+            attrs: { src: "/gtag-init.js", "data-ga-id": gaId },
+            injectTo: "head-prepend",
+          }
+        );
+      }
+      if (ahrefsKey) {
+        tags.push({
+          tag: "script",
+          attrs: {
+            async: true,
+            src: "https://analytics.ahrefs.com/analytics.js",
+            "data-key": ahrefsKey,
+          },
+          injectTo: "head-prepend",
+        });
+      }
+      if (convexCloud && /^https:\/\//.test(convexCloud)) {
+        tags.push({
+          tag: "link",
+          attrs: { rel: "preconnect", href: convexCloud },
+          injectTo: "head",
+        });
+      }
+      if (convexSite && /^https:\/\//.test(convexSite)) {
+        tags.push({
+          tag: "link",
+          attrs: { rel: "dns-prefetch", href: convexSite },
+          injectTo: "head",
+        });
+      }
+      return tags;
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Load env from monorepo root and app dir so VITE_CONVEX_* are available
   const rootDir = path.resolve(__dirname, "..", "..");
@@ -51,7 +118,7 @@ export default defineConfig(({ mode }) => {
     })();
 
   return {
-    plugins: [react(), pdfjsWorker()],
+    plugins: [react(), pdfjsWorker(), brandRuntimeHead(env)],
     define: {
       "import.meta.env.VITE_APP_VERSION": JSON.stringify(appVersion),
     },

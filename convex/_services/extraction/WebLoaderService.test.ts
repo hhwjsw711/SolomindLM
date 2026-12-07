@@ -89,7 +89,7 @@ describe("WebLoaderService.loadWebPageWithMeta", () => {
     const { value } = await settle(new WebLoaderService().loadWebPageWithMeta(url));
     expect(value).toEqual({ title: "Monopoly", content: "Prose.", url });
     expect(readWikipediaArticle.mock.calls[0][1].userAgent).toBe(
-      "SolomindLM/1.0 (mailto:contact@example.com)"
+      "BetterMemory/1.0 (mailto:contact@example.com)"
     );
     expect(scrape).not.toHaveBeenCalled();
   });

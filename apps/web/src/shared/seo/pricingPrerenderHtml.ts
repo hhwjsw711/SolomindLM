@@ -90,7 +90,7 @@ ${faqItems}
         <p>${escapeHtml(PRICING_PAGE.closing.ctaLabel)}</p>
       </section>
       <footer>
-        <p><a href="/">SolomindLM home</a> · <a href="/faq">FAQ</a> · <a href="/terms">Terms of Service</a></p>
+        <p><a href="/">Better Memory home</a> · <a href="/faq">FAQ</a> · <a href="/terms">Terms of Service</a></p>
 ${buildPrerenderFreeToolsNavHtml()}
       </footer>
       </article>\n    </main>`;

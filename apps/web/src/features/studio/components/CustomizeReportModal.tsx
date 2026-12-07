@@ -188,7 +188,7 @@ export const CustomizeReportModal: React.FC<CustomizeReportModalProps> = ({
       onPick={(format) => onSelectFormat(format.id)}
       onGenerate={(formatId, prompt) => onSelectFormat(formatId, prompt)}
       promptLabel="Describe the report you want to create"
-      promptPlaceholder="Tell SolomindLM how to structure and write your report..."
+      promptPlaceholder="Tell Better Memory how to structure and write your report..."
       generateLabel="Generate Report"
       columns={4}
     />

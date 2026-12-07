@@ -47,7 +47,7 @@ function heroOf(h1: HTMLElement) {
 }
 
 describe("SeoContentPage: comparison", () => {
-  const path = "/compare/solomindlm-vs-elicit";
+  const path = "/compare/better-memory-vs-elicit";
   const page = seoPage(path);
   const quickAnswer = page.quickAnswer;
   const rows = page.comparisonTable;
@@ -80,7 +80,7 @@ describe("SeoContentPage: comparison", () => {
     const cardTitles = within(answer).getAllByRole("heading", { level: 3 });
     expect(cardTitles.map((title) => title.textContent)).toEqual([
       `Choose ${page.competitorName} if…`,
-      "Choose SolomindLM if…",
+      "Choose Better Memory if…",
     ]);
     const [theirs, ours] = cardTitles.map((title) => title.closest("[data-slot=card]"));
     expect(theirs).toHaveTextContent(quickAnswer.chooseCompetitor ?? "");
@@ -100,7 +100,7 @@ describe("SeoContentPage: comparison", () => {
     const headers = within(table).getAllByRole("columnheader");
     expect(headers.map((header) => header.textContent)).toEqual([
       "Topic",
-      "SolomindLM",
+      "Better Memory",
       page.competitorName,
     ]);
     expect(headers[1]).toHaveClass("from-link/8");

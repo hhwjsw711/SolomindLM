@@ -13,11 +13,11 @@ const PRO_MONTHLY = formatUsd(PRO_PRICE_USD.monthly);
 
 export const PRICING_PAGE = {
   path: PRICING_PATH,
-  title: "Pricing: Free and Pro Plans | SolomindLM",
-  description: `SolomindLM is free to start with no card. Pro is ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY}/month billed monthly, with more notebooks, sources and daily generations.`,
+  title: "Pricing: Free and Pro Plans | Better Memory",
+  description: `Better Memory is free to start with no card. Pro is ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY}/month billed monthly, with more notebooks, sources and daily generations.`,
   keywords:
-    "SolomindLM pricing, SolomindLM Pro, AI study tool price, free AI study tool, AI research assistant pricing",
-  h1: "SolomindLM pricing",
+    "Better Memory pricing, Better Memory Pro, AI study tool price, free AI study tool, AI research assistant pricing",
+  h1: "Better Memory pricing",
   h1Accent: "pricing",
   lede: "Start free with no credit card. Pro raises the notebook, source and daily generation limits when you need more.",
   breadcrumbs: [

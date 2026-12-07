@@ -45,7 +45,7 @@ export function buildHomePrerenderBody(): string {
         <p>${escapeHtml(SEO_DEFAULT_DESCRIPTION)}</p>
       </header>
       <section aria-labelledby="seo-prerender-resources">
-        <h2 id="seo-prerender-resources">Explore SolomindLM</h2>
+        <h2 id="seo-prerender-resources">Explore Better Memory</h2>
         <ul>
 ${resourceLinks}
         </ul>
@@ -76,8 +76,8 @@ export function buildLegalPrerenderBody(title: string, path: "/privacy" | "/term
 
   const summary =
     path === "/privacy"
-      ? "How SolomindLM collects, uses, and shares information when you use notebooks, sources, AI features, and billing."
-      : "Terms that apply when you use SolomindLM's AI research notebooks, sources, chat, and study tools.";
+      ? "How Better Memory collects, uses, and shares information when you use notebooks, sources, AI features, and billing."
+      : "Terms that apply when you use Better Memory's AI research notebooks, sources, chat, and study tools.";
 
   return `    <main>\n      <article data-seo-prerender="true" id="seo-prerender-content">
       <header>
@@ -87,7 +87,7 @@ export function buildLegalPrerenderBody(title: string, path: "/privacy" | "/term
         <p>${escapeHtml(summary)}</p>
       </header>
       <footer>
-        <p><a href="/">SolomindLM home</a> · <a href="${other.href}">${escapeHtml(other.label)}</a></p>
+        <p><a href="/">Better Memory home</a> · <a href="${other.href}">${escapeHtml(other.label)}</a></p>
 ${buildPrerenderFreeToolsNavHtml()}
       </footer>
       </article>\n    </main>`;

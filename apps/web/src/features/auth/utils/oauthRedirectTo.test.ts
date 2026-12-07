@@ -12,9 +12,9 @@ describe("oauthRedirectTo", () => {
   });
 
   it("stays relative everywhere else, so the server resolves it against SITE_URL", () => {
-    expect(oauthRedirectTo({ hostname: "solomindlm.com", origin: "https://solomindlm.com" })).toBe(
-      "/home"
-    );
+    expect(
+      oauthRedirectTo({ hostname: "better-memory.com", origin: "https://better-memory.com" })
+    ).toBe("/home");
     expect(oauthRedirectTo({ hostname: "192.168.1.20", origin: "http://192.168.1.20:5173" })).toBe(
       "/home"
     );

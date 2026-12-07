@@ -1,4 +1,4 @@
-# robots.txt for SolomindLM
+# robots.txt for Better Memory
 # https://www.robotstxt.org/robotstxt.html
 
 User-agent: *
@@ -8,8 +8,8 @@ Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 # https://llmstxt.org/
-# https://www.solomindlm.com/llms.txt
-# https://www.solomindlm.com/llms-full.txt
+# https://better-memory.com/llms.txt
+# https://better-memory.com/llms-full.txt
 
 # Disallow authenticated/protected routes
 Disallow: /home
@@ -25,4 +25,4 @@ Disallow: /api/
 Disallow: /admin/
 
 # Sitemap reference
-Sitemap: https://www.solomindlm.com/sitemap.xml
+Sitemap: https://better-memory.com/sitemap.xml

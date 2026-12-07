@@ -10,18 +10,14 @@ export function ToolHeader({ isAuthenticated, onSignIn }: ToolHeaderProps) {
     <header className="sticky top-0 z-50 border-b border-border/60 bg-card/40 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
         <Link to="/" className="inline-flex items-center gap-2.5">
-          <img
-            src="/SolomindLM_logo.png"
-            alt="SolomindLM"
-            className="h-8 w-8 shrink-0 object-contain"
-          />
+          <img src="/logo.png" alt="Better Memory" className="h-8 w-8 shrink-0 object-contain" />
           <span className="font-display text-lg font-bold tracking-tight text-foreground">
-            SolomindLM
+            Better Memory
           </span>
         </Link>
         {isAuthenticated ? (
           <Button variant="ghost" asChild>
-            <Link to="/home">Open SolomindLM</Link>
+            <Link to="/home">Open Better Memory</Link>
           </Button>
         ) : (
           <Button variant="ghost" onClick={onSignIn}>

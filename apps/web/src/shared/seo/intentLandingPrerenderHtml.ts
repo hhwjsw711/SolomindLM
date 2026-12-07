@@ -54,7 +54,7 @@ ${breadcrumbNav}
         }
       </header>
       <section aria-labelledby="seo-prerender-highlights">
-        <h2 id="seo-prerender-highlights">Why SolomindLM</h2>
+        <h2 id="seo-prerender-highlights">Why Better Memory</h2>
         <ul>
 ${proofItems}
         </ul>
@@ -83,7 +83,7 @@ ${relatedLinks}
           : ""
       }
       <footer>
-        <p><a href="/">SolomindLM home</a></p>
+        <p><a href="/">Better Memory home</a></p>
 ${buildPrerenderFreeToolsNavHtml()}
       </footer>
       </article>\n    </main>`;

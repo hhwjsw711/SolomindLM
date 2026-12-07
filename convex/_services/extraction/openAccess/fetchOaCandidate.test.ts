@@ -25,7 +25,9 @@ describe("fetchOaCandidate", () => {
     expect(out.type).toBe("pdf");
     if (out.type === "pdf")
       expect(new TextDecoder().decode(out.bytes)).toBe("%PDF-1.7\n...body...");
-    expect(mockFetch.mock.calls[0][1].headers["User-Agent"]).toMatch(/^SolomindLM\/1\.0 \(mailto:/);
+    expect(mockFetch.mock.calls[0][1].headers["User-Agent"]).toMatch(
+      /^BetterMemory\/1\.0 \(mailto:/
+    );
   });
 
   it("follows redirects by hand and reports where they ended", async () => {

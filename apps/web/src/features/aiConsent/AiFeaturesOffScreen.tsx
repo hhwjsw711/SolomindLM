@@ -34,7 +34,7 @@ export function AiFeaturesOffScreen({ onReview }: AiFeaturesOffScreenProps) {
         <div className="flex flex-col gap-3 text-center">
           <h1 className="font-display text-2xl text-foreground">AI features are off</h1>
           <p className="text-muted-foreground">
-            SolomindLM needs these services to read your sources and answer questions, so the app
+            Better Memory needs these services to read your sources and answer questions, so the app
             can&apos;t be used without them. You can turn them on any time.
           </p>
         </div>

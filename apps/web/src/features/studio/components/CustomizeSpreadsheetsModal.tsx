@@ -91,7 +91,7 @@ export const CustomizeSpreadsheetsModal: React.FC<CustomizeSpreadsheetsModalProp
       onPick={(format) => onGenerate({ spreadsheetType: format.id, customPrompt: format.prompt })}
       onGenerate={(spreadsheetType, customPrompt) => onGenerate({ spreadsheetType, customPrompt })}
       promptLabel="Describe the spreadsheet you want to create"
-      promptPlaceholder="Tell SolomindLM how to structure and organize your spreadsheet..."
+      promptPlaceholder="Tell Better Memory how to structure and organize your spreadsheet..."
       generateLabel="Generate Spreadsheet"
       columns={3}
     />

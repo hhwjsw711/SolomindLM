@@ -24,7 +24,7 @@ describe("SEO_CONTENT_PAGES", () => {
   it("registers the compare hub, one compare page per competitor, and the guides", () => {
     expect(getSeoContentPaths()).toEqual([
       COMPARE_HUB_PATH,
-      ...COMPETITOR_SLUGS.map((slug) => `/compare/solomindlm-vs-${slug}`),
+      ...COMPETITOR_SLUGS.map((slug) => `/compare/better-memory-vs-${slug}`),
       "/guides/how-to-study-from-pdfs-with-ai",
       "/guides/how-to-do-an-ai-literature-review",
     ]);
@@ -65,7 +65,7 @@ describe("getComparisonPages", () => {
   it("returns every competitor page and excludes the hub", () => {
     const pages = getComparisonPages();
     expect(pages.map((page) => page.path)).toEqual(
-      COMPETITOR_SLUGS.map((slug) => `/compare/solomindlm-vs-${slug}`)
+      COMPETITOR_SLUGS.map((slug) => `/compare/better-memory-vs-${slug}`)
     );
     expect(pages.every((page) => page.pageType === "compare")).toBe(true);
   });
@@ -107,13 +107,13 @@ describe("compare hub", () => {
 
 describe("getSeoContentBreadcrumbItems", () => {
   it("returns Home → Compare hub → page for comparison content", () => {
-    const page = getSeoContentPageByPath("/compare/solomindlm-vs-elicit");
+    const page = getSeoContentPageByPath("/compare/better-memory-vs-elicit");
     expect(page).toBeDefined();
 
     expect(getSeoContentBreadcrumbItems(page!)).toEqual([
       { name: "Home", path: "/" },
       { name: "Compare", path: COMPARE_HUB_PATH },
-      { name: "SolomindLM vs Elicit", path: "/compare/solomindlm-vs-elicit" },
+      { name: "Better Memory vs Elicit", path: "/compare/better-memory-vs-elicit" },
     ]);
   });
 

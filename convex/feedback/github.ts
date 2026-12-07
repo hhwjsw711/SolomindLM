@@ -95,7 +95,7 @@ const githubHeaders = (token: string) => ({
   Authorization: `Bearer ${token}`,
   Accept: "application/vnd.github+json",
   "Content-Type": "application/json",
-  "User-Agent": "SolomindLM-feedback",
+  "User-Agent": "BetterMemory-feedback",
 });
 
 /**
@@ -184,7 +184,7 @@ export const createGithubIssue = action({
     if (!token) {
       throw new ExternalServiceError("GitHub", "FEEDBACK_GITHUB_TOKEN is not set");
     }
-    const repo = process.env.FEEDBACK_GITHUB_REPO || "samintisar/SolomindLM";
+    const repo = process.env.FEEDBACK_GITHUB_REPO || "hhwjsw711/SolomindLM";
 
     const { payload, recovering } = await ctx.runMutation(internal.feedback.github.claimForSync, {
       feedbackId: args.feedbackId,

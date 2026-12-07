@@ -2,8 +2,8 @@ import { FREE_FEATURE_LIMITS, PRO_FEATURE_LIMITS } from "@convex/_lib/errors";
 import type { SeoContentPageConfig } from "./seoContentPages";
 
 /**
- * "SolomindLM vs X" pages. Competitor claims must be checkable on the pages listed in `sources`
- * as of `lastUpdated`; SolomindLM claims must match the shipped product, not older marketing copy.
+ * "Better Memory vs X" pages. Competitor claims must be checkable on the pages listed in `sources`
+ * as of `lastUpdated`; Better Memory claims must match the shipped product, not older marketing copy.
  */
 const CHECKED = "2026-10-07";
 
@@ -14,7 +14,7 @@ const FREE_STUDIO_PER_DAY = FREE.flashcard?.rate ?? 0;
 const SOLOMINDLM_PRICING = `Free: 5 notebooks, 20 sources per notebook, ${FREE.chat?.rate} chat messages and ${FREE_STUDIO_PER_DAY} generation per Studio tool a day, ${FREE.audio?.rate} audio overviews a week, and ${FREE.literatureReview?.rate} literature review every 30 days; deep research and infographics are Pro only. Pro: $7.50/month billed yearly or $15 monthly, with 200 notebooks, 200 sources per notebook, ${PRO.flashcard.rate} generations per Studio tool, ${PRO.audio.rate} audio overviews, ${PRO.infographic.rate} infographics, ${PRO.literatureReview.rate} literature reviews, and ${PRO.deepResearch.rate} deep research runs a day.`;
 
 const COMPARE_CTA = {
-  ctaLabel: "Try SolomindLM free",
+  ctaLabel: "Try Better Memory free",
   articleType: "TechArticle",
   changefreq: "monthly",
   priority: 0.8,
@@ -24,23 +24,23 @@ const COMPARE_CTA = {
 export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-notebooklm",
+    path: "/compare/better-memory-vs-notebooklm",
     pageType: "compare",
     competitorName: "Gemini Notebook",
-    title: "SolomindLM vs NotebookLM (Now Gemini Notebook)",
+    title: "Better Memory vs NotebookLM (Now Gemini Notebook)",
     description:
-      "Compare SolomindLM with Google's NotebookLM, renamed Gemini Notebook in July 2026: sources, study tools, academic research, citations, limits, and price.",
+      "Compare Better Memory with Google's NotebookLM, renamed Gemini Notebook in July 2026: sources, study tools, academic research, citations, limits, and price.",
     keywords:
-      "NotebookLM alternative, best NotebookLM alternative, Gemini Notebook alternative, NotebookLM alternative free, NotebookLM alternative for research, SolomindLM vs NotebookLM",
-    h1: "SolomindLM vs NotebookLM, now Gemini Notebook",
+      "NotebookLM alternative, best NotebookLM alternative, Gemini Notebook alternative, NotebookLM alternative free, NotebookLM alternative for research, Better Memory vs NotebookLM",
+    h1: "Better Memory vs NotebookLM, now Gemini Notebook",
     h1Accent: "now Gemini Notebook",
     intro:
-      "Google renamed NotebookLM to Gemini Notebook on July 16, 2026. It is still the best-known way to chat with your own sources, with a generous free tier and the widest range of Studio outputs, from audio and video overviews to slide decks and data tables. SolomindLM shares the same source-grounded core and goes further on academic research: paper search, DOI and BibTeX import, literature review with screening, and references in twelve citation styles, plus folders and spaced-repetition flashcards.",
+      "Google renamed NotebookLM to Gemini Notebook on July 16, 2026. It is still the best-known way to chat with your own sources, with a generous free tier and the widest range of Studio outputs, from audio and video overviews to slide decks and data tables. Better Memory shares the same source-grounded core and goes further on academic research: paper search, DOI and BibTeX import, literature review with screening, and references in twelve citation styles, plus folders and spaced-repetition flashcards.",
     quickAnswer: {
       chooseCompetitor:
         "Choose Gemini Notebook for the biggest free tier (100 notebooks of 50 sources), Video Overviews, slide decks, data tables, 80+ audio languages, and tight integration with Google Drive and the Gemini app.",
       chooseSolomindlm:
-        "Choose SolomindLM for academic work: search across four scholarly databases, paper import by DOI or BibTeX, literature review with screening and an evidence table, twelve citation styles, notebook folders, spaced-repetition flashcards, and graded written questions.",
+        "Choose Better Memory for academic work: search across four scholarly databases, paper import by DOI or BibTeX, literature review with screening and an evidence table, twelve citation styles, notebook folders, spaced-repetition flashcards, and graded written questions.",
     },
     comparisonTable: [
       {
@@ -134,13 +134,13 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "When is Gemini Notebook the better choice?",
         paragraphs: [
-          "Gemini Notebook is hard to beat on breadth and free capacity. Its free tier allows 100 notebooks with 50 sources each, it generates Video Overviews and slide decks that SolomindLM doesn't, and its audio works in more than 80 languages. If you already work in Google Drive and the Gemini app, it fits in with no extra setup.",
+          "Gemini Notebook is hard to beat on breadth and free capacity. Its free tier allows 100 notebooks with 50 sources each, it generates Video Overviews and slide decks that Better Memory doesn't, and its audio works in more than 80 languages. If you already work in Google Drive and the Gemini app, it fits in with no extra setup.",
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM is the better fit when your notebook is built around academic sources. It finds papers, imports references, runs a structured literature review, and formats citations, which Gemini Notebook's documentation doesn't cover.",
+          "Better Memory is the better fit when your notebook is built around academic sources. It finds papers, imports references, runs a structured literature review, and formats citations, which Gemini Notebook's documentation doesn't cover.",
         ],
         bullets: [
           "You need to search OpenAlex, Semantic Scholar, arXiv, or PubMed Central and add papers with one click",
@@ -155,7 +155,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "Which is better for studying from PDFs?",
         paragraphs: [
-          "Both generate flashcards, quizzes, mind maps, and audio recaps from the same uploads. Gemini Notebook adds video overviews and slide decks. SolomindLM adds spaced-repetition scheduling for flashcards, written questions graded with feedback, and editable reports. Pick by how your exams are assessed.",
+          "Both generate flashcards, quizzes, mind maps, and audio recaps from the same uploads. Gemini Notebook adds video overviews and slide decks. Better Memory adds spaced-repetition scheduling for flashcards, written questions graded with feedback, and editable reports. Pick by how your exams are assessed.",
         ],
       },
     ],
@@ -163,12 +163,12 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "What is the best NotebookLM alternative?",
         answer:
-          "It depends on your work. For academic research, SolomindLM adds paper search, reference import, literature review, and twelve citation styles to the same source-grounded notebook. For the largest free tier and video or slide outputs, Gemini Notebook itself is still the strongest choice.",
+          "It depends on your work. For academic research, Better Memory adds paper search, reference import, literature review, and twelve citation styles to the same source-grounded notebook. For the largest free tier and video or slide outputs, Gemini Notebook itself is still the strongest choice.",
       },
       {
         question: "Is there a free NotebookLM alternative?",
         answer:
-          "Yes. SolomindLM has a free plan with 5 notebooks of 20 sources and daily limits on each study tool. Gemini Notebook's own free tier is larger, at 100 notebooks of 50 sources.",
+          "Yes. Better Memory has a free plan with 5 notebooks of 20 sources and daily limits on each study tool. Gemini Notebook's own free tier is larger, at 100 notebooks of 50 sources.",
       },
       {
         question: "What happened to NotebookLM?",
@@ -178,27 +178,27 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Can NotebookLM format citations in APA or MLA?",
         answer:
-          "Gemini Notebook's help center doesn't document citation-style formatting. SolomindLM formats references in twelve styles, including APA 7, MLA 9, Chicago, AMA, IEEE, Vancouver, and Harvard.",
+          "Gemini Notebook's help center doesn't document citation-style formatting. Better Memory formats references in twelve styles, including APA 7, MLA 9, Chicago, AMA, IEEE, Vancouver, and Harvard.",
       },
       {
         question: "Does NotebookLM have folders?",
         answer:
-          "Gemini Notebook's help center doesn't describe folders; it auto-labels sources inside a notebook. SolomindLM lets you group notebooks into folders and move them between folders.",
+          "Gemini Notebook's help center doesn't describe folders; it auto-labels sources inside a notebook. Better Memory lets you group notebooks into folders and move them between folders.",
       },
       {
         question: "Can I import Zotero or DOI references into NotebookLM?",
         answer:
-          "Google's documentation doesn't describe DOI, BibTeX, or Zotero import. SolomindLM imports papers by DOI or arXiv ID and from BibTeX or RIS files exported from Zotero or Mendeley.",
+          "Google's documentation doesn't describe DOI, BibTeX, or Zotero import. Better Memory imports papers by DOI or arXiv ID and from BibTeX or RIS files exported from Zotero or Mendeley.",
       },
       {
-        question: "Does SolomindLM make Video Overviews like NotebookLM?",
+        question: "Does Better Memory make Video Overviews like NotebookLM?",
         answer:
-          "No. SolomindLM generates audio overviews but not video overviews or slide decks. Gemini Notebook offers both.",
+          "No. Better Memory generates audio overviews but not video overviews or slide decks. Gemini Notebook offers both.",
       },
     ],
-    conversionPromise: "Try SolomindLM free with your own PDFs, papers, and lecture notes.",
+    conversionPromise: "Try Better Memory free with your own PDFs, papers, and lecture notes.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs NotebookLM",
+    navLabel: "Better Memory vs NotebookLM",
     relatedLinks: [
       {
         path: "/research/ai-literature-review",
@@ -225,23 +225,23 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-elicit",
+    path: "/compare/better-memory-vs-elicit",
     pageType: "compare",
     competitorName: "Elicit",
-    title: "SolomindLM vs Elicit: AI Literature Review Compared",
+    title: "Better Memory vs Elicit: AI Literature Review Compared",
     description:
-      "Compare SolomindLM and Elicit for paper search, screening, data extraction, citations, and studying from your own PDFs, with prices checked October 2026.",
+      "Compare Better Memory and Elicit for paper search, screening, data extraction, citations, and studying from your own PDFs, with prices checked October 2026.",
     keywords:
-      "Elicit alternative, free Elicit alternative, Elicit vs SolomindLM, Elicit alternative for students, AI literature review tool, cheaper Elicit alternative",
-    h1: "SolomindLM vs Elicit: which fits your literature review?",
+      "Elicit alternative, free Elicit alternative, Elicit vs Better Memory, Elicit alternative for students, AI literature review tool, cheaper Elicit alternative",
+    h1: "Better Memory vs Elicit: which fits your literature review?",
     h1Accent: "which fits your literature review?",
     intro:
-      "Elicit is built for evidence synthesis at scale: systematic reviews that screen thousands of papers and extract data into large tables. SolomindLM is a notebook for your own sources that also runs literature reviews, with visible screening counts, an evidence table, and a written review in twelve citation styles, plus study tools for the same material. This page compares both so you can pick by the size of your review and your budget.",
+      "Elicit is built for evidence synthesis at scale: systematic reviews that screen thousands of papers and extract data into large tables. Better Memory is a notebook for your own sources that also runs literature reviews, with visible screening counts, an evidence table, and a written review in twelve citation styles, plus study tools for the same material. This page compares both so you can pick by the size of your review and your budget.",
     quickAnswer: {
       chooseCompetitor:
         "Choose Elicit for a formal systematic review: it screens up to thousands of papers on paid plans, extracts data into wide tables, follows PRISMA 2020, and offers team workspaces and an API.",
       chooseSolomindlm:
-        "Choose SolomindLM for a course or thesis literature review at a student price: search, screening with reasons, editable extraction columns, an evidence table, and a written review with formatted references, in the same notebook as your PDFs, flashcards, and quizzes.",
+        "Choose Better Memory for a course or thesis literature review at a student price: search, screening with reasons, editable extraction columns, an evidence table, and a written review with formatted references, in the same notebook as your PDFs, flashcards, and quizzes.",
     },
     comparisonTable: [
       {
@@ -318,9 +318,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM fits a student or early researcher who needs a literature review as one part of a larger project. The review runs inside a notebook that also holds your own PDFs and lecture notes, so you can chat across everything, then turn it into flashcards or practice questions.",
+          "Better Memory fits a student or early researcher who needs a literature review as one part of a larger project. The review runs inside a notebook that also holds your own PDFs and lecture notes, so you can chat across everything, then turn it into flashcards or practice questions.",
         ],
         bullets: [
           "You want the written review with references already formatted in APA, MLA, Chicago, AMA, IEEE, Vancouver, or Harvard",
@@ -332,7 +332,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "How do the literature review workflows differ?",
         paragraphs: [
-          "In SolomindLM you describe the topic, it plans queries, searches, removes duplicates, ranks, and screens papers with a reason for each decision. It then proposes extraction columns and waits for you to approve or edit them before filling the evidence table and writing the review.",
+          "In Better Memory you describe the topic, it plans queries, searches, removes duplicates, ranks, and screens papers with a reason for each decision. It then proposes extraction columns and waits for you to approve or edit them before filling the evidence table and writing the review.",
           "Elicit runs a similar search, screen, and extract pipeline through its Research Agent and systematic review workflow, at larger scale. It hands formatted references to your reference manager instead of writing them in a chosen style.",
         ],
       },
@@ -347,33 +347,33 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Is there a free Elicit alternative?",
         answer:
-          "Yes. SolomindLM's free plan includes academic search, chat over your own papers, and one literature review every 30 days. Elicit also has a free Basic plan for search, summaries, and chat with papers, but its systematic review workflow needs Pro.",
+          "Yes. Better Memory's free plan includes academic search, chat over your own papers, and one literature review every 30 days. Elicit also has a free Basic plan for search, summaries, and chat with papers, but its systematic review workflow needs Pro.",
       },
       {
-        question: "Can SolomindLM do a systematic review like Elicit?",
+        question: "Can Better Memory do a systematic review like Elicit?",
         answer:
           "It runs a PRISMA-style pipeline with screening reasons, counts, and an evidence table, which suits course and thesis reviews. For a formal systematic review screening thousands of records with dual-reviewer workflows, Elicit or a dedicated platform is the better fit.",
       },
       {
         question: "Does Elicit format citations in APA or MLA?",
         answer:
-          "Elicit's help center says to export references as RIS or BibTeX and format them in a reference manager such as Zotero. SolomindLM formats references in twelve styles inside the literature review and the Cite paper dialog.",
+          "Elicit's help center says to export references as RIS or BibTeX and format them in a reference manager such as Zotero. Better Memory formats references in twelve styles inside the literature review and the Cite paper dialog.",
       },
       {
-        question: "Which is cheaper, Elicit or SolomindLM?",
+        question: "Which is cheaper, Elicit or Better Memory?",
         answer:
-          "SolomindLM Pro is $7.50/month billed yearly or $15 monthly. Elicit Pro is $49/month billed yearly, as listed on its pricing page in October 2026.",
+          "Better Memory Pro is $7.50/month billed yearly or $15 monthly. Elicit Pro is $49/month billed yearly, as listed on its pricing page in October 2026.",
       },
       {
-        question: "Can I import my Zotero library into SolomindLM?",
+        question: "Can I import my Zotero library into Better Memory?",
         answer:
           "Yes, by exporting it as a BibTeX or RIS file and uploading or pasting it. You can also add papers by DOI or arXiv ID. There is no live Zotero sync.",
       },
     ],
     conversionPromise:
-      "Run your first literature review in SolomindLM free, with your own papers alongside.",
+      "Run your first literature review in Better Memory free, with your own papers alongside.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs Elicit",
+    navLabel: "Better Memory vs Elicit",
     relatedLinks: [
       {
         path: "/research/ai-literature-review",
@@ -386,31 +386,31 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         description: "APA, MLA, Chicago, AMA, IEEE, Vancouver, Harvard, and more.",
       },
       {
-        path: "/compare/solomindlm-vs-consensus",
-        label: "SolomindLM vs Consensus",
+        path: "/compare/better-memory-vs-consensus",
+        label: "Better Memory vs Consensus",
         description: "Evidence answers from papers compared with notebook-based review.",
       },
     ],
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-consensus",
+    path: "/compare/better-memory-vs-consensus",
     pageType: "compare",
     competitorName: "Consensus",
-    title: "SolomindLM vs Consensus: AI Research Tools Compared",
+    title: "Better Memory vs Consensus: AI Research Tools Compared",
     description:
-      "Compare SolomindLM and Consensus for evidence answers, literature reviews, your own PDFs, citations, and study tools, with plans checked October 2026.",
+      "Compare Better Memory and Consensus for evidence answers, literature reviews, your own PDFs, citations, and study tools, with plans checked October 2026.",
     keywords:
-      "Consensus alternative, Consensus app alternative, Consensus vs SolomindLM, free Consensus alternative, AI academic search engine, Consensus AI alternative for students",
-    h1: "SolomindLM vs Consensus: evidence search or research notebook?",
+      "Consensus alternative, Consensus app alternative, Consensus vs Better Memory, free Consensus alternative, AI academic search engine, Consensus AI alternative for students",
+    h1: "Better Memory vs Consensus: evidence search or research notebook?",
     h1Accent: "evidence search or research notebook?",
     intro:
-      "Consensus is an AI search engine over more than 400 million papers: ask a research question and get a cited answer, with a meter showing how studies lean on yes/no questions. SolomindLM starts from a notebook of your own sources, then adds academic search, literature review, and study tools on top. If you mostly need quick evidence answers, Consensus is fast; if you need to work with a fixed reading list over weeks, read on.",
+      "Consensus is an AI search engine over more than 400 million papers: ask a research question and get a cited answer, with a meter showing how studies lean on yes/no questions. Better Memory starts from a notebook of your own sources, then adds academic search, literature review, and study tools on top. If you mostly need quick evidence answers, Consensus is fast; if you need to work with a fixed reading list over weeks, read on.",
     quickAnswer: {
       chooseCompetitor:
         "Choose Consensus for fast, cited answers across a very large paper index, the Consensus Meter on yes/no questions, Deep Search reports, and publisher partnerships that open some paywalled full text.",
       chooseSolomindlm:
-        "Choose SolomindLM when your sources are the starting point: lecture PDFs, a supervisor's reading list, or papers you've collected, with chat, literature review, formatted citations, and flashcards or quizzes from the same notebook.",
+        "Choose Better Memory when your sources are the starting point: lecture PDFs, a supervisor's reading list, or papers you've collected, with chat, literature review, formatted citations, and flashcards or quizzes from the same notebook.",
     },
     comparisonTable: [
       {
@@ -476,9 +476,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM is built for working with a defined set of sources over time. Your notebook keeps the papers, notes, and outputs together, so each chat, review, and study set stays grounded in the same material.",
+          "Better Memory is built for working with a defined set of sources over time. Your notebook keeps the papers, notes, and outputs together, so each chat, review, and study set stays grounded in the same material.",
         ],
         bullets: [
           "Your course or supervisor already gave you the readings",
@@ -490,7 +490,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "Can you use both?",
         paragraphs: [
-          "Yes. A common pattern is to explore a question in a search engine such as Consensus, then import the papers you keep into a SolomindLM notebook by DOI or BibTeX for close reading, review, and study.",
+          "Yes. A common pattern is to explore a question in a search engine such as Consensus, then import the papers you keep into a Better Memory notebook by DOI or BibTeX for close reading, review, and study.",
         ],
       },
     ],
@@ -498,32 +498,32 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Is there a free Consensus alternative?",
         answer:
-          "SolomindLM has a free plan with academic search, chat over your papers, and one literature review every 30 days. Consensus also has a free plan with 10 Pro messages and up to 3 Deep reviews a month.",
+          "Better Memory has a free plan with academic search, chat over your papers, and one literature review every 30 days. Consensus also has a free plan with 10 Pro messages and up to 3 Deep reviews a month.",
       },
       {
         question: "Does Consensus work with my own PDFs?",
         answer:
-          "Consensus has a Library where you can upload PDFs, add DOIs, and import from Zotero. SolomindLM is organized around your own sources, including slides, Word files, audio, and video transcripts, not only papers.",
+          "Consensus has a Library where you can upload PDFs, add DOIs, and import from Zotero. Better Memory is organized around your own sources, including slides, Word files, audio, and video transcripts, not only papers.",
       },
       {
-        question: "Which is better for a literature review, Consensus or SolomindLM?",
+        question: "Which is better for a literature review, Consensus or Better Memory?",
         answer:
-          "Consensus is faster for broad questions over a large index. SolomindLM gives you more control over a defined review: screening reasons, PRISMA-style counts, columns you approve, an evidence table, and a written review in your chosen citation style.",
+          "Consensus is faster for broad questions over a large index. Better Memory gives you more control over a defined review: screening reasons, PRISMA-style counts, columns you approve, an evidence table, and a written review in your chosen citation style.",
       },
       {
-        question: "Does SolomindLM have a Consensus Meter?",
+        question: "Does Better Memory have a Consensus Meter?",
         answer:
-          "No. SolomindLM does not score agreement across studies on yes/no questions. Its chat cites the specific sources behind each answer, and literature review records why each paper was included or excluded.",
+          "No. Better Memory does not score agreement across studies on yes/no questions. Its chat cites the specific sources behind each answer, and literature review records why each paper was included or excluded.",
       },
       {
-        question: "How much does Consensus cost compared with SolomindLM?",
+        question: "How much does Consensus cost compared with Better Memory?",
         answer:
-          "In October 2026 Consensus Pro was $12/month and Deep $45/month, both billed yearly. SolomindLM Pro is $7.50/month billed yearly or $15 monthly.",
+          "In October 2026 Consensus Pro was $12/month and Deep $45/month, both billed yearly. Better Memory Pro is $7.50/month billed yearly or $15 monthly.",
       },
     ],
     conversionPromise: "Build a research notebook from your reading list, free.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs Consensus",
+    navLabel: "Better Memory vs Consensus",
     relatedLinks: [
       {
         path: "/research/academic-paper-discovery",
@@ -537,31 +537,31 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         description: "Add papers by DOI, arXiv ID, or a BibTeX or RIS file.",
       },
       {
-        path: "/compare/solomindlm-vs-elicit",
-        label: "SolomindLM vs Elicit",
+        path: "/compare/better-memory-vs-elicit",
+        label: "Better Memory vs Elicit",
         description: "Systematic review at scale compared with notebook-based review.",
       },
     ],
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-chatpdf",
+    path: "/compare/better-memory-vs-chatpdf",
     pageType: "compare",
     competitorName: "ChatPDF",
-    title: "SolomindLM vs ChatPDF: Chat With PDFs and Study",
+    title: "Better Memory vs ChatPDF: Chat With PDFs and Study",
     description:
-      "Compare SolomindLM and ChatPDF for chatting with PDFs, citations, flashcards, paper search, and literature review, checked against ChatPDF's pages in October 2026.",
+      "Compare Better Memory and ChatPDF for PDF chat, citations, flashcards, paper search, and literature review, checked against ChatPDF's pages in October 2026.",
     keywords:
-      "ChatPDF alternative, free ChatPDF alternative, ChatPDF vs SolomindLM, chat with PDF AI, ChatPDF alternative for research, AI PDF reader for students",
-    h1: "SolomindLM vs ChatPDF: chatting with PDFs, and what comes after",
+      "ChatPDF alternative, free ChatPDF alternative, ChatPDF vs Better Memory, chat with PDF AI, ChatPDF alternative for research, AI PDF reader for students",
+    h1: "Better Memory vs ChatPDF: chatting with PDFs, and what comes after",
     h1Accent: "and what comes after",
     intro:
-      "ChatPDF made chatting with a PDF simple: drop in a file and ask questions, with clickable citations back to the page. It has since added flashcards, slides, an AI writer, and open-access paper search. SolomindLM covers the same chat-with-your-files core and goes further on research: academic search across four databases, literature review with screening, and references in twelve citation styles.",
+      "ChatPDF made chatting with a PDF simple: drop in a file and ask questions, with clickable citations back to the page. It has since added flashcards, slides, an AI writer, and open-access paper search. Better Memory covers the same chat-with-your-files core and goes further on research: academic search across four databases, literature review with screening, and references in twelve citation styles.",
     quickAnswer: {
       chooseCompetitor:
         "Choose ChatPDF for the quickest way to question one or a few documents, with side-by-side citations, YouTube chat, AI slides, and flashcards that export to Anki or Quizlet.",
       chooseSolomindlm:
-        "Choose SolomindLM when the PDFs are part of a larger project: notebooks with folders, academic search, a literature review with screening and an evidence table, formatted citations, and more study formats such as written questions with graded feedback.",
+        "Choose Better Memory when the PDFs are part of a larger project: notebooks with folders, academic search, a literature review with screening and an evidence table, formatted citations, and more study formats such as written questions with graded feedback.",
     },
     comparisonTable: [
       {
@@ -619,9 +619,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM suits work that grows past a few files: a semester of readings, a thesis, or a literature review. Notebooks and folders keep sources together, and everything you generate stays linked to them.",
+          "Better Memory suits work that grows past a few files: a semester of readings, a thesis, or a literature review. Notebooks and folders keep sources together, and everything you generate stays linked to them.",
         ],
         bullets: [
           "You need to find papers, not just read the ones you have",
@@ -634,7 +634,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "Is ChatPDF good for research papers?",
         paragraphs: [
-          "For reading a paper you already have, yes. For finding papers, ChatPDF's research search lets you chat with open-access results based on their abstracts. SolomindLM searches four academic databases, adds full papers to your notebook when available, and runs a structured literature review across them.",
+          "For reading a paper you already have, yes. For finding papers, ChatPDF's research search lets you chat with open-access results based on their abstracts. Better Memory searches four academic databases, adds full papers to your notebook when available, and runs a structured literature review across them.",
         ],
       },
     ],
@@ -642,32 +642,32 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "What is the best ChatPDF alternative for students?",
         answer:
-          "If you study from PDFs and slides, SolomindLM adds quizzes, written questions with graded feedback, mind maps, and audio overviews to chat with citations. If you only need quick answers from one file, ChatPDF remains simple and fast.",
+          "If you study from PDFs and slides, Better Memory adds quizzes, written questions with graded feedback, mind maps, and audio overviews to chat with citations. If you only need quick answers from one file, ChatPDF remains simple and fast.",
       },
       {
-        question: "Can SolomindLM export flashcards to Anki?",
+        question: "Can Better Memory export flashcards to Anki?",
         answer:
-          "SolomindLM exports flashcards as a CSV with front and back columns, which Anki can import. It does not create an Anki package directly. ChatPDF exports to Anki directly.",
+          "Better Memory exports flashcards as a CSV with front and back columns, which Anki can import. It does not create an Anki package directly. ChatPDF exports to Anki directly.",
       },
       {
         question: "Can I chat with several PDFs at once?",
         answer:
-          "Yes, in both. ChatPDF lets you chat across files in a folder. In SolomindLM every notebook chat answers across the sources you select, up to 20 per notebook on the free plan and 200 on Pro.",
+          "Yes, in both. ChatPDF lets you chat across files in a folder. In Better Memory every notebook chat answers across the sources you select, up to 20 per notebook on the free plan and 200 on Pro.",
       },
       {
         question: "Does ChatPDF format citations in APA?",
         answer:
-          "ChatPDF's AI Writer manages citations and adds a bibliography, but its pages don't list named citation styles. SolomindLM formats references in twelve styles, including APA 7 and MLA 9.",
+          "ChatPDF's AI Writer manages citations and adds a bibliography, but its pages don't list named citation styles. Better Memory formats references in twelve styles, including APA 7 and MLA 9.",
       },
       {
         question: "Which AI tools let me chat with a PDF for free?",
         answer:
-          "ChatPDF and SolomindLM both have free plans with daily limits. SolomindLM's free plan includes 5 notebooks with 20 sources each and 10 chat messages a day.",
+          "ChatPDF and Better Memory both have free plans with daily limits. Better Memory's free plan includes 5 notebooks with 20 sources each and 10 chat messages a day.",
       },
     ],
     conversionPromise: "Upload your PDFs and chat with them free, then turn them into study sets.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs ChatPDF",
+    navLabel: "Better Memory vs ChatPDF",
     relatedLinks: [
       {
         path: "/research/chat-with-papers",
@@ -680,31 +680,31 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         description: "Spaced-repetition decks generated from your PDFs.",
       },
       {
-        path: "/compare/solomindlm-vs-humata",
-        label: "SolomindLM vs Humata",
+        path: "/compare/better-memory-vs-humata",
+        label: "Better Memory vs Humata",
         description: "Another document-chat tool, compared for study and research.",
       },
     ],
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-scispace",
+    path: "/compare/better-memory-vs-scispace",
     pageType: "compare",
     competitorName: "SciSpace",
-    title: "SolomindLM vs SciSpace: AI Research Assistant Compared",
+    title: "Better Memory vs SciSpace: AI Research Assistant Compared",
     description:
-      "Compare SolomindLM and SciSpace for paper search, literature review, chat with PDF, citations, credits, and price, checked against SciSpace's pages in October 2026.",
+      "Compare Better Memory and SciSpace for paper search, literature review, PDF chat, citations, credits, and price, checked against SciSpace's pages in October 2026.",
     keywords:
-      "SciSpace alternative, free SciSpace alternative, SciSpace vs SolomindLM, SciSpace Copilot alternative, AI research assistant, SciSpace pricing alternative",
-    h1: "SolomindLM vs SciSpace: research assistant or research notebook?",
+      "SciSpace alternative, free SciSpace alternative, SciSpace vs Better Memory, SciSpace Copilot alternative, AI research assistant, SciSpace pricing alternative",
+    h1: "Better Memory vs SciSpace: research assistant or research notebook?",
     h1Accent: "research assistant or research notebook?",
     intro:
-      "SciSpace is a broad research platform: an index of over 280 million works, agents for literature reviews and systematic research, chat with PDF, an AI writer, a paraphraser, an AI detector, and a citation generator, paid for with monthly credits on its lower plan. SolomindLM is narrower and cheaper: a notebook for your own sources with academic search, literature review, formatted citations, and study tools.",
+      "SciSpace is a broad research platform: an index of over 280 million works, agents for literature reviews and systematic research, chat with PDF, an AI writer, a paraphraser, an AI detector, and a citation generator, paid for with monthly credits on its lower plan. Better Memory is narrower and cheaper: a notebook for your own sources with academic search, literature review, formatted citations, and study tools.",
     quickAnswer: {
       chooseCompetitor:
         "Choose SciSpace for the widest toolset in one subscription, including writing, paraphrasing, AI detection, a biomedical agent, systematic research, and reference-manager integrations.",
       chooseSolomindlm:
-        "Choose SolomindLM for a flat, lower price with daily limits instead of credits, a literature review where you approve the extraction columns, and study tools like flashcards, quizzes, and graded written questions from the same sources.",
+        "Choose Better Memory for a flat, lower price with daily limits instead of credits, a literature review where you approve the extraction columns, and study tools like flashcards, quizzes, and graded written questions from the same sources.",
     },
     comparisonTable: [
       {
@@ -761,9 +761,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM is the simpler, cheaper option when your work centers on a set of sources you need to understand, review, and study. There are no credits to track: each tool has a fixed limit that resets.",
+          "Better Memory is the simpler, cheaper option when your work centers on a set of sources you need to understand, review, and study. There are no credits to track: each tool has a fixed limit that resets.",
         ],
         bullets: [
           "You want to approve the extraction columns before a literature review runs",
@@ -775,7 +775,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "How do the prices compare?",
         paragraphs: [
-          "As listed in October 2026, SciSpace Premium is $12/month billed yearly or $20 monthly, with 1,200 credits a month. SolomindLM Pro is $7.50/month billed yearly or $15 monthly. Both have higher tiers or limits for heavy use; check the pricing pages for current numbers.",
+          "As listed in October 2026, SciSpace Premium is $12/month billed yearly or $20 monthly, with 1,200 credits a month. Better Memory Pro is $7.50/month billed yearly or $15 monthly. Both have higher tiers or limits for heavy use; check the pricing pages for current numbers.",
         ],
       },
     ],
@@ -783,32 +783,32 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Is there a cheaper SciSpace alternative?",
         answer:
-          "SolomindLM Pro costs $7.50/month billed yearly or $15 monthly, against $12 or $20 for SciSpace Premium. SolomindLM has fewer writing tools but adds study tools and a free plan.",
+          "Better Memory Pro costs $7.50/month billed yearly or $15 monthly, against $12 or $20 for SciSpace Premium. Better Memory has fewer writing tools but adds study tools and a free plan.",
       },
       {
         question: "Does SciSpace use credits?",
         answer:
-          "Its Premium plan includes 1,200 credits a month, per its pricing page; Advanced and Max list unlimited monthly usage. SolomindLM uses daily limits per tool instead of credits.",
+          "Its Premium plan includes 1,200 credits a month, per its pricing page; Advanced and Max list unlimited monthly usage. Better Memory uses daily limits per tool instead of credits.",
       },
       {
-        question: "Can SolomindLM paraphrase or detect AI writing?",
+        question: "Can Better Memory paraphrase or detect AI writing?",
         answer:
-          "No. SolomindLM has no paraphraser or AI detector. It focuses on reading, reviewing, and studying from your sources. SciSpace includes both tools.",
+          "No. Better Memory has no paraphraser or AI detector. It focuses on reading, reviewing, and studying from your sources. SciSpace includes both tools.",
       },
       {
         question: "Which is better for a student literature review?",
         answer:
-          "Both run literature reviews. SolomindLM shows screening reasons and counts, lets you edit the extraction columns first, and writes the review in your chosen citation style. SciSpace offers more agents and writing tools at a higher price.",
+          "Both run literature reviews. Better Memory shows screening reasons and counts, lets you edit the extraction columns first, and writes the review in your chosen citation style. SciSpace offers more agents and writing tools at a higher price.",
       },
       {
-        question: "Does SolomindLM have a Chrome extension or mobile app?",
+        question: "Does Better Memory have a Chrome extension or mobile app?",
         answer:
-          "SolomindLM has no browser extension. It runs in the browser and has iOS and Android apps built on the web app. SciSpace offers a Chrome extension and a mobile app.",
+          "Better Memory has no browser extension. It runs in the browser and has iOS and Android apps built on the web app. SciSpace offers a Chrome extension and a mobile app.",
       },
     ],
     conversionPromise: "Start a research notebook free, with no credits to track.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs SciSpace",
+    navLabel: "Better Memory vs SciSpace",
     relatedLinks: [
       {
         path: "/research/ai-literature-review",
@@ -821,31 +821,31 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         description: "Approve a research plan, then get a cited report.",
       },
       {
-        path: "/compare/solomindlm-vs-elicit",
-        label: "SolomindLM vs Elicit",
-        description: "How SolomindLM compares with the systematic-review specialist.",
+        path: "/compare/better-memory-vs-elicit",
+        label: "Better Memory vs Elicit",
+        description: "How Better Memory compares with the systematic-review specialist.",
       },
     ],
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-humata",
+    path: "/compare/better-memory-vs-humata",
     pageType: "compare",
     competitorName: "Humata",
-    title: "SolomindLM vs Humata: AI Document Chat Compared",
+    title: "Better Memory vs Humata: AI Document Chat Compared",
     description:
-      "Compare SolomindLM and Humata for chatting with documents, citations, team features, study tools, and page-based pricing, checked October 2026.",
+      "Compare Better Memory and Humata for chatting with documents, citations, team features, study tools, and page-based pricing, checked October 2026.",
     keywords:
-      "Humata alternative, Humata AI alternative, Humata vs SolomindLM, free Humata alternative, chat with documents AI, Humata alternative for students",
-    h1: "SolomindLM vs Humata: document Q&A for teams or for study?",
+      "Humata alternative, Humata AI alternative, Humata vs Better Memory, free Humata alternative, chat with documents AI, Humata alternative for students",
+    h1: "Better Memory vs Humata: document Q&A for teams or for study?",
     h1Accent: "document Q&A for teams or for study?",
     intro:
-      "Humata answers questions across a library of files with citations, aimed at professionals and teams, and bills by pages processed each month. SolomindLM answers from your sources too, but is built for students and researchers: academic search, literature review, formatted citations, and study tools sit next to the chat.",
+      "Humata answers questions across a library of files with citations, aimed at professionals and teams, and bills by pages processed each month. Better Memory answers from your sources too, but is built for students and researchers: academic search, literature review, formatted citations, and study tools sit next to the chat.",
     quickAnswer: {
       chooseCompetitor:
         "Choose Humata for team document Q&A: folder-level permissions, OCR for scanned files, a strict grounded mode that declines when the answer isn't in your files, SOC 2 on team plans, and an API.",
       chooseSolomindlm:
-        "Choose SolomindLM for study and research: paper search, literature review, citations in twelve styles, and flashcards, quizzes, written questions, mind maps, and audio overviews from your files.",
+        "Choose Better Memory for study and research: paper search, literature review, citations in twelve styles, and flashcards, quizzes, written questions, mind maps, and audio overviews from your files.",
     },
     comparisonTable: [
       {
@@ -898,15 +898,15 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM is the better fit when the goal is learning or research rather than lookup. It does more with the same files: generates study sets, finds related papers, and writes a literature review.",
+          "Better Memory is the better fit when the goal is learning or research rather than lookup. It does more with the same files: generates study sets, finds related papers, and writes a literature review.",
         ],
         bullets: [
           "You study from lecture PDFs and want flashcards, quizzes, or essay practice",
           "You need to find and screen academic papers",
           "You need references in a specific citation style",
-          "Your files are long: SolomindLM limits sources per notebook, not pages per month",
+          "Your files are long: Better Memory limits sources per notebook, not pages per month",
         ],
       },
     ],
@@ -914,31 +914,31 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Is there a free Humata alternative for students?",
         answer:
-          "SolomindLM has a free plan with 5 notebooks of 20 sources each, chat with citations, and daily limits on study tools. Humata's free plan covers 60 pages a month.",
+          "Better Memory has a free plan with 5 notebooks of 20 sources each, chat with citations, and daily limits on study tools. Humata's free plan covers 60 pages a month.",
       },
       {
         question: "How does Humata pricing work?",
         answer:
-          "Humata charges by pages processed per month: 60 on Free, 500 on Expert at $9.99/month, and 5,000 on Team at $49 per user, with extra pages billed per page. SolomindLM limits notebooks and sources instead of pages.",
+          "Humata charges by pages processed per month: 60 on Free, 500 on Expert at $9.99/month, and 5,000 on Team at $49 per user, with extra pages billed per page. Better Memory limits notebooks and sources instead of pages.",
       },
       {
         question: "Does Humata make flashcards or quizzes?",
         answer:
-          "Humata's site and docs don't list study tools. SolomindLM generates flashcards with spaced repetition, quizzes, written questions with graded feedback, mind maps, and audio overviews.",
+          "Humata's site and docs don't list study tools. Better Memory generates flashcards with spaced repetition, quizzes, written questions with graded feedback, mind maps, and audio overviews.",
       },
       {
-        question: "Can SolomindLM answer only from my documents?",
+        question: "Can Better Memory answer only from my documents?",
         answer:
           "Chat answers cite your notebook's sources and run a grounding check. You can switch on web or academic search in chat when you want outside sources, and the answer cites those too.",
       },
       {
-        question: "Does SolomindLM have an API like Humata?",
-        answer: "No. SolomindLM has no public API today. Humata documents a public API.",
+        question: "Does Better Memory have an API like Humata?",
+        answer: "No. Better Memory has no public API today. Humata documents a public API.",
       },
     ],
-    conversionPromise: "Try SolomindLM free with your own documents.",
+    conversionPromise: "Try Better Memory free with your own documents.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs Humata",
+    navLabel: "Better Memory vs Humata",
     relatedLinks: [
       {
         path: "/students/upload-sources",
@@ -951,31 +951,31 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         description: "Essay and short-answer practice graded against your sources.",
       },
       {
-        path: "/compare/solomindlm-vs-chatpdf",
-        label: "SolomindLM vs ChatPDF",
+        path: "/compare/better-memory-vs-chatpdf",
+        label: "Better Memory vs ChatPDF",
         description: "Another chat-with-PDF tool, compared.",
       },
     ],
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-storm",
+    path: "/compare/better-memory-vs-storm",
     pageType: "compare",
     competitorName: "STORM",
-    title: "SolomindLM vs Stanford STORM: AI Research Reports",
+    title: "Better Memory vs Stanford STORM: AI Research Reports",
     description:
-      "Compare SolomindLM and Stanford's STORM for AI-written research reports, sources, citations, and studying, checked against STORM's own pages in October 2026.",
+      "Compare Better Memory and Stanford's STORM for AI-written research reports, sources, citations, and studying, checked against STORM's own pages in October 2026.",
     keywords:
-      "Stanford STORM alternative, STORM AI alternative, STORM vs SolomindLM, Co-STORM, AI research report generator, Wikipedia-style article generator",
-    h1: "SolomindLM vs Stanford STORM: who writes the research report?",
+      "Stanford STORM alternative, STORM AI alternative, STORM vs Better Memory, Co-STORM, AI research report generator, Wikipedia-style article generator",
+    h1: "Better Memory vs Stanford STORM: who writes the research report?",
     h1Accent: "who writes the research report?",
     intro:
-      "STORM is a Stanford research project that writes Wikipedia-style articles with citations by searching the web, asking questions from several perspectives, and building an outline first. Stanford runs it as a hosted research preview, and the code is open source. SolomindLM's deep research also plans before it writes, but you approve the plan, and it can draw on your notebook and academic databases as well as the web.",
+      "STORM is a Stanford research project that writes Wikipedia-style articles with citations by searching the web, asking questions from several perspectives, and building an outline first. Stanford runs it as a hosted research preview, and the code is open source. Better Memory's deep research also plans before it writes, but you approve the plan, and it can draw on your notebook and academic databases as well as the web.",
     quickAnswer: {
       chooseCompetitor:
         "Choose STORM for a broad overview article on a topic from web sources, or if you want open-source code (MIT license) you can run and modify with your own API keys.",
       chooseSolomindlm:
-        "Choose SolomindLM when the report has to rest on your sources or academic papers, when you want to approve the research plan first, or when you need to study from the result.",
+        "Choose Better Memory when the report has to rest on your sources or academic papers, when you want to approve the research plan first, or when you need to study from the result.",
     },
     comparisonTable: [
       {
@@ -1029,9 +1029,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM fits work that has to be grounded in specific material: a set of papers, course readings, or your own notes. Deep research starts with a plan of sub-questions and searches that you approve or edit, then cites what it used.",
+          "Better Memory fits work that has to be grounded in specific material: a set of papers, course readings, or your own notes. Deep research starts with a plan of sub-questions and searches that you approve or edit, then cites what it used.",
         ],
         bullets: [
           "Your report must cite peer-reviewed papers, not only web pages",
@@ -1061,12 +1061,12 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "Can STORM use my own PDFs?",
         answer:
-          "The open-source code can ground articles in your own documents if you set up its vector retrieval module. The hosted preview searches the web. SolomindLM works from uploaded sources by default.",
+          "The open-source code can ground articles in your own documents if you set up its vector retrieval module. The hosted preview searches the web. Better Memory works from uploaded sources by default.",
       },
       {
         question: "What's a good STORM alternative for academic research?",
         answer:
-          "For research that must cite academic papers, use a tool that searches scholarly databases. SolomindLM searches OpenAlex, Semantic Scholar, arXiv, and PubMed Central and writes cited reports and literature reviews from what you select.",
+          "For research that must cite academic papers, use a tool that searches scholarly databases. Better Memory searches OpenAlex, Semantic Scholar, arXiv, and PubMed Central and writes cited reports and literature reviews from what you select.",
       },
       {
         question: "Do AI-written research reports need editing?",
@@ -1076,7 +1076,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
     ],
     conversionPromise: "Run a cited research report on your own sources, free.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs STORM",
+    navLabel: "Better Memory vs STORM",
     relatedLinks: [
       {
         path: "/research/deep-research",
@@ -1090,31 +1090,31 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         description: "Find papers with citation counts and add them to a notebook.",
       },
       {
-        path: "/compare/solomindlm-vs-perplexity",
-        label: "SolomindLM vs Perplexity",
+        path: "/compare/better-memory-vs-perplexity",
+        label: "Better Memory vs Perplexity",
         description: "Web answers with citations compared with notebook research.",
       },
     ],
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-quizlet",
+    path: "/compare/better-memory-vs-quizlet",
     pageType: "compare",
     competitorName: "Quizlet",
-    title: "SolomindLM vs Quizlet: AI Flashcards From Your Notes",
+    title: "Better Memory vs Quizlet: AI Flashcards From Your Notes",
     description:
-      "Compare SolomindLM and Quizlet for AI flashcards, practice tests, spaced repetition, free limits, and studying from your own PDFs, checked October 2026.",
+      "Compare Better Memory and Quizlet for AI flashcards, practice tests, spaced repetition, free limits, and studying from your own PDFs, checked October 2026.",
     keywords:
-      "Quizlet alternative, free Quizlet alternative, Quizlet vs SolomindLM, Quizlet Learn alternative, AI flashcard maker from PDF, Quizlet alternative for college",
-    h1: "SolomindLM vs Quizlet: a Quizlet alternative built on your own notes",
+      "Quizlet alternative, free Quizlet alternative, Quizlet vs Better Memory, Quizlet Learn alternative, AI flashcard maker from PDF, Quizlet alternative for college",
+    h1: "Better Memory vs Quizlet: a Quizlet alternative built on your own notes",
     h1Accent: "built on your own notes",
     intro:
-      "Quizlet is the default for flashcards: a huge library of public sets, study modes like Learn and Test, games, and now AI study guides and practice tests. SolomindLM starts from your own course material instead. Upload lecture PDFs or slides, and it generates flashcards with spaced repetition, quizzes, and written questions graded against those sources, alongside chat that cites them.",
+      "Quizlet is the default for flashcards: a huge library of public sets, study modes like Learn and Test, games, and now AI study guides and practice tests. Better Memory starts from your own course material instead. Upload lecture PDFs or slides, and it generates flashcards with spaced repetition, quizzes, and written questions graded against those sources, alongside chat that cites them.",
     quickAnswer: {
       chooseCompetitor:
         "Choose Quizlet for millions of ready-made public sets, games like Match and Blast, classes for teachers, and polished mobile apps.",
       chooseSolomindlm:
-        "Choose SolomindLM to generate study sets from your own lectures and readings, with chat that cites them, written-answer practice with feedback, mind maps, and audio overviews, and no study modes held back on the free plan.",
+        "Choose Better Memory to generate study sets from your own lectures and readings, with chat that cites them, written-answer practice with feedback, mind maps, and audio overviews, and no study modes held back on the free plan.",
     },
     comparisonTable: [
       {
@@ -1184,9 +1184,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM is the better fit when your exam is on your professor's slides and readings, not a generic set. Cards and questions come from the documents you upload, and you can ask the notebook to explain anything you get wrong.",
+          "Better Memory is the better fit when your exam is on your professor's slides and readings, not a generic set. Cards and questions come from the documents you upload, and you can ask the notebook to explain anything you get wrong.",
         ],
         bullets: [
           "Your course material is specific, technical, or not covered by public sets",
@@ -1206,7 +1206,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "What is the best free Quizlet alternative?",
         answer:
-          "If you want cards made from your own course material, SolomindLM's free plan generates flashcards, quizzes, and written questions from your uploads, with spaced repetition. If you want ready-made public sets, Quizlet's library is hard to beat.",
+          "If you want cards made from your own course material, Better Memory's free plan generates flashcards, quizzes, and written questions from your uploads, with spaced repetition. If you want ready-made public sets, Quizlet's library is hard to beat.",
       },
       {
         question: "Is Quizlet Learn free?",
@@ -1214,24 +1214,24 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
           "Quizlet's help center says free accounts get a limited number of Learn rounds per set and one practice test per set; Plus raises those limits.",
       },
       {
-        question: "Can SolomindLM make flashcards from a PDF?",
+        question: "Can Better Memory make flashcards from a PDF?",
         answer:
           "Yes. Upload the PDF to a notebook, select it, and generate a deck. Each card is drawn from the document, and you can edit, add, or delete cards before you study.",
       },
       {
-        question: "Can I import my Quizlet sets into SolomindLM?",
+        question: "Can I import my Quizlet sets into Better Memory?",
         answer:
-          "Not directly. SolomindLM builds cards from source documents rather than importing sets. You can paste your Quizlet terms as a text source and generate a deck from it.",
+          "Not directly. Better Memory builds cards from source documents rather than importing sets. You can paste your Quizlet terms as a text source and generate a deck from it.",
       },
       {
-        question: "Does SolomindLM have games like Quizlet?",
+        question: "Does Better Memory have games like Quizlet?",
         answer:
-          "No. SolomindLM has no Match or Blast-style games. It focuses on spaced-repetition review, quizzes, and written answers with feedback.",
+          "No. Better Memory has no Match or Blast-style games. It focuses on spaced-repetition review, quizzes, and written answers with feedback.",
       },
     ],
     conversionPromise: "Turn your lecture slides into flashcards and quizzes, free.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs Quizlet",
+    navLabel: "Better Memory vs Quizlet",
     relatedLinks: [
       {
         path: "/students/ai-flashcards",
@@ -1252,23 +1252,23 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
   },
   {
     ...COMPARE_CTA,
-    path: "/compare/solomindlm-vs-perplexity",
+    path: "/compare/better-memory-vs-perplexity",
     pageType: "compare",
     competitorName: "Perplexity",
-    title: "SolomindLM vs Perplexity: Research and Study Compared",
+    title: "Better Memory vs Perplexity: Research and Study Compared",
     description:
-      "Compare SolomindLM and Perplexity for cited answers, deep research, your own files, academic papers, and study tools, checked October 2026.",
+      "Compare Better Memory and Perplexity for cited answers, deep research, your own files, academic papers, and study tools, checked October 2026.",
     keywords:
-      "Perplexity alternative for research, Perplexity vs SolomindLM, Perplexity alternative for students, Perplexity Spaces alternative, AI research assistant with citations",
-    h1: "SolomindLM vs Perplexity: web answers or a notebook of your sources?",
+      "Perplexity alternative for research, Perplexity vs Better Memory, Perplexity alternative for students, Perplexity Spaces alternative, AI research assistant with citations",
+    h1: "Better Memory vs Perplexity: web answers or a notebook of your sources?",
     h1Accent: "web answers or a notebook of your sources?",
     intro:
-      "Perplexity is an AI search engine: it answers from the web with citations, runs multi-step Research reports, and lets you pick among leading models. SolomindLM answers from a notebook of your own sources first, with web and academic search when you want them, and adds literature review, formatted citations, and study tools.",
+      "Perplexity is an AI search engine: it answers from the web with citations, runs multi-step Research reports, and lets you pick among leading models. Better Memory answers from a notebook of your own sources first, with web and academic search when you want them, and adds literature review, formatted citations, and study tools.",
     quickAnswer: {
       chooseCompetitor:
         "Choose Perplexity for fast, cited answers from the open web, deep Research reports, a choice of GPT, Claude, and Gemini models on Pro, the Comet browser, and agentic tasks.",
       chooseSolomindlm:
-        "Choose SolomindLM when the answer has to come from specific material: your PDFs, lecture slides, or a reading list of papers, with literature review, references in twelve styles, and study tools built from the same sources.",
+        "Choose Better Memory when the answer has to come from specific material: your PDFs, lecture slides, or a reading list of papers, with literature review, references in twelve styles, and study tools built from the same sources.",
     },
     comparisonTable: [
       {
@@ -1342,9 +1342,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "When is SolomindLM the better choice?",
+        h2: "When is Better Memory the better choice?",
         paragraphs: [
-          "SolomindLM is built for questions about your material. A notebook keeps your course files or papers as the primary source, so answers, reports, and study sets stay tied to them rather than to whatever the web returns.",
+          "Better Memory is built for questions about your material. A notebook keeps your course files or papers as the primary source, so answers, reports, and study sets stay tied to them rather than to whatever the web returns.",
         ],
         bullets: [
           "You work from long PDFs and want every answer cited to a passage in them",
@@ -1354,9 +1354,9 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         ],
       },
       {
-        h2: "Can you use Perplexity and SolomindLM together?",
+        h2: "Can you use Perplexity and Better Memory together?",
         paragraphs: [
-          "Yes. Use Perplexity to scan the web for background and leads, then add the sources you keep to a SolomindLM notebook, where you can read them closely, review them, and study from them.",
+          "Yes. Use Perplexity to scan the web for background and leads, then add the sources you keep to a Better Memory notebook, where you can read them closely, review them, and study from them.",
         ],
       },
     ],
@@ -1364,32 +1364,32 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         question: "What is a good Perplexity alternative for academic research?",
         answer:
-          "For research that must rest on scholarly papers, SolomindLM searches OpenAlex, Semantic Scholar, arXiv, and PubMed Central, runs a literature review with screening, and formats references in twelve styles. Perplexity answers mainly from the web.",
+          "For research that must rest on scholarly papers, Better Memory searches OpenAlex, Semantic Scholar, arXiv, and PubMed Central, runs a literature review with screening, and formats references in twelve styles. Perplexity answers mainly from the web.",
       },
       {
         question: "Does Perplexity have a student discount?",
         answer:
-          "Yes. Perplexity lists Education Pro at $10/month for students verified through SheerID. SolomindLM Pro is $7.50/month billed yearly for everyone.",
+          "Yes. Perplexity lists Education Pro at $10/month for students verified through SheerID. Better Memory Pro is $7.50/month billed yearly for everyone.",
       },
       {
         question: "Can Perplexity read my whole PDF?",
         answer:
-          "Perplexity's help center says long uploaded files are partly extracted, and uploads in threads have a weekly allowance. SolomindLM splits each source into passages, retrieves the relevant ones for each question, and cites them.",
+          "Perplexity's help center says long uploaded files are partly extracted, and uploads in threads have a weekly allowance. Better Memory splits each source into passages, retrieves the relevant ones for each question, and cites them.",
       },
       {
         question: "Does Perplexity make flashcards?",
         answer:
-          "Perplexity's Learn mode generates flashcards, quizzes, and free-response exercises from uploaded course materials. SolomindLM adds spaced-repetition scheduling, graded written questions, mind maps, and audio overviews.",
+          "Perplexity's Learn mode generates flashcards, quizzes, and free-response exercises from uploaded course materials. Better Memory adds spaced-repetition scheduling, graded written questions, mind maps, and audio overviews.",
       },
       {
-        question: "Which is better for studying, Perplexity or SolomindLM?",
+        question: "Which is better for studying, Perplexity or Better Memory?",
         answer:
-          "For studying a specific course, SolomindLM keeps your readings and every study set in one notebook. For general questions and web research, Perplexity is faster and broader.",
+          "For studying a specific course, Better Memory keeps your readings and every study set in one notebook. For general questions and web research, Perplexity is faster and broader.",
       },
     ],
     conversionPromise: "Build a notebook from your readings and study from it, free.",
     breadcrumbParent: { name: "Compare", path: "/compare" },
-    navLabel: "SolomindLM vs Perplexity",
+    navLabel: "Better Memory vs Perplexity",
     relatedLinks: [
       {
         path: "/research/deep-research",
@@ -1402,8 +1402,8 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
         description: "Ask questions across your reading list with citations.",
       },
       {
-        path: "/compare/solomindlm-vs-storm",
-        label: "SolomindLM vs STORM",
+        path: "/compare/better-memory-vs-storm",
+        label: "Better Memory vs STORM",
         description: "AI-written research reports compared.",
       },
     ],

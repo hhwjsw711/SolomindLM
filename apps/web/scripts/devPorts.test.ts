@@ -60,7 +60,7 @@ describe("rewriteWebUrlPort", () => {
   });
 
   it("leaves URLs outside the web dev range alone", () => {
-    expect(rewriteWebUrlPort("https://solomindlm.com", 5181)).toBe("https://solomindlm.com");
+    expect(rewriteWebUrlPort("https://better-memory.com", 5181)).toBe("https://better-memory.com");
     expect(rewriteWebUrlPort("http://localhost:3000", 5181)).toBe("http://localhost:3000");
   });
 
