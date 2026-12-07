@@ -190,12 +190,6 @@ export const PrivacyPolicy: React.FC = () => {
             <span className="text-foreground">Sentry</span> — crash, error, and performance
             reporting for the mobile app.
           </li>
-          <li>
-            <span className="text-foreground">GitHub</span> — our team may file in-app feedback as
-            an issue in our public GitHub repository. The issue contains the feedback text you wrote
-            and the context listed above, but not your name or email address, so do not put personal
-            information in feedback you do not want published.
-          </li>
         </ul>
         <p className="text-muted-foreground">
           Prompts, retrieved excerpts, and related text may be sent to model providers to generate
