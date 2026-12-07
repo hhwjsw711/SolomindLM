@@ -29,13 +29,15 @@ function pdfjsWorker() {
 }
 
 /**
- * Inject optional analytics scripts (VITE_GA_MEASUREMENT_ID, VITE_AHREFS_ANALYTICS_KEY)
- * and Convex preconnect links from the active deployment env so no third-party IDs are
- * hardcoded in index.html.
+ * Inject optional analytics scripts (VITE_GA_MEASUREMENT_ID supporting GA4 `G-*` and GTM `GTM-*`,
+ * VITE_AHREFS_ANALYTICS_KEY), optional site-verification meta tags, and Convex preconnect links
+ * from the active deployment env so no third-party IDs are hardcoded in index.html.
  */
 function brandRuntimeHead(env: Record<string, string>) {
   const gaId = env.VITE_GA_MEASUREMENT_ID?.trim();
   const ahrefsKey = env.VITE_AHREFS_ANALYTICS_KEY?.trim();
+  const bingVerify = env.VITE_BING_SITE_VERIFICATION?.trim();
+  const googleVerify = env.VITE_GOOGLE_SITE_VERIFICATION?.trim();
   const convexCloud = env.VITE_CONVEX_URL?.trim();
   const convexSite =
     env.VITE_CONVEX_SITE_URL?.trim() || (convexCloud ? convexCloud.replace(".cloud", ".site") : "");
@@ -49,21 +51,39 @@ function brandRuntimeHead(env: Record<string, string>) {
         injectTo: "head-prepend" | "head";
       }> = [];
       if (gaId) {
-        tags.push(
-          {
-            tag: "script",
-            attrs: {
-              async: true,
-              src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`,
+        if (gaId.startsWith("GTM-")) {
+          tags.push(
+            {
+              tag: "script",
+              attrs: { src: "/gtag-init.js", "data-gtm-id": gaId },
+              injectTo: "head-prepend",
             },
-            injectTo: "head-prepend",
-          },
-          {
-            tag: "script",
-            attrs: { src: "/gtag-init.js", "data-ga-id": gaId },
-            injectTo: "head-prepend",
-          }
-        );
+            {
+              tag: "script",
+              attrs: {
+                async: true,
+                src: `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gaId)}`,
+              },
+              injectTo: "head-prepend",
+            }
+          );
+        } else {
+          tags.push(
+            {
+              tag: "script",
+              attrs: {
+                async: true,
+                src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`,
+              },
+              injectTo: "head-prepend",
+            },
+            {
+              tag: "script",
+              attrs: { src: "/gtag-init.js", "data-ga-id": gaId },
+              injectTo: "head-prepend",
+            }
+          );
+        }
       }
       if (ahrefsKey) {
         tags.push({
@@ -74,6 +94,20 @@ function brandRuntimeHead(env: Record<string, string>) {
             "data-key": ahrefsKey,
           },
           injectTo: "head-prepend",
+        });
+      }
+      if (bingVerify) {
+        tags.push({
+          tag: "meta",
+          attrs: { name: "msvalidate.01", content: bingVerify },
+          injectTo: "head",
+        });
+      }
+      if (googleVerify) {
+        tags.push({
+          tag: "meta",
+          attrs: { name: "google-site-verification", content: googleVerify },
+          injectTo: "head",
         });
       }
       if (convexCloud && /^https:\/\//.test(convexCloud)) {
