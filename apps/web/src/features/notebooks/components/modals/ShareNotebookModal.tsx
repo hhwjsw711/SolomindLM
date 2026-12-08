@@ -15,6 +15,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Switch } from "@/shared/components/ui/switch";
 import { useToast } from "@/shared/contexts/useToast";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
   useCreateShareLink,
   useRevokeShareLinkWithOptimisticUpdate,
@@ -155,7 +156,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
         setForkUrl(url);
       }
     } catch (e) {
-      showError(e instanceof Error ? e.message : "Could not create share link");
+      showError(getUserFacingErrorMessage(e, "Could not create share link"));
     } finally {
       setBusy(null);
     }
@@ -173,7 +174,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
       await revokeLinkMutation({ shareLinkId });
       success("Link removed");
     } catch (e) {
-      showError(e instanceof Error ? e.message : "Could not remove link");
+      showError(getUserFacingErrorMessage(e, "Could not remove link"));
     } finally {
       setRevokingId(null);
     }

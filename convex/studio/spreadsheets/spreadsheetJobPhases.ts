@@ -44,6 +44,7 @@ import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
 import { env } from "../../_lib/env";
+import { ExternalServiceError, InputValidationError } from "../../_lib/errors";
 import { serializeCsv } from "../../_shared/csv.helpers.js";
 import { planCollapseGroups, shouldStopCollapsing } from "../_job/collapsePlan";
 import {
@@ -246,7 +247,7 @@ export async function runSpreadsheetGenerationPhase(
     }
 
     if (mapTasks.length === 0) {
-      throw new Error("No valid chunks to process");
+      throw new InputValidationError("No valid chunks to process");
     }
 
     // Initialize map phase metadata
@@ -594,7 +595,9 @@ export async function runFinalizeSpreadsheetPhase(
     assertMapFailuresAcceptable(Object.keys(mapResults).length, failedCount.count);
 
     if (allOutputs.length === 0) {
-      throw new Error("No successful outputs generated from any chunk");
+      throw new ExternalServiceError("LLM", "No successful outputs generated from any chunk", {
+        retryable: true,
+      });
     }
 
     // Update status for collapsing
@@ -637,7 +640,7 @@ export async function runFinalizeSpreadsheetPhase(
     const combined = collapsedOutputs.join("\n\n---\n\n");
     const combinedTokens = countTokens(combined);
     if (combinedTokens > CONFIG.REDUCE_MAX_INPUT_TOKENS) {
-      throw new Error(
+      throw new InputValidationError(
         `Sources too large to consolidate in time: ${combinedTokens} estimated tokens remain after collapsing (limit ${CONFIG.REDUCE_MAX_INPUT_TOKENS}). Try fewer sources.`
       );
     }
@@ -837,7 +840,11 @@ export async function writeSpreadsheetTable(
       `[SpreadsheetJob] Reduce attempt ${attempt} wrote a malformed table: ${problems.join("; ")}`
     );
     if (attempt >= CONFIG.REDUCE_ATTEMPTS || retryBudgetMs < CONFIG.MIN_REDUCE_RETRY_MS) {
-      throw new Error(`The spreadsheet came out malformed (${problems.join("; ")}).`);
+      throw new ExternalServiceError(
+        "LLM",
+        `The spreadsheet came out malformed (${problems.join("; ")}).`,
+        { retryable: true }
+      );
     }
     reformat = !needsRewrite;
     userPrompt = reformat

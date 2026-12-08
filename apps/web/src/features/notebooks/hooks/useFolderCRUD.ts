@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { DEFAULT_COVER_COLOR } from "@/shared/notebook/coverColor";
 import { FolderItem } from "@/shared/types/index";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useCreateFolder, useDeleteFolder, useUpdateFolder } from "../services/foldersApi";
 import { useUpdateNotebook } from "../services/notebooksApi";
 
@@ -12,7 +13,7 @@ interface UseFolderCRUDProps {
 
 function alertError(error: unknown, fallback: string) {
   console.error(fallback, error);
-  alert(error instanceof Error ? error.message : fallback);
+  alert(getUserFacingErrorMessage(error, fallback));
 }
 
 export function useFolderCRUD({ isAuthenticated, user, onRequireAuth }: UseFolderCRUDProps) {

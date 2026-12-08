@@ -12,6 +12,8 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { type ActionCtx, internalAction } from "../_generated/server";
+import { createExternalServiceErrorFromResponse, StorageError } from "../_lib/errors";
+import { badRequestError, internalServerError } from "../_lib/serviceErrors";
 import { STUDIO_TABLES } from "./transfer";
 import { leftoverSourceRefs, remapDeep, withoutSystemFields } from "./transferRemap";
 
@@ -61,13 +63,15 @@ async function storeJson(
     new Blob([JSON.stringify(value)], { type: "application/json" })
   );
   const url = await ctx.storage.getUrl(id);
-  if (!url) throw new Error("Stored the bundle but got no URL for it");
+  if (!url)
+    throw new StorageError("getUrl", "Stored the bundle but got no URL for it", { storageId: id });
   return { id, url };
 }
 
 async function fetchOk(url: string): Promise<Response> {
   const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`GET ${url} returned HTTP ${response.status}`);
+  if (!response.ok)
+    throw createExternalServiceErrorFromResponse("ShowcaseTransferFetch", response.status, url);
   return response;
 }
 
@@ -199,12 +203,18 @@ export const importBundle = internalAction({
   handler: async (ctx, args): Promise<{ notebookId: string; counts: Record<string, number> }> => {
     const bundle = (await (await fetchOk(args.bundleUrl)).json()) as Bundle;
     if (bundle.version !== BUNDLE_VERSION) {
-      throw new Error(`Bundle version ${bundle.version}; this deployment reads ${BUNDLE_VERSION}`);
+      throw badRequestError(
+        `Bundle version ${bundle.version}; this deployment reads ${BUNDLE_VERSION}`,
+        "version"
+      );
     }
     if (bundle.sourceHost && bundle.sourceHost === sourceHost()) {
       // Same deployment: ids would map onto themselves and leftovers couldn't be told apart.
       if (!args.folderName)
-        throw new Error("Importing into the source deployment needs folderName");
+        throw badRequestError(
+          "Importing into the source deployment needs folderName",
+          "folderName"
+        );
     }
 
     const { notebookId, userId }: { notebookId: string; userId: string } = await ctx.runMutation(
@@ -238,7 +248,10 @@ export const importBundle = internalAction({
         const newId = await ctx.storage.store(new Blob([await response.arrayBuffer()], { type }));
         stored.push(newId);
         const newUrl = await ctx.storage.getUrl(newId);
-        if (!newUrl) throw new Error("Stored a file but got no URL for it");
+        if (!newUrl)
+          throw new StorageError("getUrl", "Stored a file but got no URL for it", {
+            storageId: newId,
+          });
         if (file.storageId) {
           ids.set(file.storageId, newId);
           sourceIds.add(file.storageId);
@@ -253,7 +266,7 @@ export const importBundle = internalAction({
         const remapped = remapDeep({ ...withoutSystemFields(row), ...overrides }, ids, exact);
         const leftovers = leftoverSourceRefs(remapped, sourceIds, host);
         if (leftovers.length > 0) {
-          throw new Error(
+          throw internalServerError(
             `A copied row still names the source deployment: ${leftovers.join(", ")}`
           );
         }

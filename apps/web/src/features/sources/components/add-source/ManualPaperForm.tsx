@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/compon
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useUpload } from "../../services/documentsApi";
 import { type StepFormProps, useReportBusy } from "./types";
 
@@ -61,7 +62,7 @@ export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPape
       });
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add paper");
+      setError(getUserFacingErrorMessage(err, "Failed to add paper"));
     } finally {
       setIsUploading(false);
     }

@@ -4,6 +4,7 @@ import { Navigate } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { useToast } from "@/shared/contexts/useToast";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useAllFeedback, useCreateGithubIssue, useIsFeedbackAdmin } from "../services/feedbackApi";
 
 /** Kept in lockstep with the server shaper so the row shape can't drift. */
@@ -32,7 +33,7 @@ export function AdminFeedbackPage() {
         action: { label: "Open", onClick: () => window.open(url, "_blank", "noopener,noreferrer") },
       });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to create issue");
+      toast.error(getUserFacingErrorMessage(e, "Failed to create issue"));
     } finally {
       setBusyId(null);
     }

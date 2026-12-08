@@ -3,6 +3,7 @@ import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { isProUser } from "../_lib/limits";
 import { ocrMonthKey, ocrPageLimitsFor, ocrPagesToGrant } from "../_lib/ocrPageLimits";
+import { badRequestError } from "../_lib/serviceErrors";
 import { internalMutation } from "../functions";
 
 async function usageRow(ctx: MutationCtx, userId: Id<"users">, month: string) {
@@ -57,13 +58,14 @@ export const grantOcrBonus = internalMutation({
   returns: v.object({ granted: v.number(), missing: v.array(v.string()) }),
   handler: async (ctx, { emails, month, pages }) => {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
-      throw new Error(`month must look like "2026-11", got ${month}`);
+      throw badRequestError(`month must look like "2026-11", got ${month}`, "month");
     }
     const thisMonth = ocrMonthKey(Date.now());
     if (month < thisMonth) {
-      throw new Error(`month ${month} is already over (this month is ${thisMonth})`);
+      throw badRequestError(`month ${month} is already over (this month is ${thisMonth})`, "month");
     }
-    if (!Number.isInteger(pages) || pages < 0) throw new Error("pages must be a whole number ≥ 0");
+    if (!Number.isInteger(pages) || pages < 0)
+      throw badRequestError("pages must be a whole number ≥ 0", "pages");
     let granted = 0;
     const missing: string[] = [];
     for (const email of emails) {

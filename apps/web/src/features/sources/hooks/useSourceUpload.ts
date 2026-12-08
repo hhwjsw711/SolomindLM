@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useUserLimits } from "@/features/billing/services/subscriptionApi";
 import { useToast } from "@/shared/contexts/useToast";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { canOfferPurchases } from "@/utils/platformDetection";
 import { useCreateDocument, useUploadDocument } from "../services/documentsApi";
 
@@ -143,7 +144,7 @@ export function useSourceUpload({
       console.error("Upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(err instanceof Error ? err.message : "Upload failed");
+        showError(getUserFacingErrorMessage(err, "Upload failed"));
       }
     } finally {
       setIsUploading(false);
@@ -192,7 +193,7 @@ export function useSourceUpload({
           });
           onDocumentUploaded?.(result.documentId);
         } catch (err) {
-          const errorMsg = err instanceof Error ? err.message : "Upload failed";
+          const errorMsg = getUserFacingErrorMessage(err, "Upload failed");
           errors.push(`${url}: ${errorMsg}`);
           console.error(`URL upload failed for ${url}:`, err);
         }
@@ -208,7 +209,7 @@ export function useSourceUpload({
       console.error("URL upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(err instanceof Error ? err.message : "Upload failed");
+        showError(getUserFacingErrorMessage(err, "Upload failed"));
       }
       throw err;
     } finally {
@@ -251,7 +252,7 @@ export function useSourceUpload({
           });
           onDocumentUploaded?.(result.documentId);
         } catch (err) {
-          const errorMsg = err instanceof Error ? err.message : "Upload failed";
+          const errorMsg = getUserFacingErrorMessage(err, "Upload failed");
           errors.push(`${url}: ${errorMsg}`);
           console.error(`Social media upload failed for ${url}:`, err);
         }
@@ -267,7 +268,7 @@ export function useSourceUpload({
       console.error("Social media upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(err instanceof Error ? err.message : "Upload failed");
+        showError(getUserFacingErrorMessage(err, "Upload failed"));
       }
       throw err;
     } finally {
@@ -303,7 +304,7 @@ export function useSourceUpload({
       console.error("Text upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(err instanceof Error ? err.message : "Upload failed");
+        showError(getUserFacingErrorMessage(err, "Upload failed"));
       }
       throw err;
     } finally {

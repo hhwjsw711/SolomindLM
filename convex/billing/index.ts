@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import { internalQuery, query } from "../_generated/server";
+import { notFoundError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 import { internalMutation } from "../functions";
 
@@ -79,7 +80,7 @@ export const updateCancelAtPeriodEndInternal = internalMutation({
       .first();
 
     if (!subscription) {
-      throw new Error("Subscription not found");
+      throw notFoundError("Subscription not found");
     }
 
     await ctx.db.patch(subscription._id, {
@@ -184,7 +185,7 @@ export const applyWebhookSubscriptionUpdate = internalMutation({
       // throw and let the webhook layer record the failure and let Stripe
       // retry — a silent return would let the event be marked processed and
       // the change lost for good.
-      throw new Error(
+      throw notFoundError(
         `[Stripe webhook] Could not resolve userId/customerId for subscription.updated (${args.stripeSubscriptionId})`
       );
     }

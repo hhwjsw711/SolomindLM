@@ -19,7 +19,7 @@ import {
 import { internal } from "../../_generated/api";
 import { internalAction } from "../../_generated/server";
 import { env } from "../../_lib/env";
-import { ExternalServiceError } from "../../_lib/errors";
+import { ExternalServiceError, InputValidationError, StorageError } from "../../_lib/errors";
 import {
   callOpenAIImageGeneration,
   describeImageGenerationError,
@@ -61,8 +61,10 @@ function parseLlmJson(content: string): Record<string, unknown> {
     try {
       return JSON.parse(fixedStr) as Record<string, unknown>;
     } catch {
-      throw new Error(
-        `Failed to parse LLM JSON response: ${parseErr instanceof Error ? parseErr.message : String(parseErr)}. Raw: ${content.slice(0, 200)}...`
+      throw new ExternalServiceError(
+        "LLM",
+        `Failed to parse LLM JSON response: ${parseErr instanceof Error ? parseErr.message : String(parseErr)}. Raw: ${content.slice(0, 200)}...`,
+        { retryable: true }
       );
     }
   }
@@ -195,7 +197,7 @@ export const generateInfographicImage = internalAction({
       logger.phaseComplete("fetch_chunks", { chunkCount: chunks.length });
 
       if (chunks.length === 0) {
-        throw new Error("No content found in selected sources");
+        throw new InputValidationError("No content found in selected sources");
       }
 
       // Concatenate chunk contents (up to ~8k tokens worth of text)
@@ -325,8 +327,10 @@ Return JSON: {
         : responseUsage;
       const designLatencyMs = Date.now() - designStartTime;
       if (!design.image_prompt) {
-        throw new Error(
-          "LLM design step did not return an image_prompt — cannot generate a meaningful infographic"
+        throw new ExternalServiceError(
+          "LLM",
+          "LLM design step did not return an image_prompt — cannot generate a meaningful infographic",
+          { retryable: true }
         );
       }
       logger.phaseComplete("content_analysis", {
@@ -378,7 +382,7 @@ Return JSON: {
       const publicUrl = await ctx.storage.getUrl(storageId);
 
       if (!publicUrl) {
-        throw new Error("Failed to get public URL for stored image");
+        throw new StorageError("getUrl", "Failed to get public URL for stored image");
       }
       logger.phaseComplete("storage", { storageId, publicUrl: publicUrl.slice(0, 80) });
 

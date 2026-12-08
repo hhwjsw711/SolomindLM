@@ -33,6 +33,7 @@ import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
 import { env } from "../../_lib/env";
+import { ExternalServiceError, InputValidationError } from "../../_lib/errors";
 import {
   generateTitleWithinDeadline,
   invokeStudioLlm,
@@ -267,7 +268,7 @@ export async function runMindmapGenerationPhase(
     }
 
     if (mapPlan.mapChunks.length === 0) {
-      throw new Error("No valid chunks to process");
+      throw new InputValidationError("No valid chunks to process");
     }
 
     // Initialize map phase metadata
@@ -597,7 +598,9 @@ export async function runFinalizeMindMapPhase(
     assertMapFailuresAcceptable(Object.keys(mapResults).length, failedCount.count);
 
     if (allExtractions.length === 0) {
-      throw new Error("No successful extractions from any chunk");
+      throw new ExternalServiceError("LLM", "No successful extractions from any chunk", {
+        retryable: true,
+      });
     }
 
     // Update status
@@ -823,7 +826,9 @@ export async function reduceMindMap(args: {
 
       const parsedTree = parseMarkdownToTree(markdown);
       if (!parsedTree.children?.length) {
-        throw new Error("Reduce returned a map with no branches");
+        throw new ExternalServiceError("LLM", "Reduce returned a map with no branches", {
+          retryable: true,
+        });
       }
       const latencyMs = Date.now() - startTime;
       console.log(

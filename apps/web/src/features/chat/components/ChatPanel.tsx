@@ -42,7 +42,7 @@ import {
   ReferenceChunk,
   SourceFocusTarget,
 } from "@/shared/types/index";
-import { getServiceErrorMessage, parseServiceError } from "@/shared/utils/errorParser";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useUpdateNotebook } from "../../notebooks/services/notebooksApi";
 import { useAddExternalSources } from "../../sources/services/documentsApi";
 import { useSourcesContext } from "../../sources/useSourcesContext";
@@ -319,7 +319,11 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         setIsExternalSourcesOpen(false);
       } catch (e) {
         console.error("Failed to add external sources:", e);
-        toastError("Couldn't add sources. Please try again.");
+        toastError(
+          getUserFacingErrorMessage(e, "Couldn't add sources. Please try again.", {
+            fallbackOnRawError: true,
+          })
+        );
       } finally {
         setIsAddingExternalSources(false);
       }
@@ -353,7 +357,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         await consumeResearchExecuteStream(response);
       } catch (err) {
         console.error("[ResearchPlan] Approve failed:", err);
-        toastError(err instanceof Error ? err.message : "Failed to start research execution");
+        toastError(getUserFacingErrorMessage(err, "Failed to start research execution"));
       }
     },
     [approvePlanMutation, authToken, consumeResearchExecuteStream, toastError]
@@ -365,7 +369,11 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         await rejectPlanMutation({ planId });
       } catch (err) {
         console.error("[ResearchPlan] Reject failed:", err);
-        toastError("Couldn't cancel the research plan. Please try again.");
+        toastError(
+          getUserFacingErrorMessage(err, "Couldn't cancel the research plan. Please try again.", {
+            fallbackOnRawError: true,
+          })
+        );
       }
     },
     [rejectPlanMutation, toastError]
@@ -447,8 +455,12 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           success("Chat settings saved");
         }
         setIsConfigModalOpen(false);
-      } catch (_e) {
-        toastError("Failed to save chat settings");
+      } catch (e) {
+        toastError(
+          getUserFacingErrorMessage(e, "Failed to save chat settings", {
+            fallbackOnRawError: true,
+          })
+        );
       } finally {
         setIsSavingConfig(false);
       }
@@ -509,7 +521,11 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           success(ids.length === 0 ? "Already in this notebook" : "Added to notebook");
         } catch (e) {
           console.error("Failed to add external source:", e);
-          toastError("Couldn't add this source. Please try again.");
+          toastError(
+            getUserFacingErrorMessage(e, "Couldn't add this source. Please try again.", {
+              fallbackOnRawError: true,
+            })
+          );
         }
       };
     },
@@ -563,8 +579,12 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           "Could not start a new chat. Wait for the notebook to finish loading, then try again."
         );
       }
-    } catch {
-      toastError("Failed to create conversation");
+    } catch (err) {
+      toastError(
+        getUserFacingErrorMessage(err, "Failed to create conversation", {
+          fallbackOnRawError: true,
+        })
+      );
     } finally {
       setIsCreatingConversation(false);
     }
@@ -670,11 +690,10 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           setIsSending(false);
           return;
         }
-        const parsed = parseServiceError(err);
         toastError(
-          parsed?.kind === "input_validation"
-            ? getServiceErrorMessage(parsed)
-            : "Failed to start literature review. Please try again."
+          getUserFacingErrorMessage(err, "Failed to start literature review. Please try again.", {
+            fallbackOnRawError: true,
+          })
         );
       }
     } else {

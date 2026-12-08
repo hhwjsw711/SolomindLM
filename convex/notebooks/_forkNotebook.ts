@@ -3,7 +3,7 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { type MutationCtx } from "../_generated/server";
 import { InputValidationError } from "../_lib/errors";
-import { toConvexError } from "../_lib/serviceErrors";
+import { notFoundError, toConvexError } from "../_lib/serviceErrors";
 import {
   getChatLinkedLiteratureArtifactIds,
   isChatLiteratureReport,
@@ -272,7 +272,7 @@ export async function performNotebookFork(
 ): Promise<Id<"notebooks">> {
   const source = await ctx.db.get(sourceNotebookId);
   if (!source) {
-    throw new Error("Source notebook not found");
+    throw notFoundError("Source notebook not found");
   }
 
   const now = Date.now();

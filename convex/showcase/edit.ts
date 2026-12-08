@@ -4,6 +4,7 @@
  * the arguments stay small even when the item is large. Owner's items only.
  */
 import { v } from "convex/values";
+import { badRequestError, forbiddenError, notFoundError } from "../_lib/serviceErrors";
 import { internalMutation } from "../functions";
 import { ownerByEmail } from "./db";
 import { STUDIO_TABLES } from "./transfer";
@@ -28,7 +29,7 @@ export function applyEditOps(doc: Record<string, unknown>, ops: EditOp[]): Recor
   for (const op of ops) {
     const [field, ...rest] = op.path;
     if (typeof field !== "string" || PROTECTED_FIELDS.has(field)) {
-      throw new Error(`Can't edit field ${String(field)}`);
+      throw badRequestError(`Can't edit field ${String(field)}`);
     }
     if (!(field in changed)) changed[field] = structuredClone(doc[field]);
 
@@ -38,12 +39,12 @@ export function applyEditOps(doc: Record<string, unknown>, ops: EditOp[]): Recor
     }
     let parent = changed[field];
     for (const key of rest.slice(0, -1)) {
-      if (!isContainer(parent)) throw new Error(`No ${op.path.join(".")}`);
+      if (!isContainer(parent)) throw notFoundError(`No ${op.path.join(".")}`);
       parent = parent[key];
     }
     const last = rest[rest.length - 1];
     if (!isContainer(parent) || (!("set" in op) && !(last in parent))) {
-      throw new Error(`No ${op.path.join(".")}`);
+      throw notFoundError(`No ${op.path.join(".")}`);
     }
     parent[last] = applyLeaf(parent[last], op, op.path);
   }
@@ -52,9 +53,9 @@ export function applyEditOps(doc: Record<string, unknown>, ops: EditOp[]): Recor
 
 function applyLeaf(current: unknown, op: EditOp, path: EditPath): unknown {
   if ("set" in op) return op.set;
-  if (typeof current !== "string") throw new Error(`${path.join(".")} is not text`);
+  if (typeof current !== "string") throw badRequestError(`${path.join(".")} is not text`);
   if (!current.includes(op.find)) {
-    throw new Error(`"${op.find.slice(0, 80)}" not found at ${path.join(".")}`);
+    throw notFoundError(`"${op.find.slice(0, 80)}" not found at ${path.join(".")}`);
   }
   return current.split(op.find).join(op.replace);
 }
@@ -79,7 +80,7 @@ export const editShowcaseItem = internalMutation({
     const id = ctx.db.normalizeId(args.table, args.id);
     const doc = id ? await ctx.db.get(id) : null;
     if (!id || !doc || doc.userId !== owner._id) {
-      throw new Error(`Not one of the owner's ${args.table}`);
+      throw forbiddenError(`Not one of the owner's ${args.table}`);
     }
     const changed = applyEditOps(doc as unknown as Record<string, unknown>, args.ops as EditOp[]);
     await ctx.db.patch(id, { ...changed, updatedAt: Date.now() } as never);

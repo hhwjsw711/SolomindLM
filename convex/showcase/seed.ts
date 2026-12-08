@@ -10,7 +10,9 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { type ActionCtx, internalAction } from "../_generated/server";
+import { createExternalServiceErrorFromResponse } from "../_lib/errors";
 import { createServiceLogger } from "../_lib/logging/serviceLogger";
+import { badRequestError, internalServerError, notFoundError } from "../_lib/serviceErrors";
 import { DoiResolverService } from "../_services/extraction/DoiResolverService";
 import { openAccessUserAgent } from "../_services/extraction/openAccess/OpenAccessResolver";
 import type { DiscoverAcademicPapersResult } from "../_services/search/AcademicSearchService";
@@ -58,7 +60,7 @@ export const seedShowcase = internalAction({
       ...validatePromptPacks(SHOWCASE_PROMPTS),
     ];
     if (errors.length > 0) {
-      throw new Error(`The showcase manifest is invalid:\n${errors.join("\n")}`);
+      throw badRequestError(`The showcase manifest is invalid:\n${errors.join("\n")}`);
     }
     await ctx.runQuery(internal.showcase.db.assertOwner, { ownerEmail: args.ownerEmail });
     // The notebooks' Studio items use these prompts; they go public with the notebooks.
@@ -69,7 +71,7 @@ export const seedShowcase = internalAction({
     const notebooks = args.slug
       ? SHOWCASE_NOTEBOOKS.filter((n) => n.slug === args.slug)
       : SHOWCASE_NOTEBOOKS;
-    if (notebooks.length === 0) throw new Error(`No showcase notebook "${args.slug}"`);
+    if (notebooks.length === 0) throw notFoundError(`No showcase notebook "${args.slug}"`);
     const maxInFlight = Math.max(
       1,
       Math.min(args.maxInFlight ?? DEFAULT_MAX_IN_FLIGHT, MAX_IN_FLIGHT_CAP)
@@ -126,7 +128,7 @@ export const tick = internalAction({
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         logger.warn("showcase_step_failed", { slug: args.slug, step: step.type, error: message });
-        throw new Error(`Showcase "${args.slug}": ${step.type} failed: ${message}`);
+        throw internalServerError(`Showcase "${args.slug}": ${step.type} failed: ${message}`);
       }
     }
     const delay = nextTickDelay({ tick: args.tick, ranSteps: plan.steps.length, backedOff });
@@ -144,7 +146,7 @@ export const tick = internalAction({
 
 function spec(slug: string) {
   const notebook = SHOWCASE_NOTEBOOKS.find((n) => n.slug === slug);
-  if (!notebook) throw new Error(`No showcase notebook "${slug}"`);
+  if (!notebook) throw notFoundError(`No showcase notebook "${slug}"`);
   return notebook;
 }
 
@@ -186,7 +188,7 @@ async function runStep(
     }
     case "discoverPapers": {
       const discovery = spec(args.slug).paperDiscovery;
-      if (!discovery) throw new Error("No paperDiscovery in the manifest");
+      if (!discovery) throw badRequestError("No paperDiscovery in the manifest");
       const found = await discoverPapers(ctx, discovery, new Set(paperKeys), step.needed);
       const added = await ctx.runMutation(internal.showcase.db.addDiscoveredPapers, {
         ...ref,
@@ -200,7 +202,7 @@ async function runStep(
         added,
         rateLimited: found.rateLimited,
       });
-      if (outcome.kind === "error") throw new Error(outcome.message);
+      if (outcome.kind === "error") throw internalServerError(outcome.message);
       return outcome.kind === "backoff" ? "backoff" : "done";
     }
     case "startStudioItem":
@@ -239,15 +241,16 @@ async function fetchPdfToStorage(ctx: ActionCtx, url: string): Promise<Id<"_stor
       headers: { "User-Agent": openAccessUserAgent(), Accept: "application/pdf" },
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error(`GET ${url} returned HTTP ${response.status}`);
+    if (!response.ok)
+      throw createExternalServiceErrorFromResponse("ShowcaseSeedFetch", response.status, url);
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.byteLength > MAX_PDF_BYTES) {
-      throw new Error(
+      throw badRequestError(
         `${url} is ${bytes.byteLength} bytes; the seed stores PDFs up to ${MAX_PDF_BYTES}`
       );
     }
     if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") {
-      throw new Error(`${url} is not a PDF`);
+      throw badRequestError(`${url} is not a PDF`);
     }
     return await ctx.storage.store(new Blob([bytes], { type: "application/pdf" }));
   } finally {

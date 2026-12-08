@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useDeleteUserNote, useUpdateUserNote } from "@/features/chat/services/userNotesApi";
 import { Note } from "@/shared/types/index";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useDeleteAudioOverview, useUpdateAudioOverview } from "../services/audioApi";
 import { useDeleteFlashcard, useRenameFlashcard } from "../services/flashcardsApi";
 import { useDeleteInfographic, useRenameInfographic } from "../services/infographicApi";
@@ -23,7 +24,7 @@ type DeleteFn = (id: string) => Promise<void>;
 
 function alertError(error: unknown, fallback: string) {
   console.error(fallback, error);
-  alert(error instanceof Error ? error.message : fallback);
+  alert(getUserFacingErrorMessage(error, fallback));
 }
 
 export function useNoteCRUD({ activeNotebookId }: UseNoteCRUDProps) {

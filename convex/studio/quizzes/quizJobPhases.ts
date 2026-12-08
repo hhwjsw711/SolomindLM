@@ -47,6 +47,7 @@ import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
 import { env } from "../../_lib/env";
+import { ExternalServiceError, InputValidationError } from "../../_lib/errors";
 import { pickSpread } from "../_job/collapsePlan";
 import {
   generateTitleWithinDeadline,
@@ -251,7 +252,7 @@ export async function runQuizGenerationPhase(
     );
 
     if (scheduledChunks.length === 0) {
-      throw new Error("No valid chunks to process");
+      throw new InputValidationError("No valid chunks to process");
     }
 
     // Calculate questions per chunk
@@ -683,7 +684,9 @@ export async function runFinalizeQuizPhase(
     assertMapFailuresAcceptable(Object.keys(mapResults).length, failedCount.count);
 
     if (allCandidates.length === 0) {
-      throw new Error("No successful candidates generated from any chunk");
+      throw new ExternalServiceError("LLM", "No successful candidates generated from any chunk", {
+        retryable: true,
+      });
     }
 
     // Update status
@@ -882,7 +885,7 @@ export async function runFinalizeQuizPhase(
     );
 
     if (expandedQuestions.length === 0) {
-      throw new Error("All question expansions failed");
+      throw new ExternalServiceError("LLM", "All question expansions failed", { retryable: true });
     }
 
     // Verify each answer key against its source passage; drop failures and refill
@@ -919,7 +922,11 @@ export async function runFinalizeQuizPhase(
             STUDIO_SAVE_RESERVE_MS
           );
           if (timeoutMs < CONFIG.MIN_VERIFY_CALL_MS) {
-            throw new Error("No time left in the finalize budget to verify answers");
+            throw new ExternalServiceError(
+              "LLM",
+              "No time left in the finalize budget to verify answers",
+              { retryable: true }
+            );
           }
           return invokeStudioLlm({
             invoke: () =>
@@ -998,8 +1005,10 @@ export async function runFinalizeQuizPhase(
     });
 
     if (finalQuestions.length === 0) {
-      throw new Error(
-        "None of the generated questions passed the answer check against your sources. Try again, or choose different sources."
+      throw new ExternalServiceError(
+        "LLM",
+        "None of the generated questions passed the answer check against your sources. Try again, or choose different sources.",
+        { retryable: true }
       );
     }
 

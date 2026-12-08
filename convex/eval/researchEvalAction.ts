@@ -16,6 +16,7 @@ import { internal } from "../_generated/api";
 import { Id } from "../_generated/dataModel";
 import { action } from "../_generated/server";
 import { env } from "../_lib/env";
+import { notFoundError } from "../_lib/serviceErrors";
 import { EmbeddingService } from "../_services/ai/embeddingClient";
 import { sourcesFromDiscoverResult } from "./_discoverResult";
 import { assertRagEvalGate } from "./_gate";
@@ -52,8 +53,35 @@ export interface ResearchEvalResult {
   iterations: number;
 }
 
+const researchEvalResultValidator = v.object({
+  answer: v.string(),
+  subQuestions: v.array(v.any()),
+  evidence: v.array(
+    v.object({
+      subQuestionId: v.string(),
+      sourceType: v.string(),
+      sourceTitle: v.string(),
+      sourceUrl: v.optional(v.string()),
+      content: v.string(),
+      relevanceScore: v.optional(v.number()),
+      iteration: v.number(),
+    })
+  ),
+  latencyMs: v.number(),
+  sourcePolicy: v.optional(
+    v.object({
+      channels: v.array(v.string()),
+      maxResultsPerChannel: v.optional(v.number()),
+      domainAllowlist: v.optional(v.array(v.string())),
+      recencyDays: v.optional(v.number()),
+    })
+  ),
+  iterations: v.number(),
+});
+
 export const runResearchEval = action({
   args: researchEvalActionArgs,
+  returns: researchEvalResultValidator,
   handler: async (ctx, args): Promise<ResearchEvalResult> => {
     assertRagEvalGate(args.evalSecret);
 
@@ -64,7 +92,7 @@ export const runResearchEval = action({
       notebookId: notebookIdTyped,
     });
     if (!notebook) {
-      throw new Error(
+      throw notFoundError(
         `Notebook ${notebookIdTyped} not found. Verify RAG_EVAL_CONVEX_URL points at the correct deployment.`
       );
     }

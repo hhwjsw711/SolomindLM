@@ -1,6 +1,7 @@
 import type { Doc } from "@convex/_generated/dataModel";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ConvexError } from "convex/values";
 import type * as React from "react";
 import { toast as sonner } from "sonner";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -191,6 +192,22 @@ describe("ConversationList", () => {
     await userEvent.click(within(alert).getByRole("button", { name: "Delete" }));
     await waitFor(() =>
       expect(error).toHaveBeenCalledWith("Failed to delete thread", expect.anything())
+    );
+  });
+
+  test("a structured ConvexError on delete surfaces the specific server reason", async () => {
+    const error = vi.spyOn(sonner, "error").mockImplementation(() => "");
+    setup({
+      onDelete: vi
+        .fn()
+        .mockRejectedValue(
+          new ConvexError({ code: "FORBIDDEN", message: "You cannot delete a shared thread" })
+        ),
+    });
+    const alert = await openDeleteConfirm();
+    await userEvent.click(within(alert).getByRole("button", { name: "Delete" }));
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith("You cannot delete a shared thread", expect.anything())
     );
   });
 });

@@ -31,6 +31,7 @@ import {
 } from "@/shared/components/ui/empty";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useBulkUpload, useGetExistingPapers } from "../../sources/services/documentsApi";
 import { useRankedPapersForSession } from "../services/literatureTablesApi";
 import type { RankedPaper } from "../types/rankedPaper";
@@ -115,7 +116,7 @@ export const LiteraturePapersPanel: React.FC<LiteraturePapersPanelProps> = ({
         }
         clearSelection();
       } catch (err) {
-        toastError(err instanceof Error ? err.message : "Failed to add papers");
+        toastError(getUserFacingErrorMessage(err, "Failed to add papers"));
       } finally {
         setIsBulkAdding(false);
         setAddingKeys(new Set());

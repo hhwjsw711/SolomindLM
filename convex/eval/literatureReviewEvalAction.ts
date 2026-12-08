@@ -12,6 +12,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { DataModel, Id } from "../_generated/dataModel";
 import { action } from "../_generated/server";
+import { badRequestError, notFoundError } from "../_lib/serviceErrors";
 import { SCREEN_PAPERS_BATCH_SIZE } from "../literatureReview/batchSizes";
 import {
   dropSearchCopiesOfNotebookPapers,
@@ -218,7 +219,7 @@ async function resolveNotebookOwner(
     notebookId,
   });
   if (!notebook) {
-    throw new Error(
+    throw notFoundError(
       `Notebook ${notebookId} not found on this Convex deployment. ` +
         `Verify RAG_EVAL_CONVEX_URL points at the deployment that owns this notebook.`
     );
@@ -466,7 +467,10 @@ export const runLiteratureReviewEval = action({
         ).papers
       : [];
     if (paperScope === "papers_only" && notebookPapers.length === 0) {
-      throw new Error("None of the selected sources could be used as papers for this review.");
+      throw badRequestError(
+        "None of the selected sources could be used as papers for this review.",
+        "documentIds"
+      );
     }
     const papersOnly = paperScope === "papers_only";
 
@@ -530,8 +534,9 @@ export const runLiteratureReviewEval = action({
     } | null = await ctx.runQuery(internal.literatureReview.db.getReportById, {
       reportId: reportResult.reportId,
     });
-    if (!table) throw new Error(`Literature table ${tableResult.tableId} not found after eval`);
-    if (!report) throw new Error(`Literature report ${reportResult.reportId} not found after eval`);
+    if (!table) throw notFoundError(`Literature table ${tableResult.tableId} not found after eval`);
+    if (!report)
+      throw notFoundError(`Literature report ${reportResult.reportId} not found after eval`);
 
     await ctx.runMutation(internal.literatureReview.db.patchWorkflowProvenance, {
       sessionId,

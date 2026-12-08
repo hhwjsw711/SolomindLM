@@ -24,6 +24,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useToast } from "@/shared/contexts/useToast";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { type StudioTool, useCreatePrompt, usePublishPrompt } from "../services/promptsApi";
 import { useStudioDialogTheme } from "./customize/dialogContext";
 
@@ -154,7 +155,7 @@ function SavePromptForm({
       }
       onClose();
     } catch (err) {
-      showError(err instanceof Error ? err.message : "Failed to save prompt");
+      showError(getUserFacingErrorMessage(err, "Failed to save prompt"));
     } finally {
       setIsSaving(false);
     }

@@ -10,6 +10,7 @@ import {
   RAG_CHUNK_OVERLAP_TOKENS,
   RAG_CHUNK_SIZE_TOKENS,
 } from "../_lib/embeddingConfig";
+import { InputValidationError, StorageError } from "../_lib/errors";
 import { OcrQuotaExceededError, ocrPageCapNotice } from "../_lib/ocrPageLimits";
 import { sourceFailureMessage } from "../_lib/sourceFailure";
 import { PASTED_TEXT_TITLE, textTitleSource, userTitleForText } from "../_lib/textTitle";
@@ -242,7 +243,10 @@ export const docEmbedding = internalAction({
         logger.phaseComplete("extraction", { contentLength: extractedText.length });
       } else if (docDetails.fileType === "file") {
         if (!docDetails.storageId && !docDetails.fileUrl) {
-          throw new Error("File storage ID or URL not found for document: " + documentId);
+          throw new StorageError(
+            "download",
+            "File storage ID or URL not found for document: " + documentId
+          );
         }
 
         // Check if file is audio and needs transcription
@@ -258,7 +262,10 @@ export const docEmbedding = internalAction({
           }
 
           if (!fileUrl) {
-            throw new Error("Could not get file URL for audio document: " + documentId);
+            throw new StorageError(
+              "getUrl",
+              "Could not get file URL for audio document: " + documentId
+            );
           }
 
           const audioTranscription = new AudioTranscriptionService(
@@ -282,7 +289,7 @@ export const docEmbedding = internalAction({
           }
 
           if (!fileUrl) {
-            throw new Error("Could not get file URL for document: " + documentId);
+            throw new StorageError("getUrl", "Could not get file URL for document: " + documentId);
           }
 
           extractedText = await ocrWithPageCap(fileUrl, {
@@ -302,7 +309,9 @@ export const docEmbedding = internalAction({
             // Read from Convex storage
             const file = await ctx.storage.get(docDetails.storageId);
             if (!file) {
-              throw new Error("File not found in storage");
+              throw new StorageError("read", "File not found in storage", {
+                storageId: docDetails.storageId,
+              });
             }
             extractedText = await file.text();
           } else if (docDetails.fileUrl) {
@@ -337,7 +346,9 @@ export const docEmbedding = internalAction({
         );
         const pr = docDetails.paperRecord;
         if (!pr) {
-          throw new Error("paper_record document missing paperRecord");
+          throw new InputValidationError("paper_record document missing paperRecord", {
+            field: "paperRecord",
+          });
         }
 
         // The PDF the source had before this run is kept until a replacement has given full text.
@@ -381,7 +392,7 @@ export const docEmbedding = internalAction({
             },
             ocrStoredPdf: async (storageId) => {
               const url = await ctx.storage.getUrl(storageId as Id<"_storage">);
-              if (!url) throw new Error("Stored PDF not found");
+              if (!url) throw new StorageError("getUrl", "Stored PDF not found", { storageId });
               return ocrWithPageCap(url);
             },
             scrape: (url) =>
@@ -430,7 +441,7 @@ export const docEmbedding = internalAction({
       }
 
       if (!extractedText || extractedText.trim().length === 0) {
-        throw new Error("No text extracted from document");
+        throw new InputValidationError("No text extracted from document");
       }
 
       // Sanitize extracted text

@@ -7,6 +7,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/
 import { useToast } from "@/shared/contexts/useToast";
 import type { Flashcard } from "@/shared/types";
 import { cn } from "@/shared/utils/cn";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { Burst } from "../../motion/Burst";
 import { useStreak } from "../../motion/useStreak";
 import { FlashcardBack, FlashcardFront } from "../flashcards/FlashcardContent";
@@ -144,8 +145,12 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
     try {
       try {
         await onRateCard(currentCardEntry.index, rating);
-      } catch {
-        toast.error("Couldn't save your rating. Try again.");
+      } catch (err) {
+        toast.error(
+          getUserFacingErrorMessage(err, "Couldn't save your rating. Try again.", {
+            fallbackOnRawError: true,
+          })
+        );
         return;
       }
 

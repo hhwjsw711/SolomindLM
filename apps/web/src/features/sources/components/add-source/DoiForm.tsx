@@ -18,7 +18,7 @@ import {
   InputGroupInput,
 } from "@/shared/components/ui/input-group";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { getServiceErrorMessage, parseServiceError } from "@/shared/utils/errorParser";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useResolveDoi, useUpload } from "../../services/documentsApi";
 import { type StepFormProps, useReportBusy } from "./types";
 
@@ -65,8 +65,7 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
         setError("Could not resolve DOI. Please check the DOI and try again.");
       }
     } catch (err) {
-      const parsed = parseServiceError(err);
-      setError(parsed ? getServiceErrorMessage(parsed) : "Failed to resolve DOI. Try again.");
+      setError(getUserFacingErrorMessage(err, "Failed to resolve DOI. Try again."));
     } finally {
       setIsResolving(false);
     }
@@ -87,7 +86,7 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
       });
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add paper");
+      setError(getUserFacingErrorMessage(err, "Failed to add paper"));
     } finally {
       setIsUploading(false);
     }

@@ -3,6 +3,7 @@ import React from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { useConfirmDialog } from "@/shared/ui/useConfirmDialog";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { canOfferPurchases } from "@/utils/platformDetection";
 import { FREE_PLAN_FEATURES, PRO_PLAN_FEATURES } from "../planFeatures";
 import {
@@ -41,7 +42,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
       window.location.href = session.url;
     } catch (error) {
       console.error("Failed to create checkout:", error);
-      alert(error instanceof Error ? error.message : "Failed to start checkout");
+      alert(getUserFacingErrorMessage(error, "Failed to start checkout"));
     }
   };
 
@@ -54,7 +55,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
       window.location.href = url;
     } catch (error) {
       console.error("Failed to open billing portal:", error);
-      alert(error instanceof Error ? error.message : "Failed to open billing portal");
+      alert(getUserFacingErrorMessage(error, "Failed to open billing portal"));
     }
   };
 
@@ -70,7 +71,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
       await cancelSubscription();
     } catch (error) {
       console.error("Failed to cancel subscription:", error);
-      alert(error instanceof Error ? error.message : "Failed to cancel subscription");
+      alert(getUserFacingErrorMessage(error, "Failed to cancel subscription"));
     }
   };
 

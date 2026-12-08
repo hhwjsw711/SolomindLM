@@ -49,6 +49,7 @@ import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
 import { env } from "../../_lib/env";
+import { ExternalServiceError, InputValidationError } from "../../_lib/errors";
 import { pickSpread } from "../_job/collapsePlan";
 import {
   generateTitleWithinDeadline,
@@ -249,7 +250,7 @@ export async function runWrittenQuestionsGenerationPhase(
     );
 
     if (scheduledChunks.length === 0) {
-      throw new Error("No valid chunks to process");
+      throw new InputValidationError("No valid chunks to process");
     }
 
     // Calculate questions per chunk
@@ -715,7 +716,9 @@ export async function runFinalizeWrittenQuestionsPhase(
     assertMapFailuresAcceptable(Object.keys(mapResults).length, failedCount.count);
 
     if (allQuestions.length === 0) {
-      throw new Error("No successful questions generated from any chunk");
+      throw new ExternalServiceError("LLM", "No successful questions generated from any chunk", {
+        retryable: true,
+      });
     }
 
     // Update status for selection
@@ -789,7 +792,9 @@ export async function runFinalizeWrittenQuestionsPhase(
         // that at least one returned id is real before trusting it.
         const knownIds = new Set(dedupedQuestions.map((q) => q.id));
         if (!selectionResponse.selectedIds.some((id) => knownIds.has(id))) {
-          throw new Error("LLM returned zero valid selected question IDs");
+          throw new ExternalServiceError("LLM", "LLM returned zero valid selected question IDs", {
+            retryable: true,
+          });
         }
 
         finalQuestions = applySelectedQuestionIds(
@@ -856,7 +861,11 @@ export async function runFinalizeWrittenQuestionsPhase(
       `[WrittenQuestionsJob] Answer check: ${checked.fixed} fixed, ${checked.dropped} dropped, ${checked.unchecked} unchecked, ${finalQuestions.length}/${questionCount} kept${checked.fellBack ? " (check dropped everything; kept the selected set)" : ""}`
     );
     if (finalQuestions.length === 0) {
-      throw new Error("No questions left after removing answers that show the writer's working");
+      throw new ExternalServiceError(
+        "LLM",
+        "No questions left after removing answers that show the writer's working",
+        { retryable: true }
+      );
     }
 
     // Update status for finalizing

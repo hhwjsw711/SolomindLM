@@ -15,7 +15,7 @@ import { useToast } from "@/shared/contexts/useToast";
 import { QuizNote } from "@/shared/types/index";
 import { sanitizeMarkdown } from "@/shared/utils";
 import { cn } from "@/shared/utils/cn";
-import { getServiceErrorMessage, parseServiceError } from "@/shared/utils/errorParser";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
   normalizeStoredQuizQuestion,
   stripQuizOptionLabel,
@@ -238,10 +238,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
       }
     } catch (error) {
       console.error("Failed to reset answers:", error);
-      const parsed = parseServiceError(error);
-      toast.error(
-        parsed ? getServiceErrorMessage(parsed) : "Couldn't reset your answers. Try again."
-      );
+      toast.error(getUserFacingErrorMessage(error, "Couldn't reset your answers. Try again."));
     } finally {
       setIsResetting(false);
     }

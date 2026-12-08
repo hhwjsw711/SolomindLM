@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useToast } from "@/shared/contexts/useToast";
 import type { SourceFocusTarget } from "@/shared/types";
 import { useConfirmDialog } from "@/shared/ui/useConfirmDialog";
-import { getServiceErrorMessage, parseServiceError } from "@/shared/utils/errorParser";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useSourceContent } from "../hooks/useSourceContent";
 import { useSourceSearch } from "../hooks/useSourceSearch";
 import { useSourceUpload } from "../hooks/useSourceUpload";
@@ -105,7 +105,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
         } catch (err) {
           console.error("Google Drive upload failed:", err);
           showError(
-            err instanceof Error ? err.message : `Failed to import "${file.name}" from Google Drive`
+            getUserFacingErrorMessage(err, `Failed to import "${file.name}" from Google Drive`)
           );
         }
       }
@@ -248,7 +248,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
       }
     } catch (err) {
       console.error("Refresh all failed:", err);
-      showError(err instanceof Error ? err.message : "Failed to refresh sources");
+      showError(getUserFacingErrorMessage(err, "Failed to refresh sources"));
     } finally {
       setIsRefreshingAll(false);
     }
@@ -280,7 +280,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
         showInfo("Refresh started for this source.");
       } catch (err) {
         console.error("Refresh source failed:", err);
-        showError(err instanceof Error ? err.message : "Failed to refresh source");
+        showError(getUserFacingErrorMessage(err, "Failed to refresh source"));
       }
     },
     [sources, refreshRemoteSource, showInfo, showError]
@@ -292,10 +292,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
         await findPaperFullText(sourceId);
         showInfo("Looking for the full text again.");
       } catch (err) {
-        const parsed = parseServiceError(err);
-        showError(
-          parsed ? getServiceErrorMessage(parsed) : "Couldn't look for the full text. Try again."
-        );
+        showError(getUserFacingErrorMessage(err, "Couldn't look for the full text. Try again."));
       }
     },
     [findPaperFullText, showInfo, showError]
@@ -324,10 +321,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
           ? () => showInfo("Reading the PDF you added.")
           : () => showError(result.reason);
       } catch (err) {
-        const parsed = parseServiceError(err);
-        const message = parsed
-          ? getServiceErrorMessage(parsed)
-          : "Couldn't add the PDF. Try again.";
+        const message = getUserFacingErrorMessage(err, "Couldn't add the PDF. Try again.");
         notify = () => showError(message);
       } finally {
         dismiss(uploadingId);

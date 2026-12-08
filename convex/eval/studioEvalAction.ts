@@ -22,7 +22,21 @@ import type { TokenUsage, TokenUsageSource } from "../_agents/_shared/usageAggre
 import { internal } from "../_generated/api";
 import { DataModel, Id } from "../_generated/dataModel";
 import { action } from "../_generated/server";
+import { badRequestError, internalServerError, notFoundError } from "../_lib/serviceErrors";
 import { assertRagEvalGate } from "./_gate";
+
+const tokenUsageValidator = v.object({
+  prompt: v.number(),
+  completion: v.number(),
+  total: v.number(),
+});
+
+const studioEvalTelemetryFields = {
+  tokenUsage: v.optional(tokenUsageValidator),
+  tokenUsageSource: v.optional(v.union(v.literal("provider"), v.literal("estimated"))),
+  stageSpans: v.optional(v.array(v.any())),
+};
+
 import { pickStudioEvalTelemetry } from "./studioEvalTelemetry";
 
 type EvalActionCtx = GenericActionCtx<DataModel>;
@@ -47,7 +61,7 @@ async function resolveNotebookOwner(
     notebookId,
   });
   if (!notebook) {
-    throw new Error(
+    throw notFoundError(
       `Notebook ${notebookId} not found on this Convex deployment. ` +
         `Verify RAG_EVAL_CONVEX_URL points at the deployment that owns this notebook ` +
         `(IDs do not transfer across deployments).`
@@ -79,7 +93,7 @@ async function resolveDocumentIds(
       : typedDocs;
   if (hint && hint.length > 0 && scoped.length === 0) {
     const available = typedDocs.map((d) => d.fileName ?? "(unnamed)").join(", ");
-    throw new Error(
+    throw notFoundError(
       `[RAG eval] documentTitleHint "${documentTitleHint}" matched no documents in notebook ${notebookId} ` +
         `(${typedDocs.length} available: ${available})`
     );
@@ -87,8 +101,9 @@ async function resolveDocumentIds(
   const chosen = scoped;
   const ids = chosen.map((d) => d._id);
   if (ids.length === 0) {
-    throw new Error(
-      `Notebook ${notebookId} has no documents — studio agents require at least one source.`
+    throw badRequestError(
+      `Notebook ${notebookId} has no documents — studio agents require at least one source.`,
+      "documentIds"
     );
   }
   if (hint && scoped.length > 0 && scoped.length < typedDocs.length) {
@@ -123,10 +138,14 @@ export const startReportEval = action({
     smartLlm: v.optional(v.string()),
     documentTitleHint: v.optional(v.string()),
   },
+  returns: v.object({ reportId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<ReportEvalKickoff> => {
     assertRagEvalGate(args.evalSecret);
     if (args.smartLlm !== undefined && args.smartLlm.trim() === "") {
-      throw new Error("smartLlm must be a non-empty model identifier when provided");
+      throw badRequestError(
+        "smartLlm must be a non-empty model identifier when provided",
+        "smartLlm"
+      );
     }
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
     const documentIds = await resolveDocumentIds(
@@ -145,7 +164,7 @@ export const startReportEval = action({
       reportType,
       metadata: { status: "generating", documentIds, smartLlm: args.smartLlm },
     });
-    if (!report) throw new Error("Failed to create report row for eval");
+    if (!report) throw internalServerError("Failed to create report row for eval");
     const reportId = report._id as Id<"reports">;
 
     await ctx.scheduler.runAfter(0, internal.studio.reports.job.reportGeneration, {
@@ -164,12 +183,19 @@ export const startReportEval = action({
 
 export const getReportEvalStatus = action({
   args: { evalSecret: v.string(), reportId: v.id("reports") },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    content: v.any(),
+    reportType: v.string(),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<ReportEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.reports.index.getInternal, {
       id: args.reportId,
     });
-    if (!populated) throw new Error(`Report ${args.reportId} not found`);
+    if (!populated) throw notFoundError(`Report ${args.reportId} not found`);
     return {
       status: populated.status,
       title: populated.title,
@@ -203,10 +229,14 @@ export const startFlashcardsEval = action({
     topic: v.optional(v.string()),
     smartLlm: v.optional(v.string()),
   },
+  returns: v.object({ flashcardId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<FlashcardsEvalKickoff> => {
     assertRagEvalGate(args.evalSecret);
     if (args.smartLlm !== undefined && args.smartLlm.trim() === "") {
-      throw new Error("smartLlm must be a non-empty model identifier when provided");
+      throw badRequestError(
+        "smartLlm must be a non-empty model identifier when provided",
+        "smartLlm"
+      );
     }
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
     const documentIds = await resolveDocumentIds(ctx, args.notebookId, userId, args.documentIds);
@@ -220,7 +250,7 @@ export const startFlashcardsEval = action({
       title: "Flashcards (eval)",
       metadata: { difficulty, cardCount, topic: args.topic, documentIds, smartLlm: args.smartLlm },
     });
-    if (!flashcard) throw new Error("Failed to create flashcard row for eval");
+    if (!flashcard) throw internalServerError("Failed to create flashcard row for eval");
     const flashcardId = flashcard._id as Id<"flashcards">;
 
     await ctx.scheduler.runAfter(0, internal.studio.flashcards.job.flashcardGeneration, {
@@ -240,12 +270,18 @@ export const startFlashcardsEval = action({
 
 export const getFlashcardsEvalStatus = action({
   args: { evalSecret: v.string(), flashcardId: v.id("flashcards") },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    cards: v.array(v.any()),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<FlashcardsEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.flashcards.index.getInternal, {
       id: args.flashcardId,
     });
-    if (!populated) throw new Error(`Flashcard ${args.flashcardId} not found`);
+    if (!populated) throw notFoundError(`Flashcard ${args.flashcardId} not found`);
     return {
       status: populated.status,
       title: populated.title,
@@ -277,6 +313,7 @@ export const startQuizEval = action({
     difficulty: v.optional(v.string()),
     focus: v.optional(v.string()),
   },
+  returns: v.object({ quizId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<QuizEvalKickoff> => {
     assertRagEvalGate(args.evalSecret);
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
@@ -290,7 +327,7 @@ export const startQuizEval = action({
       title: "Quiz (eval)",
       metadata: { difficulty, questionCount, focus: args.focus, documentIds },
     });
-    if (!quiz) throw new Error("Failed to create quiz row for eval");
+    if (!quiz) throw internalServerError("Failed to create quiz row for eval");
     const quizId = quiz._id as Id<"quizzes">;
 
     await ctx.scheduler.runAfter(0, internal.studio.quizzes.job.quizGeneration, {
@@ -309,12 +346,18 @@ export const startQuizEval = action({
 
 export const getQuizEvalStatus = action({
   args: { evalSecret: v.string(), quizId: v.id("quizzes") },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    questions: v.array(v.any()),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<QuizEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.quizzes.index.getInternal, {
       id: args.quizId,
     });
-    if (!populated) throw new Error(`Quiz ${args.quizId} not found`);
+    if (!populated) throw notFoundError(`Quiz ${args.quizId} not found`);
     return {
       status: populated.status,
       title: populated.title,
@@ -344,6 +387,7 @@ export const startMindmapEval = action({
     documentIds: v.optional(v.array(v.id("documents"))),
     customPrompt: v.optional(v.string()),
   },
+  returns: v.object({ mindmapId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<MindmapEvalKickoff> => {
     assertRagEvalGate(args.evalSecret);
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
@@ -372,12 +416,18 @@ export const startMindmapEval = action({
 
 export const getMindmapEvalStatus = action({
   args: { evalSecret: v.string(), mindmapId: v.id("mindmaps") },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    data: v.any(),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<MindmapEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.mindmaps.index.getInternal, {
       id: args.mindmapId,
     });
-    if (!populated) throw new Error(`Mindmap ${args.mindmapId} not found`);
+    if (!populated) throw notFoundError(`Mindmap ${args.mindmapId} not found`);
     return {
       status: populated.status,
       title: populated.title,
@@ -407,6 +457,7 @@ export const startInfographicEval = action({
     documentIds: v.optional(v.array(v.id("documents"))),
     customPrompt: v.optional(v.string()),
   },
+  returns: v.object({ infographicId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<InfographicEvalKickoff> => {
     assertRagEvalGate(args.evalSecret);
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
@@ -435,12 +486,18 @@ export const startInfographicEval = action({
 
 export const getInfographicEvalStatus = action({
   args: { evalSecret: v.string(), infographicId: v.id("infographics") },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    data: v.any(),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<InfographicEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.infographic.index.getInternal, {
       id: args.infographicId,
     });
-    if (!populated) throw new Error(`Infographic ${args.infographicId} not found`);
+    if (!populated) throw notFoundError(`Infographic ${args.infographicId} not found`);
     return {
       status: populated.status,
       title: populated.title,
@@ -471,6 +528,7 @@ export const startSpreadsheetEval = action({
     spreadsheetType: v.optional(v.string()),
     customPrompt: v.optional(v.string()),
   },
+  returns: v.object({ spreadsheetId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<SpreadsheetEvalKickoff> => {
     assertRagEvalGate(args.evalSecret);
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
@@ -486,7 +544,7 @@ export const startSpreadsheetEval = action({
       customPrompt,
       metadata: { status: "generating", documentIds },
     });
-    if (!spreadsheet) throw new Error("Failed to create spreadsheet row for eval");
+    if (!spreadsheet) throw internalServerError("Failed to create spreadsheet row for eval");
     const spreadsheetId = spreadsheet._id as Id<"spreadsheets">;
 
     await ctx.scheduler.runAfter(0, internal.studio.spreadsheets.job.spreadsheetGeneration, {
@@ -504,12 +562,18 @@ export const startSpreadsheetEval = action({
 
 export const getSpreadsheetEvalStatus = action({
   args: { evalSecret: v.string(), spreadsheetId: v.id("spreadsheets") },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    data: v.any(),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<SpreadsheetEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.spreadsheets.index.getInternal, {
       id: args.spreadsheetId,
     });
-    if (!populated) throw new Error(`Spreadsheet ${args.spreadsheetId} not found`);
+    if (!populated) throw notFoundError(`Spreadsheet ${args.spreadsheetId} not found`);
     return {
       status: populated.status,
       title: populated.title,
@@ -543,6 +607,7 @@ export const startWrittenQuestionsEval = action({
     questionType: v.optional(v.string()),
     focus: v.optional(v.string()),
   },
+  returns: v.object({ writtenQuestionId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<WrittenQuestionsEvalKickoff> => {
     assertRagEvalGate(args.evalSecret);
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
@@ -564,7 +629,7 @@ export const startWrittenQuestionsEval = action({
       questionType,
       metadata: { difficulty, questionCount, focus: args.focus, documentIds },
     });
-    if (!wq) throw new Error("Failed to create writtenQuestion row for eval");
+    if (!wq) throw internalServerError("Failed to create writtenQuestion row for eval");
     const writtenQuestionId = wq._id as Id<"writtenQuestions">;
 
     await ctx.scheduler.runAfter(
@@ -588,12 +653,18 @@ export const startWrittenQuestionsEval = action({
 
 export const getWrittenQuestionsEvalStatus = action({
   args: { evalSecret: v.string(), writtenQuestionId: v.id("writtenQuestions") },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    questions: v.array(v.any()),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<WrittenQuestionsEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.writtenQuestions.index.getInternal, {
       id: args.writtenQuestionId,
     });
-    if (!populated) throw new Error(`WrittenQuestion ${args.writtenQuestionId} not found`);
+    if (!populated) throw notFoundError(`WrittenQuestion ${args.writtenQuestionId} not found`);
     return {
       status: populated.status,
       title: populated.title,
@@ -626,6 +697,7 @@ export const startAudioScriptEval = action({
     length: v.optional(v.string()),
     focus: v.optional(v.string()),
   },
+  returns: v.object({ audioOverviewId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<{ audioOverviewId: string; startedAt: number }> => {
     assertRagEvalGate(args.evalSecret);
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);
@@ -662,13 +734,20 @@ export const getAudioScriptEvalStatus = action({
     evalSecret: v.string(),
     audioOverviewId: v.id("audioOverviews"),
   },
+  returns: v.object({
+    status: v.string(),
+    title: v.string(),
+    transcript: v.string(),
+    audioUrl: v.optional(v.string()),
+    ...studioEvalTelemetryFields,
+  }),
   handler: async (ctx, args): Promise<AudioScriptEvalStatus> => {
     assertRagEvalGate(args.evalSecret);
     const populated = await ctx.runQuery(internal.studio.audio.index.getInternal, {
       id: args.audioOverviewId,
     });
     if (!populated) {
-      throw new Error(`AudioOverview ${args.audioOverviewId} not found`);
+      throw notFoundError(`AudioOverview ${args.audioOverviewId} not found`);
     }
     return {
       status: populated.status,
@@ -692,6 +771,7 @@ export const startAudioScriptOnlyEval = action({
     length: v.optional(v.string()),
     focus: v.optional(v.string()),
   },
+  returns: v.object({ audioOverviewId: v.string(), startedAt: v.number() }),
   handler: async (ctx, args): Promise<{ audioOverviewId: string; startedAt: number }> => {
     assertRagEvalGate(args.evalSecret);
     const { userId } = await resolveNotebookOwner(ctx, args.notebookId);

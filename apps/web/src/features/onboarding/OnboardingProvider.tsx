@@ -3,6 +3,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import React, { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { parseServiceError } from "@/shared/utils/errorParser";
 import type { TourProgress } from "./hooks/useTourProgress";
 import {
   OnboardingContext,
@@ -21,6 +22,10 @@ type AdvanceTourStepArgs =
   | { expectedCurrentStepId: StepId; tourNotebookId: Id<"notebooks"> };
 
 function isStepMismatchError(error: unknown): boolean {
+  const parsed = parseServiceError(error);
+  if (parsed?.kind === "endpoint" && parsed.message.includes("Step mismatch:")) {
+    return true;
+  }
   return error instanceof Error && error.message.includes("Step mismatch:");
 }
 

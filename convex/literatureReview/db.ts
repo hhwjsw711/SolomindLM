@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import type { Id } from "../_generated/dataModel";
 import { internalQuery, type QueryCtx } from "../_generated/server";
+import { notFoundError } from "../_lib/serviceErrors";
 import { getDocumentText } from "../documents/contents";
 import { internalMutation } from "../functions";
 import {
@@ -200,7 +201,7 @@ export const persistTable = internalMutation({
   returns: v.object({ tableId: v.id("literatureTables") }),
   handler: async (ctx, args) => {
     const session = await ctx.db.get(args.sessionId);
-    if (!session) throw new Error("Literature review session not found");
+    if (!session) throw notFoundError("Literature review session not found");
 
     const drafts = await ctx.db
       .query("literatureTableDrafts")
@@ -537,7 +538,7 @@ export const persistReport = internalMutation({
   returns: v.object({ reportId: v.id("literatureReports") }),
   handler: async (ctx, args) => {
     const session = await ctx.db.get(args.sessionId);
-    if (!session) throw new Error("Literature review session not found");
+    if (!session) throw notFoundError("Literature review session not found");
 
     const now = Date.now();
     const defaultContent =
@@ -631,7 +632,7 @@ export const patchWorkflowProvenance = internalMutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const session = await ctx.db.get(args.sessionId);
-    if (!session) throw new Error("Literature review session not found");
+    if (!session) throw notFoundError("Literature review session not found");
 
     const existing = session.workflowProvenance ?? {};
     await ctx.db.patch(args.sessionId, {

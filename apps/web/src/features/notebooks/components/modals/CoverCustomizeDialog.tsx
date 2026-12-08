@@ -28,6 +28,7 @@ import {
   notebookIconName,
 } from "@/shared/notebook/notebookIcons";
 import { cn } from "@/shared/utils/cn";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 interface CoverValues {
   name: string;
@@ -86,7 +87,7 @@ export function CoverCustomizeDialog({
     } catch (error) {
       // Callers handle sign-in and plan-limit errors and rethrow anything else; keep the dialog
       // open so the user can retry.
-      showError(error instanceof Error ? error.message : "Could not save. Try again.");
+      showError(getUserFacingErrorMessage(error, "Could not save. Try again."));
     } finally {
       setSaving(false);
     }

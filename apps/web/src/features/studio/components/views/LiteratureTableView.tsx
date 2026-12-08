@@ -43,6 +43,7 @@ import {
 import { useToast } from "@/shared/contexts/useToast";
 import { cn } from "@/shared/utils/cn";
 import { downloadBlob } from "@/shared/utils/downloadFile";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import type { TablePaperRow } from "../../utils/literatureTablePaper";
 import {
   citationToRankedPaper,
@@ -231,7 +232,7 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
         }
         setSelectedIds(new Set());
       } catch (err) {
-        toastError(err instanceof Error ? err.message : "Failed to add papers");
+        toastError(getUserFacingErrorMessage(err, "Failed to add papers"));
       } finally {
         setIsBulkAdding(false);
         setAddingIds(new Set());

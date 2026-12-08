@@ -46,6 +46,7 @@ import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
 import { env } from "../../_lib/env";
+import { ExternalServiceError, InputValidationError } from "../../_lib/errors";
 import { pickSpread } from "../_job/collapsePlan";
 import { generateTitleWithinDeadline, invokeStudioLlm } from "../_job/invokeStudioLlm";
 import {
@@ -215,7 +216,7 @@ export async function runFlashcardGenerationPhase(
     );
 
     if (scheduledChunks.length === 0) {
-      throw new Error("No valid chunks to process");
+      throw new InputValidationError("No valid chunks to process");
     }
 
     // Calculate cards per chunk
@@ -606,7 +607,9 @@ export async function runFinalizeFlashcardPhase(
     assertMapFailuresAcceptable(Object.keys(mapResults).length, failedCount.count);
 
     if (allFlashcards.length === 0) {
-      throw new Error("No successful flashcards generated from any chunk");
+      throw new ExternalServiceError("LLM", "No successful flashcards generated from any chunk", {
+        retryable: true,
+      });
     }
 
     // Update status
@@ -649,7 +652,9 @@ export async function runFinalizeFlashcardPhase(
     );
 
     if (collapsedFlashcards.length === 0) {
-      throw new Error("No valid flashcards remained after collapse");
+      throw new ExternalServiceError("LLM", "No valid flashcards remained after collapse", {
+        retryable: true,
+      });
     }
 
     const { dedupedFlashcards, duplicatesRemoved } = heuristicDedupeFlashcards(collapsedFlashcards);
@@ -737,7 +742,11 @@ export async function runFinalizeFlashcardPhase(
               STUDIO_SAVE_RESERVE_MS
             );
             if (timeoutMs < CONFIG.MIN_VERIFY_CALL_MS) {
-              throw new Error("No time left in the finalize budget to check flashcards");
+              throw new ExternalServiceError(
+                "LLM",
+                "No time left in the finalize budget to check flashcards",
+                { retryable: true }
+              );
             }
             return (await invokeStudioLlm({
               invoke: () =>
@@ -815,7 +824,9 @@ export async function runFinalizeFlashcardPhase(
       finalCount: finalFlashcards.length,
     });
     if (finalFlashcards.length === 0) {
-      throw new Error("Every flashcard failed the check against its source");
+      throw new ExternalServiceError("LLM", "Every flashcard failed the check against its source", {
+        retryable: true,
+      });
     }
 
     const elapsed = Date.now() - startTime;

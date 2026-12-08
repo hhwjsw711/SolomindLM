@@ -22,6 +22,7 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { useToast } from "@/shared/contexts/useToast";
 import { cn } from "@/shared/utils/cn";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 interface ConversationListProps {
   conversations: Doc<"conversations">[] | undefined;
@@ -109,8 +110,10 @@ export function ConversationList({
     }
     try {
       await onRename(id, editTitle.trim());
-    } catch {
-      toast.error("Failed to rename thread");
+    } catch (err) {
+      toast.error(
+        getUserFacingErrorMessage(err, "Failed to rename thread", { fallbackOnRawError: true })
+      );
     }
     closeIfStillEditing();
   };
@@ -121,8 +124,10 @@ export function ConversationList({
     if (!id) return;
     try {
       await onDelete(id);
-    } catch {
-      toast.error("Failed to delete thread");
+    } catch (err) {
+      toast.error(
+        getUserFacingErrorMessage(err, "Failed to delete thread", { fallbackOnRawError: true })
+      );
     }
   };
 

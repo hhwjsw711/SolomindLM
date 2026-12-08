@@ -1,12 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
-import {
-  getLimitErrorMessage,
-  getServiceErrorMessage,
-  type ParsedLimitError,
-  type ParsedServiceError,
-  parseAppError,
-} from "@/shared/utils/errorParser";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 /**
  * Maps Convex / structured app errors to in-app toasts (ToastProvider).
@@ -15,17 +9,8 @@ export function useServiceErrorToast() {
   const { error: toastError } = useToast();
 
   const showError = useCallback(
-    (err: unknown) => {
-      const parsed = parseAppError(err);
-      if (!parsed) {
-        toastError(err instanceof Error ? err.message : "Something went wrong");
-        return;
-      }
-      if ("isLimitError" in parsed && (parsed as ParsedLimitError).isLimitError) {
-        toastError(getLimitErrorMessage(parsed as ParsedLimitError));
-        return;
-      }
-      toastError(getServiceErrorMessage(parsed as ParsedServiceError));
+    (err: unknown, fallback = "Something went wrong") => {
+      toastError(getUserFacingErrorMessage(err, fallback));
     },
     [toastError]
   );

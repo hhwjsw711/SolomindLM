@@ -15,6 +15,7 @@ import { allWithConcurrency } from "../_agents/_shared/concurrency";
 import { internal } from "../_generated/api";
 import { internalAction } from "../_generated/server";
 import { env } from "../_lib/env";
+import { createExternalServiceErrorFromResponse } from "../_lib/errors";
 import { fetchOaCandidate } from "../_services/extraction/openAccess/fetchOaCandidate";
 import { isFullTextLength } from "../_services/extraction/openAccess/fullTextTest";
 import {
@@ -40,7 +41,7 @@ async function sampleWorks(seed: number): Promise<SampledWork[]> {
     headers: { "User-Agent": openAccessUserAgent() },
     signal: AbortSignal.timeout(SAMPLE_FETCH_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`OpenAlex sample failed: HTTP ${res.status}`);
+  if (!res.ok) throw createExternalServiceErrorFromResponse("OpenAlex", res.status, url);
   return ((await res.json()) as { results: SampledWork[] }).results;
 }
 

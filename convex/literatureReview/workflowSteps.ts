@@ -35,6 +35,7 @@ import { ARXIV_MIN_INTERVAL_MS } from "../_lib/arxivThrottle.js";
 import { env } from "../_lib/env.js";
 import { createServiceLogger } from "../_lib/logging/serviceLogger.js";
 import { resolveSmartModel } from "../_lib/resolveSmartModel.js";
+import { notFoundError } from "../_lib/serviceErrors";
 import {
   literatureSearchOptionsValidator,
   sourcesForResearchDatabase,
@@ -1028,7 +1029,7 @@ export async function generateReportHandler(
     });
 
     if (!table) {
-      throw new Error(`Literature table not found: ${args.tableId}`);
+      throw notFoundError(`Literature table not found: ${args.tableId}`);
     }
 
     const drafts = await ctx.runQuery(internal.literatureReview.db.getDraftsBySession, {

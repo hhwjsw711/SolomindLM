@@ -29,11 +29,7 @@ function inferIsProFromDailyCap(feature: DailyFeature | undefined, limit: number
   return PRO_FEATURE_LIMITS[feature]?.rate === limit;
 }
 
-function parseLimitFromConvexErrorData(error: unknown): ParsedLimitError | null {
-  if (!(error instanceof ConvexError)) return null;
-  const d = error.data;
-  if (!d || typeof d !== "object") return null;
-  const o = d as Record<string, unknown>;
+function parseLimitFromObject(o: Record<string, unknown>): ParsedLimitError | null {
   const limitType = o.limitType;
   if (
     typeof o.code !== "string" ||
@@ -54,6 +50,13 @@ function parseLimitFromConvexErrorData(error: unknown): ParsedLimitError | null 
     message: typeof o.message === "string" ? o.message : undefined,
     isPro: Boolean(o.isPro),
   };
+}
+
+function parseLimitFromConvexErrorData(error: unknown): ParsedLimitError | null {
+  if (!(error instanceof ConvexError)) return null;
+  const d = error.data;
+  if (!d || typeof d !== "object") return null;
+  return parseLimitFromObject(d as Record<string, unknown>);
 }
 
 /**
@@ -515,4 +518,161 @@ export function parseAppError(error: unknown): ParsedLimitError | ParsedServiceE
   const limit = parseLimitError(error);
   if (limit) return limit;
   return parseServiceError(error);
+}
+
+const CONVEX_PREFIX_PATTERNS = [
+  /^\[CONVEX [^\]]+\]\s*/i,
+  /^\[Request ID: [^\]]+\]\s*/i,
+  /^Server Error\s*/i,
+  /^Uncaught ConvexError:\s*/i,
+  /^Uncaught Error:\s*/i,
+];
+
+function tryExtractConvexPayloadFromMessage(message: string): unknown | null {
+  const match = message.match(
+    /Uncaught ConvexError:\s*([\s\S]*?)(?:\r?\n\s*(?:at\s+|Called by client)|$)/
+  );
+  if (!match) return null;
+  const rawPayload = match[1]?.trim();
+  if (!rawPayload) return null;
+  try {
+    return JSON.parse(rawPayload);
+  } catch {
+    return rawPayload;
+  }
+}
+
+function cleanErrorMessage(raw: string): string {
+  let msg = raw.trim();
+  const calledByClientIdx = msg.search(/\r?\nCalled by client/);
+  if (calledByClientIdx !== -1) {
+    msg = msg.slice(0, calledByClientIdx).trim();
+  }
+  const stackLineIdx = msg.search(/\r?\n\s+at\s+/);
+  if (stackLineIdx !== -1) {
+    msg = msg.slice(0, stackLineIdx).trim();
+  }
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const pattern of CONVEX_PREFIX_PATTERNS) {
+      const next = msg.replace(pattern, "").trim();
+      if (next !== msg) {
+        msg = next;
+        changed = true;
+      }
+    }
+  }
+  if (!msg || /^server error\.?$/i.test(msg)) {
+    return "";
+  }
+  return msg;
+}
+
+function formatEndpointMessage(parsed: ParsedEndpointError): string {
+  const trimmed = parsed.message.trim();
+  if (
+    parsed.code === "UNAUTHENTICATED" &&
+    /^(unauthenticated|not authenticated|unauthorized)$/i.test(trimmed)
+  ) {
+    return "Please sign in to continue.";
+  }
+  return trimmed || "Something went wrong.";
+}
+
+/**
+ * Returns true if the error indicates the caller is not signed in.
+ */
+export function isUnauthenticatedError(error: unknown): boolean {
+  const parsed = parseServiceError(error);
+  if (parsed?.kind === "endpoint" && parsed.code === "UNAUTHENTICATED") {
+    return true;
+  }
+  if (error instanceof Error) {
+    const embedded = tryExtractConvexPayloadFromMessage(error.message);
+    if (embedded && typeof embedded === "object") {
+      const parsedEmbedded = parseServiceError({ data: embedded });
+      if (parsedEmbedded?.kind === "endpoint" && parsedEmbedded.code === "UNAUTHENTICATED") {
+        return true;
+      }
+    }
+    return /\b(unauthenticated|not authenticated|unauthorized)\b/i.test(error.message);
+  }
+  if (typeof error === "string") {
+    return /\b(unauthenticated|not authenticated|unauthorized)\b/i.test(error);
+  }
+  return false;
+}
+
+/**
+ * Extracts a specific, user-facing error message from any Convex or JS error,
+ * stripping Convex transport wrappers and preserving structured server reasons.
+ */
+export function getUserFacingErrorMessage(
+  error: unknown,
+  fallback = "Something went wrong.",
+  options?: { fallbackOnRawError?: boolean }
+): string {
+  const limit = parseLimitError(error);
+  if (limit) {
+    return getLimitErrorMessage(limit);
+  }
+
+  const service = parseServiceError(error);
+  if (service) {
+    return service.kind === "endpoint"
+      ? formatEndpointMessage(service)
+      : getServiceErrorMessage(service);
+  }
+
+  if (error instanceof ConvexError && typeof error.data === "string") {
+    const cleaned = error.data.trim();
+    return cleaned || fallback;
+  }
+  if (
+    error &&
+    typeof error === "object" &&
+    "data" in error &&
+    typeof (error as { data: unknown }).data === "string"
+  ) {
+    const cleaned = (error as { data: string }).data.trim();
+    return cleaned || fallback;
+  }
+
+  if (error instanceof Error) {
+    const embedded = tryExtractConvexPayloadFromMessage(error.message);
+    if (embedded !== null) {
+      if (typeof embedded === "string") {
+        const cleaned = embedded.trim();
+        return cleaned || fallback;
+      }
+      if (typeof embedded === "object") {
+        const embeddedLimit = parseLimitFromObject(embedded as Record<string, unknown>);
+        if (embeddedLimit) return getLimitErrorMessage(embeddedLimit);
+        const embeddedService = parseServiceError({ data: embedded });
+        if (embeddedService) {
+          return embeddedService.kind === "endpoint"
+            ? formatEndpointMessage(embeddedService)
+            : getServiceErrorMessage(embeddedService);
+        }
+      }
+    }
+
+    if (options?.fallbackOnRawError) {
+      return fallback;
+    }
+
+    const cleaned = cleanErrorMessage(error.message);
+    return cleaned || fallback;
+  }
+
+  if (typeof error === "string") {
+    if (options?.fallbackOnRawError) {
+      return fallback;
+    }
+    const cleaned = cleanErrorMessage(error);
+    return cleaned || fallback;
+  }
+
+  return fallback;
 }

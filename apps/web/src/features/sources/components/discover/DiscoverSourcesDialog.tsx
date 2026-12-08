@@ -24,6 +24,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
 import type { Source, UnifiedDiscoveryResult } from "@/shared/types/index";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useCreateDocument, useUnifiedDiscovery } from "../../services/documentsApi";
 import { buildAcademicDiscoveryApiFilters } from "../AcademicDiscoveryFiltersSection";
 import { DiscoveryResultItem } from "./DiscoveryResultItem";
@@ -151,7 +152,7 @@ export function DiscoverSourcesDialog({
       if (response.sources.length === 0) setWarning(response.warnings?.[0] ?? null);
     } catch (err) {
       if (id !== requestRef.current) return;
-      setError(err instanceof Error ? err.message : "Search failed. Please try again.");
+      setError(getUserFacingErrorMessage(err, "Search failed. Please try again."));
     } finally {
       if (id === requestRef.current) setIsLoading(false);
     }
@@ -226,7 +227,7 @@ export function DiscoverSourcesDialog({
       await addResult(result);
       setSelectedIds((prev) => withoutIds(prev, [result.id]));
     } catch (err) {
-      showError(err instanceof Error ? err.message : "Failed to add source");
+      showError(getUserFacingErrorMessage(err, "Failed to add source"));
     } finally {
       setAddingIds((prev) => withoutIds(prev, [result.id]));
     }
@@ -254,7 +255,7 @@ export function DiscoverSourcesDialog({
           await addResult(result);
           added.push(result.id);
         } catch (err) {
-          showError(err instanceof Error ? err.message : "Failed to add source");
+          showError(getUserFacingErrorMessage(err, "Failed to add source"));
         }
       }
     } finally {

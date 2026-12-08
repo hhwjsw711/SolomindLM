@@ -5,6 +5,7 @@ import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
 import { env } from "../_lib/env.js";
 import { createServiceLogger } from "../_lib/logging/serviceLogger";
+import { notFoundError } from "../_lib/serviceErrors";
 import { mapAgentEvidenceForSave } from "../research/mapEvidenceForDb";
 import { resolveResearchTitle } from "../research/resolveResearchTitle";
 import { createResearchAgent } from "./_streamResearch";
@@ -45,12 +46,12 @@ export async function runResearchExecuteImpl(
     });
 
     const run = await ctx.runQuery(internal.research.index.getRunInternal, { runId });
-    if (!run) throw new Error("Run not found");
+    if (!run) throw notFoundError("Run not found");
 
     const plan = await ctx.runQuery(internal.research.index.getPlanInternal, {
       planId: run.planId,
     });
-    if (!plan) throw new Error("Plan not found");
+    if (!plan) throw notFoundError("Plan not found");
     conversationIdForPersist = plan.conversationId;
 
     const researchLog = createServiceLogger("chatStream", "researchExecute", {

@@ -34,6 +34,7 @@ import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
 import { env } from "../../_lib/env";
+import { ExternalServiceError, InputValidationError } from "../../_lib/errors";
 import {
   generateTitleWithinDeadline,
   invokeStudioLlm,
@@ -234,7 +235,7 @@ export async function runReportGenerationPhase(
     }
 
     if (mapPlan.mapChunks.length === 0) {
-      throw new Error("No valid chunks to process");
+      throw new InputValidationError("No valid chunks to process");
     }
 
     await ctx.runMutation(internal.studio.jobMutations.reports.initReportMapPhase, {
@@ -571,7 +572,9 @@ export async function runFinalizeReportPhase(
     assertMapFailuresAcceptable(Object.keys(mapResults).length, failedCount.count);
 
     if (successfulResults.length === 0) {
-      throw new Error("No successful map results to process");
+      throw new ExternalServiceError("LLM", "No successful map results to process", {
+        retryable: true,
+      });
     }
 
     await ctx.runMutation(internal.studio.jobMutations.reports.updateReportStatus, {

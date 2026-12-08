@@ -6,6 +6,7 @@ import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, type MutationCtx, type QueryCtx, query } from "./_generated/server";
 import { DEV_WEB_PORTS, extraOrigins, siteUrl } from "./_lib/allowedOrigins";
+import { badRequestError } from "./_lib/serviceErrors";
 import { ResendOTP } from "./ResendOTP";
 import { ResendOTPPasswordReset } from "./ResendOTPPasswordReset";
 
@@ -193,7 +194,10 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
       const allowDevTargets = isLocalDevSite(process.env.SITE_URL ?? "");
 
       if (!isAllowedRedirect(redirectTo, bases, { allowDevTargets })) {
-        throw new Error(`Invalid redirectTo ${redirectTo} for SITE_URL ${process.env.SITE_URL}`);
+        throw badRequestError(
+          `Invalid redirectTo ${redirectTo} for SITE_URL ${process.env.SITE_URL}`,
+          "redirectTo"
+        );
       }
 
       if (redirectTo.startsWith("?") || redirectTo.startsWith("/")) {

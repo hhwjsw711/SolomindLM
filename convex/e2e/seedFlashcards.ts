@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { notFoundError } from "../_lib/serviceErrors";
 import { internalMutation } from "../functions";
 
 /**
@@ -23,7 +24,7 @@ export const createFlashcardDeck = internalMutation({
       .first();
 
     if (!user) {
-      throw new Error(`User with email ${email} not found`);
+      throw notFoundError(`User with email ${email} not found`);
     }
 
     const now = Date.now();

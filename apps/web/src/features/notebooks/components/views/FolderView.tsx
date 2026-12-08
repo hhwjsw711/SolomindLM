@@ -3,6 +3,7 @@ import React, { useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
+import { isUnauthenticatedError } from "@/shared/utils/errorParser";
 import { useNotebookHandlers, useNotebookSorting } from "../../hooks";
 import { useFolderNotebooks } from "../../services/foldersApi";
 import { useCreateNotebook } from "../../services/notebooksApi";
@@ -190,11 +191,7 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
                 // Optimistic updates handle the UI update automatically
               } catch (error) {
                 console.error("Failed to create notebook:", error);
-                const errorMessage = error instanceof Error ? error.message : "Unknown error";
-                if (
-                  errorMessage.includes("Unauthorized") ||
-                  errorMessage.includes("Unauthenticated")
-                ) {
+                if (isUnauthenticatedError(error)) {
                   notebookHandlers.closeCustomize();
                   onRequireAuth("You need to sign in to create a notebook.");
                   return;

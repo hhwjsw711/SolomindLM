@@ -7,6 +7,7 @@ import type { ResearchNodeDeps } from "../_agents/research/nodes";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import type { ActionCtx } from "../_generated/server";
+import { ExternalServiceError, InputValidationError } from "../_lib/errors";
 import type { ServiceLogger } from "../_lib/logging/serviceLogger";
 import type { AcademicPaperSource } from "../_model/literatureReviewSearchOptions.js";
 import { EmbeddingService } from "../_services/ai/embeddingClient";
@@ -67,7 +68,8 @@ export async function buildResearchAgentDeps(
   });
 
   const tavilyExtract = async (url: string) => {
-    if (!ctx) throw new Error("Context required for tavilyExtract");
+    if (!ctx)
+      throw new InputValidationError("Context required for tavilyExtract", { field: "ctx" });
     const result = await ctx.runAction(
       internal._services.search.TavilySearchService.extractContentInternal,
       { urls: [url], extractDepth: "basic", format: "text" }
@@ -75,7 +77,9 @@ export async function buildResearchAgentDeps(
     const hit = result.results.find((r) => r.url === url);
     if (!hit) {
       const fail = result.failedResults.find((f) => f.url === url);
-      throw new Error(fail?.error ?? "Extraction failed");
+      throw new ExternalServiceError("Tavily", fail?.error ?? "Extraction failed", {
+        retryable: true,
+      });
     }
     return { title: hit.title ?? "", content: hit.rawContent, url };
   };

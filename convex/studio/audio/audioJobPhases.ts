@@ -48,6 +48,7 @@ import { internal } from "../../_generated/api";
 import type { Id } from "../../_generated/dataModel";
 import type { ActionCtx } from "../../_generated/server";
 import { env } from "../../_lib/env";
+import { ExternalServiceError, InputValidationError, StorageError } from "../../_lib/errors";
 import {
   concatenateMp3Buffers,
   encodePcmWavToMp3,
@@ -232,7 +233,7 @@ export async function runAudioOverviewGenerationPhase(
     const scheduledChunks = mapPlan.skipMapContent ? [mapPlan.skipMapContent] : mapPlan.mapChunks;
 
     if (scheduledChunks.length === 0) {
-      throw new Error("No valid chunks to process");
+      throw new InputValidationError("No valid chunks to process");
     }
 
     // Initialize map phase metadata
@@ -564,7 +565,9 @@ export async function runFinalizeAudioOverviewPhase(
     assertMapFailuresAcceptable(Object.keys(mapResults).length, failedCount.count);
 
     if (allBeats.length === 0) {
-      throw new Error("No successful beat extractions from any chunk");
+      throw new ExternalServiceError("LLM", "No successful beat extractions from any chunk", {
+        retryable: true,
+      });
     }
 
     // Update status
@@ -875,7 +878,7 @@ export async function runSynthesizeAudioOverviewPhase(
       | AudioSynthesisInput
       | undefined;
     if (!synthesisInput || synthesisInput.script.length === 0) {
-      throw new Error("No dialogue script stored for synthesis");
+      throw new InputValidationError("No dialogue script stored for synthesis");
     }
 
     // Script-only eval jobs measure the script, so they complete here without TTS time or cost.
@@ -1019,7 +1022,7 @@ export async function runSynthesizeAudioOverviewChunkPhase(
     const synthesis = audioOverview.metadata?.synthesis as AudioSynthesisState | undefined;
     const range = synthesis?.chunks[chunkIndex];
     if (!synthesisInput || !synthesis || !range) {
-      throw new Error(`No script or plan stored for synthesis chunk ${chunkIndex}`);
+      throw new InputValidationError(`No script or plan stored for synthesis chunk ${chunkIndex}`);
     }
 
     const startTime = Date.now();
@@ -1104,7 +1107,7 @@ export async function runAssembleAudioOverviewPhase(
       | undefined;
     const synthesis = audioOverview.metadata?.synthesis as AudioSynthesisState | undefined;
     if (!synthesisInput || !synthesis) {
-      throw new Error("No script or synthesis results stored for assembly");
+      throw new InputValidationError("No script or synthesis results stored for assembly");
     }
     const {
       script: fullDialogueScript,
@@ -1116,14 +1119,19 @@ export async function runAssembleAudioOverviewPhase(
 
     const results = synthesis.chunks.map((_, chunkIndex) => {
       const result = synthesis.done[chunkIndex];
-      if (!result) throw new Error(`Synthesis chunk ${chunkIndex} has no result`);
+      if (!result)
+        throw new ExternalServiceError("TTS", `Synthesis chunk ${chunkIndex} has no result`, {
+          retryable: true,
+        });
       return result;
     });
     const successCount = results.reduce((sum, result) => sum + result.synthesizedLines, 0);
     if (successCount < fullDialogueScript.length * 0.5) {
       const firstSynthesisError = results.find((result) => result.firstError)?.firstError;
-      throw new Error(
-        `Too many synthesis failures: ${successCount}/${fullDialogueScript.length} lines synthesized (first error: ${firstSynthesisError ?? "unknown"})`
+      throw new ExternalServiceError(
+        "TTS",
+        `Too many synthesis failures: ${successCount}/${fullDialogueScript.length} lines synthesized (first error: ${firstSynthesisError ?? "unknown"})`,
+        { retryable: true }
       );
     }
 
@@ -1131,7 +1139,10 @@ export async function runAssembleAudioOverviewPhase(
     for (const result of results) {
       if (!result.storageId) continue;
       const blob = await ctx.storage.get(result.storageId);
-      if (!blob) throw new Error(`Synthesis chunk audio ${result.storageId} is missing`);
+      if (!blob)
+        throw new StorageError("read", `Synthesis chunk audio ${result.storageId} is missing`, {
+          storageId: result.storageId,
+        });
       chunkMp3s.push(Buffer.from(await blob.arrayBuffer()));
     }
     const audioBuffer = concatenateMp3Buffers(chunkMp3s);
@@ -1158,7 +1169,7 @@ export async function runAssembleAudioOverviewPhase(
     const standardUrl = await ctx.storage.getUrl(storageId);
 
     if (!standardUrl) {
-      throw new Error("Failed to get Convex storage URL for audio");
+      throw new StorageError("getUrl", "Failed to get Convex storage URL for audio");
     }
 
     const audioUrl = standardUrl;

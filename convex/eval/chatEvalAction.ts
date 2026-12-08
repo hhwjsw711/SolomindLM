@@ -39,6 +39,7 @@ import {
   resolveSmartModel,
   type SmartModelId,
 } from "../_lib/resolveSmartModel";
+import { badRequestError, internalServerError, notFoundError } from "../_lib/serviceErrors";
 import { EmbeddingService } from "../_services/ai/embeddingClient";
 import {
   createChatVectorSearchRunner,
@@ -120,7 +121,10 @@ export function evalChatSettings(
   const instructions = notebookInstructions?.trim();
   if (instructions) {
     if (instructionMode === "learningGuide") {
-      throw new Error("notebookInstructions cannot be combined with learningGuide mode.");
+      throw badRequestError(
+        "notebookInstructions cannot be combined with learningGuide mode.",
+        "notebookInstructions"
+      );
     }
     return {
       instructionMode: "custom",
@@ -139,8 +143,9 @@ export function evalSmartModel(candidate: string | undefined): SmartModelId | un
   if (candidate === undefined) return undefined;
   const resolved = resolveSmartModel(candidate);
   if (resolved !== candidate) {
-    throw new Error(
-      `Unknown or retired smart model "${candidate}". Use one of: ${AVAILABLE_SMART_MODEL_IDS.join(", ")}`
+    throw badRequestError(
+      `Unknown or retired smart model "${candidate}". Use one of: ${AVAILABLE_SMART_MODEL_IDS.join(", ")}`,
+      "smartModel"
     );
   }
   return resolved;
@@ -206,8 +211,9 @@ async function evalFinanceChunks(ctx: ActionCtx, question: string): Promise<Refe
 export function evalOutputLanguage(candidate: string | undefined): string | undefined {
   if (candidate === undefined) return undefined;
   if (!VALID_LANGUAGE_CODES.includes(candidate)) {
-    throw new Error(
-      `Unsupported output language "${candidate}". Use one of: ${VALID_LANGUAGE_CODES.join(", ")}`
+    throw badRequestError(
+      `Unsupported output language "${candidate}". Use one of: ${VALID_LANGUAGE_CODES.join(", ")}`,
+      "outputLanguage"
     );
   }
   return candidate;
@@ -266,8 +272,44 @@ export interface ChatEvalResult {
 
 // ─── Action ──────────────────────────────────────────────────
 
+const chatEvalResultValidator = v.object({
+  answer: v.string(),
+  citations: v.array(v.string()),
+  subQueries: v.array(v.string()),
+  failedSubQueries: v.array(v.string()),
+  preRerankChunks: v.array(v.any()),
+  postRerankChunks: v.array(v.any()),
+  selectedChunks: v.array(v.any()),
+  latencyMs: v.number(),
+  tokenUsage: v.optional(
+    v.object({
+      prompt: v.number(),
+      completion: v.number(),
+      total: v.number(),
+    })
+  ),
+  tokenUsageSource: v.optional(v.union(v.literal("provider"), v.literal("estimated"))),
+  stageSpans: v.optional(v.array(v.any())),
+  callCounters: v.optional(v.any()),
+  contextTokenBudget: v.optional(v.number()),
+  instructionMode: v.optional(
+    v.union(v.literal("default"), v.literal("learningGuide"), v.literal("custom"))
+  ),
+  sourcePolicy: v.optional(
+    v.object({
+      channels: v.array(v.string()),
+      maxResultsPerChannel: v.optional(v.number()),
+      domainAllowlist: v.optional(v.array(v.string())),
+      recencyDays: v.optional(v.number()),
+    })
+  ),
+  retrievalOnly: v.optional(v.boolean()),
+  configOverrides: v.optional(chatConfigOverridesValidator),
+});
+
 export const runChatEval = action({
   args: chatEvalActionArgs,
+  returns: chatEvalResultValidator,
   handler: async (ctx, args): Promise<ChatEvalResult> => {
     assertRagEvalGate(args.evalSecret);
     const chatConfig = resolveChatConfig(args.configOverrides);
@@ -281,7 +323,7 @@ export const runChatEval = action({
       notebookId: notebookIdTyped,
     });
     if (!notebook) {
-      throw new Error(
+      throw notFoundError(
         `Notebook ${notebookIdTyped} not found on this Convex deployment. ` +
           `Verify RAG_EVAL_CONVEX_URL points at the deployment that owns this notebook ` +
           `(IDs do not transfer across deployments).`
@@ -501,7 +543,7 @@ export const runChatEval = action({
           const msg =
             (chunk as { message?: string }).message ??
             (typeof chunk.data === "string" ? chunk.data : "Agent stream emitted error chunk");
-          throw new Error(`Agent stream error: ${msg}`);
+          throw internalServerError(`Agent stream error: ${msg}`);
         }
         case "done": {
           const doneData = chunk.data as

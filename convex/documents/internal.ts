@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { internalQuery, type MutationCtx } from "../_generated/server";
 import { createServiceLogger } from "../_lib/logging/serviceLogger";
 import { assertCanEditNotebook, assertCanReadNotebook } from "../_lib/notebookAccess";
+import { notFoundError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 import { internalMutation } from "../functions";
 import { setDocumentText } from "./contents";
@@ -118,7 +119,7 @@ export async function resetDocumentForReembed(
   args: { documentId: Id<"documents">; delayMs: number; newStorageId?: string }
 ): Promise<void> {
   const doc = await ctx.db.get(args.documentId);
-  if (!doc) throw new Error("Document not found");
+  if (!doc) throw notFoundError("Document not found");
 
   if (args.newStorageId !== undefined) {
     if (doc.storageId) {
@@ -156,7 +157,7 @@ export async function resetDocumentForReembed(
   });
 
   const after = await ctx.db.get(args.documentId);
-  if (!after) throw new Error("Document not found");
+  if (!after) throw notFoundError("Document not found");
 
   await ctx.scheduler.runAfter(args.delayMs, internal.documents.embeddingJob.docEmbedding, {
     documentId: args.documentId,
@@ -446,7 +447,7 @@ export const getDocumentDetails = internalQuery({
   handler: async (ctx, args) => {
     const doc = await ctx.db.get(args.documentId);
     if (!doc) {
-      throw new Error("Document not found");
+      throw notFoundError("Document not found");
     }
     return {
       storageId: doc.storageId,

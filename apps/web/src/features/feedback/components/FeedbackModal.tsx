@@ -14,6 +14,7 @@ import { Label } from "@/shared/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useToast } from "@/shared/contexts/useToast";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useFeedback } from "../FeedbackContext";
 import { captureFeedbackContext, type FeedbackType, validateFeedbackDraft } from "../feedbackTypes";
 import { useSubmitFeedback } from "../services/feedbackApi";
@@ -65,7 +66,7 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
       onDone();
     } catch (err) {
       setSubmitting(false);
-      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+      setError(getUserFacingErrorMessage(err, "Something went wrong. Try again."));
     }
   };
 

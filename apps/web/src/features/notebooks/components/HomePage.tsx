@@ -5,6 +5,7 @@ import { Tabs, TabsContent } from "@/shared/components/ui/tabs";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
 import type { NotebookItem } from "@/shared/types/index";
+import { isUnauthenticatedError } from "@/shared/utils/errorParser";
 import { useFolderHandlers, useNotebookHandlers, useNotebookSorting } from "../hooks";
 import { useCreateFolder } from "../services/foldersApi";
 import {
@@ -102,9 +103,7 @@ export const HomePage: React.FC = () => {
       const handled = await handleLimitError(error);
 
       if (!handled.isLimitError) {
-        const errorMessage = error instanceof Error ? error.message : "Unknown error";
-
-        if (errorMessage.includes("Unauthorized") || errorMessage.includes("Unauthenticated")) {
+        if (isUnauthenticatedError(error)) {
           notebookHandlers.closeCustomize();
           onRequireAuth("You need to sign in to create a notebook.");
           return;
@@ -132,9 +131,7 @@ export const HomePage: React.FC = () => {
       // Optimistic updates handle the UI update automatically
     } catch (error) {
       console.error("Failed to create folder:", error);
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
-
-      if (errorMessage.includes("Unauthorized") || errorMessage.includes("Unauthenticated")) {
+      if (isUnauthenticatedError(error)) {
         folderHandlers.closeFolderCustomize();
         onRequireAuth("You need to sign in to create a folder.");
         return;

@@ -8,6 +8,7 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalQuery } from "../_generated/server";
+import { badRequestError, conflictError, notFoundError } from "../_lib/serviceErrors";
 import {
   getChatLinkedLiteratureArtifactIds,
   isChatLiteratureReport,
@@ -52,7 +53,7 @@ const CHUNK_PAGE = 100;
 
 function specBySlug(slug: string) {
   const spec = SHOWCASE_NOTEBOOKS.find((n) => n.slug === slug);
-  if (!spec) throw new Error(`No showcase notebook "${slug}"`);
+  if (!spec) throw notFoundError(`No showcase notebook "${slug}"`);
   return spec;
 }
 
@@ -99,7 +100,8 @@ export const exportNotebookRows = internalQuery({
         if (n.userId === owner._id && n.title === spec.title) notebook = n;
       }
     }
-    if (!notebook) throw new Error(`"${spec.title}" isn't in ${args.ownerEmail}'s Showcase folder`);
+    if (!notebook)
+      throw notFoundError(`"${spec.title}" isn't in ${args.ownerEmail}'s Showcase folder`);
     const notebookId = notebook._id;
 
     const documents: Doc<"documents">[] = [];
@@ -208,7 +210,7 @@ export const beginImport = internalMutation({
         .query("notebooks")
         .withIndex("by_folder", (q) => q.eq("folderId", fid))) {
         if (n.userId === owner._id && n.title === args.title) {
-          throw new Error(
+          throw conflictError(
             `"${args.title}" is already in ${args.ownerEmail}'s ${folderName} folder`
           );
         }
@@ -280,12 +282,12 @@ export const insertRows = internalMutation({
   returns: v.array(v.string()),
   handler: async (ctx, args) => {
     const notebook = await ctx.db.get(args.notebookId);
-    if (!notebook) throw new Error("The target notebook doesn't exist");
+    if (!notebook) throw notFoundError("The target notebook doesn't exist");
     const ids: string[] = [];
     for (const row of args.rows as Array<Record<string, unknown>>) {
       if (args.table !== "citations") {
         if (row.notebookId !== args.notebookId || row.userId !== notebook.userId) {
-          throw new Error(`A ${args.table} row doesn't belong to the target notebook`);
+          throw badRequestError(`A ${args.table} row doesn't belong to the target notebook`);
         }
       }
       if (args.table === "documents") {

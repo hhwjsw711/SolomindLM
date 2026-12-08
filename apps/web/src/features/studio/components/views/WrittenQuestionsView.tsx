@@ -27,7 +27,11 @@ import { useToast } from "@/shared/contexts/useToast";
 import { WrittenQuestionAnswer, WrittenQuestionsNote } from "@/shared/types/index";
 import { sanitizeMarkdown } from "@/shared/utils";
 import { cn } from "@/shared/utils/cn";
-import { getServiceErrorMessage, parseServiceError } from "@/shared/utils/errorParser";
+import {
+  getServiceErrorMessage,
+  getUserFacingErrorMessage,
+  parseServiceError,
+} from "@/shared/utils/errorParser";
 import { Burst } from "../../motion/Burst";
 import { useCountUp } from "../../motion/useCountUp";
 import { useStreak } from "../../motion/useStreak";
@@ -351,14 +355,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       }
     } catch (error) {
       console.error("Failed to submit answer:", error);
-      const parsed = parseServiceError(error);
-      alert(
-        parsed
-          ? getServiceErrorMessage(parsed)
-          : error instanceof Error
-            ? error.message
-            : "Failed to submit answer"
-      );
+      alert(getUserFacingErrorMessage(error, "Failed to submit answer"));
     } finally {
       setIsSubmitting(false);
       setGradingId(null);
@@ -492,10 +489,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       }
     } catch (error) {
       console.error("Failed to reset answers:", error);
-      const parsed = parseServiceError(error);
-      toast.error(
-        parsed ? getServiceErrorMessage(parsed) : "Couldn't reset your answers. Try again."
-      );
+      toast.error(getUserFacingErrorMessage(error, "Couldn't reset your answers. Try again."));
     } finally {
       setIsResetting(false);
     }

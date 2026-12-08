@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
 import { internalAction } from "../_generated/server";
+import { conflictError, notFoundError } from "../_lib/serviceErrors";
 
 export const handleWebhook = internalAction({
   args: {
@@ -35,7 +36,7 @@ export const handleWebhook = internalAction({
     if (status === "in_flight") {
       // Another delivery of this event is being handled right now. Fail so
       // Stripe retries later instead of running the handlers concurrently.
-      throw new Error(`[Stripe webhook] Event ${event.id} already in flight, retry later`);
+      throw conflictError(`[Stripe webhook] Event ${event.id} already in flight, retry later`);
     }
 
     try {
@@ -131,7 +132,7 @@ async function handleCheckoutCompleted(
     // metadata / customer.convexUserId may still be propagating). Throw so the
     // webhook layer records the failure and Stripe retries rather than marking
     // this event permanently processed.
-    throw new Error(
+    throw notFoundError(
       `[Stripe webhook] checkout.session.completed could not resolve userId for subscription ${subscriptionId}`
     );
   }
@@ -246,7 +247,7 @@ async function handleInvoicePaid(ctx: ActionCtx, event: { data: { object: any } 
     // The subscription row is not in our table yet — the correlating
     // checkout.session.completed may not have been processed. Throw so Stripe
     // retries this invoice.paid instead of it being marked processed and lost.
-    throw new Error(
+    throw notFoundError(
       `[Stripe webhook] invoice.paid for unknown subscription ${subscriptionId}, retrying`
     );
   }

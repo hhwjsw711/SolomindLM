@@ -3,6 +3,7 @@ import React, { useCallback, useState } from "react";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
 import { cn } from "@/shared/utils/cn";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
   useLiteratureReportDetail,
   useLiteratureTable,
@@ -94,7 +95,7 @@ function LiteratureTableStudioShell({
         toastSuccess("Table saved to Studio");
         onOpenSavedSpreadsheet?.(spreadsheetId);
       } catch (err) {
-        toastError(err instanceof Error ? err.message : "Failed to save table");
+        toastError(getUserFacingErrorMessage(err, "Failed to save table"));
       } finally {
         setIsSaving(false);
       }
@@ -153,7 +154,7 @@ function LiteratureReportStudioShell({
       toastSuccess("Report saved to Studio");
       onOpenSavedReport?.(savedReportId);
     } catch (err) {
-      toastError(err instanceof Error ? err.message : "Failed to save report");
+      toastError(getUserFacingErrorMessage(err, "Failed to save report"));
     }
   }, [onOpenSavedReport, reportId, saveAsStudioReport, toastError, toastSuccess]);
 

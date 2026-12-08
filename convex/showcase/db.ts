@@ -9,6 +9,12 @@ import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalQuery, type MutationCtx, type QueryCtx } from "../_generated/server";
 import { assertCanEditNotebook } from "../_lib/notebookAccess";
+import {
+  badRequestError,
+  conflictError,
+  forbiddenError,
+  notFoundError,
+} from "../_lib/serviceErrors";
 import * as AudioOverviews from "../_model/audioOverviews";
 import * as Flashcards from "../_model/flashcards";
 import * as Infographics from "../_model/infographics";
@@ -59,7 +65,7 @@ function showcaseNotebookBySlug(slug: string): ShowcaseNotebook {
   const notebook = SHOWCASE_NOTEBOOKS.find((n) => n.slug === slug);
   if (!notebook) {
     const known = SHOWCASE_NOTEBOOKS.map((n) => n.slug).join(", ");
-    throw new Error(`No showcase notebook "${slug}". Known: ${known}`);
+    throw notFoundError(`No showcase notebook "${slug}". Known: ${known}`);
   }
   return notebook;
 }
@@ -70,7 +76,7 @@ export async function ownerByEmail(db: Reader, email: string): Promise<Doc<"user
     .withIndex("email", (q) => q.eq("email", email.trim()))
     .first();
   if (!user) {
-    throw new Error(`No user with email ${email} on this deployment. Sign up with it first.`);
+    throw notFoundError(`No user with email ${email} on this deployment. Sign up with it first.`);
   }
   return user;
 }
@@ -104,7 +110,7 @@ async function requireShowcaseNotebook(ctx: QueryCtx, ownerEmail: string, slug: 
   const owner = await ownerByEmail(ctx.db, ownerEmail);
   const notebook = await findShowcaseNotebook(ctx.db, owner._id, spec.title);
   if (!notebook) {
-    throw new Error(`"${spec.title}" doesn't exist yet; run the seed from the start.`);
+    throw notFoundError(`"${spec.title}" doesn't exist yet; run the seed from the start.`);
   }
   return { spec, owner, notebook };
 }
@@ -499,9 +505,9 @@ export const addSource = internalMutation({
       args.slug
     );
     const source = spec.sources[args.sourceIndex];
-    if (!source) throw new Error(`"${spec.title}" has no source ${args.sourceIndex}`);
+    if (!source) throw notFoundError(`"${spec.title}" has no source ${args.sourceIndex}`);
     if (source.kind === "file") {
-      throw new Error("File sources are fetched by the seed; use attachFileSource");
+      throw badRequestError("File sources are fetched by the seed; use attachFileSource");
     }
     if (await hasDocumentWithKey(ctx.db, notebook._id, sourceKey(source))) return null;
     const now = Date.now();
@@ -533,14 +539,14 @@ export const attachFileSource = internalMutation({
     );
     const source = spec.sources[args.sourceIndex];
     if (source?.kind !== "file") {
-      throw new Error(`"${spec.title}" source ${args.sourceIndex} is not a file`);
+      throw badRequestError(`"${spec.title}" source ${args.sourceIndex} is not a file`);
     }
     if (await hasDocumentWithKey(ctx.db, notebook._id, sourceKey(source))) {
       await ctx.storage.delete(args.storageId);
       return null;
     }
     const file = await ctx.db.system.get("_storage", args.storageId);
-    if (!file) throw new Error("Stored file not found");
+    if (!file) throw notFoundError("Stored file not found");
     const now = Date.now();
     const documentId = await ctx.db.insert("documents", {
       userId: owner._id,
@@ -576,7 +582,7 @@ export const addDiscoveredPapers = internalMutation({
       args.ownerEmail,
       args.slug
     );
-    if (!spec.paperDiscovery) throw new Error(`"${spec.title}" has no paper discovery`);
+    if (!spec.paperDiscovery) throw badRequestError(`"${spec.title}" has no paper discovery`);
     const existing = (await listDocuments(ctx.db, notebook._id)).filter(
       (d) => d.fileType === "paper_record"
     );
@@ -826,19 +832,20 @@ export const startStudioItem = internalMutation({
       args.slug
     );
     const item = spec.studio[args.itemIndex];
-    if (!item) throw new Error(`"${spec.title}" has no Studio item ${args.itemIndex}`);
+    if (!item) throw notFoundError(`"${spec.title}" has no Studio item ${args.itemIndex}`);
     const ordinal = spec.studio.slice(0, args.itemIndex).filter((i) => i.kind === item.kind).length;
     const existing = (await studioRows(ctx.db, item.kind, notebook._id, owner._id)).length;
     if (existing > ordinal) return null;
     if (existing < ordinal) {
-      throw new Error(
+      throw conflictError(
         `Start "${spec.title}" ${item.kind} items in manifest order (${existing} exist, this is #${ordinal + 1})`
       );
     }
     const documentIds = (await listDocuments(ctx.db, notebook._id))
       .filter((d) => d.status === "completed")
       .map((d) => d._id);
-    if (documentIds.length === 0) throw new Error(`"${spec.title}" has no ingested sources yet`);
+    if (documentIds.length === 0)
+      throw conflictError(`"${spec.title}" has no ingested sources yet`);
     return await startStudioJob(
       ctx,
       { userId: owner._id, notebookId: notebook._id, documentIds },
@@ -858,7 +865,7 @@ export const startShowcaseLiteratureReview = internalMutation({
       args.slug
     );
     const review = spec.literatureReview;
-    if (!review) throw new Error(`"${spec.title}" has no literature review`);
+    if (!review) throw badRequestError(`"${spec.title}" has no literature review`);
     if (await latestReviewSession(ctx.db, notebook._id, owner._id)) return null;
     await assertCanEditNotebook(ctx, notebook._id, owner._id);
     const documentIds = (await listDocuments(ctx.db, notebook._id))
@@ -888,7 +895,7 @@ export const confirmShowcaseLiteratureReview = internalMutation({
     if (!session || session.status !== "awaiting_columns") return null;
     if (!(await isAwaitingUserInput(ctx.db, session._id))) return null;
     const columns = session.suggestedColumns ?? [];
-    if (columns.length === 0) throw new Error("The review has no suggested columns to confirm");
+    if (columns.length === 0) throw conflictError("The review has no suggested columns to confirm");
     await confirmLiteratureReviewColumnsForSession(
       ctx,
       session,
@@ -914,12 +921,12 @@ export const copyLiteratureReviewToStudio = internalMutation({
     const { owner, notebook } = await requireShowcaseNotebook(ctx, args.ownerEmail, args.slug);
     const session = await latestReviewSession(ctx.db, notebook._id, owner._id);
     if (!session || session.status !== "completed" || !session.tableId || !session.reportId) {
-      throw new Error("The literature review hasn't finished");
+      throw conflictError("The literature review hasn't finished");
     }
     if (await reviewOutputsInStudio(ctx, session)) return null;
     const table = await ctx.db.get("literatureTables", session.tableId);
     const report = await ctx.db.get("literatureReports", session.reportId);
-    if (!table || !report) throw new Error("The review's table or report is missing");
+    if (!table || !report) throw notFoundError("The review's table or report is missing");
     const now = Date.now();
     const tableId = await ctx.db.insert("literatureTables", {
       title: studioCopyTitle(table.title, "table"),
@@ -960,7 +967,7 @@ export const startShowcaseDeepResearch = internalMutation({
       args.slug
     );
     const research = spec.deepResearch;
-    if (!research) throw new Error(`"${spec.title}" has no deep research`);
+    if (!research) throw badRequestError(`"${spec.title}" has no deep research`);
     if (await latestResearchPlan(ctx.db, notebook._id, owner._id)) return null;
     await assertCanEditNotebook(ctx, notebook._id, owner._id);
     const { planId } = await startDeepResearchRun(ctx, owner._id, {
@@ -1003,7 +1010,7 @@ export const publishShowcaseNotebook = internalMutation({
       const reasons =
         [...plan.waitingOn, ...plan.problems].join("; ") ||
         plan.steps.map((s) => s.type).join(", ");
-      throw new Error(`"${spec.title}" isn't finished: ${reasons}`);
+      throw conflictError(`"${spec.title}" isn't finished: ${reasons}`);
     }
     await ctx.db.patch("notebooks", notebook._id, {
       isPublic: true,
@@ -1027,7 +1034,7 @@ export const deleteShowcaseDocumentChunks = internalMutation({
     const owner = await ownerByEmail(ctx.db, args.ownerEmail);
     const document = await ctx.db.get("documents", args.documentId);
     if (!document || document.userId !== owner._id) {
-      throw new Error("Not one of the owner's documents");
+      throw forbiddenError("Not one of the owner's documents");
     }
     const chunks = await ctx.db
       .query("documentChunks")
@@ -1049,7 +1056,7 @@ export const resetShowcaseLiteratureReview = internalMutation({
     const { owner, notebook } = await requireShowcaseNotebook(ctx, args.ownerEmail, args.slug);
     const session = await latestReviewSession(ctx.db, notebook._id, owner._id);
     if (!session) return null;
-    if (session.status === "completed") throw new Error("The literature review has finished");
+    if (session.status === "completed") throw conflictError("The literature review has finished");
     await ctx.db.delete("literatureReviewSessions", session._id);
     return session._id;
   },
@@ -1115,7 +1122,7 @@ export const deleteShowcaseNotebook = internalMutation({
   handler: async (ctx, args) => {
     const spec = showcaseNotebookBySlug(args.slug);
     if (args.confirmTitle !== spec.title) {
-      throw new Error(`confirmTitle must be exactly "${spec.title}"`);
+      throw badRequestError(`confirmTitle must be exactly "${spec.title}"`, "confirmTitle");
     }
     const owner = await ownerByEmail(ctx.db, args.ownerEmail);
     const notebook = await findShowcaseNotebook(ctx.db, owner._id, spec.title);

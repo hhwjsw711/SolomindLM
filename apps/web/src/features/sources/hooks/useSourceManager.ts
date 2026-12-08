@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useToast } from "@/shared/contexts/useToast";
 import { Source } from "@/shared/types/index";
 import { documentToSource } from "@/shared/utils/documentToSource";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
   useDeleteDocument,
   useRemoveManyDocuments,
@@ -119,7 +120,7 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
             return [...prev.slice(0, at), removed, ...prev.slice(at)];
           });
         }
-        showError(error instanceof Error ? error.message : "Failed to delete source");
+        showError(getUserFacingErrorMessage(error, "Failed to delete source"));
       } finally {
         // A Convex mutation resolves after its result reaches the client's queries.
         deletingIdsRef.current.delete(sourceId);
@@ -135,7 +136,7 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
         await removeManyDocuments(ids);
       } catch (error) {
         console.error("Failed to delete sources:", error);
-        showError(error instanceof Error ? error.message : "Failed to delete sources");
+        showError(getUserFacingErrorMessage(error, "Failed to delete sources"));
       }
     },
     [removeManyDocuments, showError]
@@ -154,7 +155,7 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
             prev.map((s) => (s.id === sourceId ? { ...s, title: previousTitle } : s))
           );
         }
-        showError(error instanceof Error ? error.message : "Failed to rename source");
+        showError(getUserFacingErrorMessage(error, "Failed to rename source"));
       }
     },
     [updateDocument, showError]

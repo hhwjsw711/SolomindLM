@@ -24,6 +24,7 @@ import {
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { splitNewPapers } from "../../lib/paperDedupe";
 import {
   useBulkUpload,
@@ -98,7 +99,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
         setSelected(new Set(result.papers.map((_paper: ParsedPaper, i: number) => i)));
       } catch (err) {
         if (request !== requestRef.current) return;
-        setError(err instanceof Error ? err.message : "Failed to parse bibliography");
+        setError(getUserFacingErrorMessage(err, "Failed to parse bibliography"));
       } finally {
         if (request === requestRef.current) setIsParsing(false);
       }
@@ -167,7 +168,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
       await bulkUpload({ notebookId, papers: papersWithTitle });
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to import papers");
+      setError(getUserFacingErrorMessage(err, "Failed to import papers"));
     } finally {
       setIsImporting(false);
     }

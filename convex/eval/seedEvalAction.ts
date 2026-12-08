@@ -8,6 +8,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { action } from "../_generated/server";
+import { internalServerError } from "../_lib/serviceErrors";
 import { assertRagEvalGate } from "./_gate";
 import {
   type PackNotebook,
@@ -19,7 +20,7 @@ import {
 function requireOwnerEmail(): string {
   const email = process.env.RAG_EVAL_OWNER_EMAIL?.trim();
   if (!email) {
-    throw new Error(
+    throw internalServerError(
       "RAG_EVAL_OWNER_EMAIL is not set on this deployment (email of the account that owns the eval pack notebooks)."
     );
   }

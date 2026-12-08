@@ -3,6 +3,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import type { PaperScope } from "@convex/literatureReview/notebookPapers";
 import { useMutation } from "convex/react";
 import { useCallback, useState } from "react";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 type LiteratureReviewSearchOptions = {
   researchDatabase: "all" | "pubmed" | "arxiv";
@@ -71,7 +72,7 @@ export function useStartLiteratureReview(): UseStartLiteratureReviewReturn {
           conversationId: result.conversationId as Id<"conversations">,
         };
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to start literature review";
+        const message = getUserFacingErrorMessage(err, "Failed to start literature review");
         setError(message);
         throw err;
       } finally {

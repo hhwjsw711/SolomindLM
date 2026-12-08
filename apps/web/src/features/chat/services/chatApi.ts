@@ -4,6 +4,7 @@ import type { DocumentSummary } from "@convex/documents/listSummary";
 import { useAction, useConvexAuth, useMutation } from "convex/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHttpAuthToken } from "@/features/auth/hooks/useHttpAuthToken";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import type { ChatStreamSourcePolicy } from "../chatStreamTypes";
 import type { SendMessageCallbacks } from "./chatStream";
 import { CHAT_STREAM_URL, consumePersistentTextStream } from "./chatStream";
@@ -137,7 +138,7 @@ export function useSendMessage() {
         if (error instanceof Error && error.name === "AbortError") {
           callbacks.onStopped?.();
         } else {
-          callbacks.onError(error instanceof Error ? error.message : "Failed to send message");
+          callbacks.onError(getUserFacingErrorMessage(error, "Failed to send message"));
         }
       } finally {
         abortControllerRef.current = null;

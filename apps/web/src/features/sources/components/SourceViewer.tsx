@@ -14,6 +14,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import type { Source, SourceFocusTarget } from "@/shared/types";
 import { sanitizeMarkdown } from "@/shared/utils";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { extractYouTubeVideoId } from "@/shared/utils/youtubeEmbed";
 import { useGenerateSourceGuide, useGetSignedUrl } from "../services/documentsApi";
 import { clearPassageHighlight, highlightPassage } from "../utils/highlightPassage";
@@ -148,7 +149,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
       setGeneratingGuide(true);
       generateSourceGuide(source.id)
         .catch((err) => {
-          setGuideError(err instanceof Error ? err.message : "Failed to generate source guide");
+          setGuideError(getUserFacingErrorMessage(err, "Failed to generate source guide"));
         })
         .finally(() => {
           setGeneratingGuide(false);

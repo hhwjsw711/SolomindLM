@@ -8,6 +8,12 @@ import { type Infer, v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalQuery, type QueryCtx } from "../_generated/server";
+import {
+  badRequestError,
+  conflictError,
+  forbiddenError,
+  notFoundError,
+} from "../_lib/serviceErrors";
 import * as Notebooks from "../_model/notebooks";
 import { deleteDocumentText, getDocumentText } from "../documents/contents";
 import { deleteAllChunksForDocument, deleteDocumentFileIfUnused } from "../documents/internal";
@@ -54,7 +60,7 @@ async function ownerIdByEmail(db: DbReader, email: string): Promise<Id<"users">>
     .withIndex("email", (q) => q.eq("email", email))
     .first();
   if (!user) {
-    throw new Error(`RAG_EVAL_OWNER_EMAIL: no user with email ${email} on this deployment.`);
+    throw notFoundError(`RAG_EVAL_OWNER_EMAIL: no user with email ${email} on this deployment.`);
   }
   return user._id;
 }
@@ -106,7 +112,7 @@ async function assertPackNotebook(
   const notebook = await db.get(notebookId);
   const folder = await findEvalFolder(db, userId);
   if (!notebook || notebook.userId !== userId || !folder || notebook.folderId !== folder._id) {
-    throw new Error("Notebook is not an eval pack notebook in the Test folder.");
+    throw forbiddenError("Notebook is not an eval pack notebook in the Test folder.");
   }
 }
 
@@ -182,12 +188,12 @@ export const insertPackDocument = internalMutation({
       .withIndex("by_storage", (q) => q.eq("storageId", args.storageId))
       .first();
     if (attached) {
-      throw new Error("storageId is already attached to a document.");
+      throw conflictError("storageId is already attached to a document.");
     }
     const now = Date.now();
     const file = await ctx.db.system.get(args.storageId);
     if (!file || now - file._creationTime > FRESH_UPLOAD_MAX_AGE_MS) {
-      throw new Error("storageId must be a fresh upload from getEvalUploadUrl.");
+      throw badRequestError("storageId must be a fresh upload from getEvalUploadUrl.", "storageId");
     }
     const documentId = await ctx.db.insert("documents", {
       userId,
@@ -219,11 +225,11 @@ export const deletePackDocument = internalMutation({
     const document = await ctx.db.get(args.documentId);
     if (!document) return null;
     if (document.userId !== userId) {
-      throw new Error("Refusing to delete a document the eval owner does not own.");
+      throw forbiddenError("Refusing to delete a document the eval owner does not own.");
     }
     await assertPackNotebook(ctx.db, userId, document.notebookId);
     if (document.status === "pending" || document.status === "processing") {
-      throw new Error(
+      throw conflictError(
         `Document ${document.fileName} is still ingesting; wait for it to finish before replacing it.`
       );
     }
@@ -250,7 +256,7 @@ export const packSourceText = internalQuery({
     for (const documentId of args.documentIds) {
       const document = await ctx.db.get(documentId);
       if (!document || document.userId !== userId) {
-        throw new Error(`Document ${documentId} is not an eval pack document.`);
+        throw forbiddenError(`Document ${documentId} is not an eval pack document.`);
       }
       await assertPackNotebook(ctx.db, userId, document.notebookId);
       texts.push({

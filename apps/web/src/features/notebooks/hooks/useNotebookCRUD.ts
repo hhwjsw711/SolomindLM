@@ -4,6 +4,7 @@ import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
 import { DEFAULT_COVER_COLOR } from "@/shared/notebook/coverColor";
 import { DEFAULT_NOTEBOOK_ICON } from "@/shared/notebook/notebookIcons";
 import { NotebookItem } from "@/shared/types/index";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { isNativeShell } from "@/utils/platformDetection";
 import { useCreateNotebook, useDeleteNotebook, useUpdateNotebook } from "../services/notebooksApi";
 
@@ -17,7 +18,7 @@ interface UseNotebookCRUDProps {
 
 function alertError(error: unknown, fallback: string) {
   console.error(fallback, error);
-  alert(error instanceof Error ? error.message : fallback);
+  alert(getUserFacingErrorMessage(error, fallback));
 }
 
 export function useNotebookCRUD({

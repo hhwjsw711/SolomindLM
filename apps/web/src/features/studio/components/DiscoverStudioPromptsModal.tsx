@@ -57,6 +57,7 @@ import {
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useToast } from "@/shared/contexts/useToast";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
   type PromptSortBy,
   type PublicPrompt,
@@ -241,7 +242,7 @@ function usePromptAction() {
       await action();
       success(done);
     } catch (err) {
-      showError(err instanceof Error ? err.message : failed);
+      showError(getUserFacingErrorMessage(err, failed));
     }
   };
 }

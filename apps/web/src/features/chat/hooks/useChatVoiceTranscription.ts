@@ -2,6 +2,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useAction, useMutation } from "convex/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 export type ChatVoiceState = "idle" | "recording" | "transcribing";
 
@@ -189,7 +190,7 @@ export function useChatVoiceTranscription({
       }
     } catch (e) {
       if (!mountedRef.current) return;
-      const message = e instanceof Error ? e.message : "Transcription failed";
+      const message = getUserFacingErrorMessage(e, "Transcription failed");
       onError(message);
     } finally {
       if (mountedRef.current) goToIdle();

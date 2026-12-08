@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { isNativeShell } from "@/utils/platformDetection";
 import { useForkNotebookFromToken, usePeekShareToken } from "../../services/notebooksApi";
 
@@ -27,7 +28,7 @@ export function ForkNotebookPage() {
       const { newNotebookId } = await fork({ token });
       navigate(`/notebook/${newNotebookId}`, { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not duplicate notebook");
+      setError(getUserFacingErrorMessage(e, "Could not duplicate notebook"));
     } finally {
       setWorking(false);
     }

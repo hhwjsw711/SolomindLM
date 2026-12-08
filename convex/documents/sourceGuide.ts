@@ -13,6 +13,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { type ActionCtx, action } from "../_generated/server";
 import { env } from "../_lib/env";
+import { ExternalServiceError } from "../_lib/errors";
 import { conflictError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 
@@ -27,7 +28,7 @@ function parseSourceGuidePayload(raw: string): {
 } {
   let text = raw.trim();
   if (!text) {
-    throw new Error("empty LLM content");
+    throw new ExternalServiceError("LLM", "empty LLM content", { retryable: true });
   }
 
   const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -38,7 +39,7 @@ function parseSourceGuidePayload(raw: string): {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start === -1 || end <= start) {
-    throw new Error("no JSON object in LLM output");
+    throw new ExternalServiceError("LLM", "no JSON object in LLM output", { retryable: true });
   }
   text = text.slice(start, end + 1);
 
@@ -53,7 +54,7 @@ function parseSourceGuidePayload(raw: string): {
   }
 
   if (!parsed.summary || !Array.isArray(parsed.topics)) {
-    throw new Error("Invalid response structure");
+    throw new ExternalServiceError("LLM", "Invalid response structure", { retryable: true });
   }
 
   return {
@@ -85,7 +86,7 @@ async function generateSourceGuideWithModel(
 
   const parsed = parseSourceGuidePayload(response.content);
   if (parsed.topics.length === 0) {
-    throw new Error("Invalid response structure");
+    throw new ExternalServiceError("LLM", "Invalid response structure", { retryable: true });
   }
   return parsed;
 }

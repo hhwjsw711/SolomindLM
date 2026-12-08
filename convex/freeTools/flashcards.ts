@@ -11,6 +11,7 @@ import {
 } from "../_agents/flashcard/prompts";
 import { internalAction } from "../_generated/server";
 import { env } from "../_lib/env";
+import { ExternalServiceError } from "../_lib/errors";
 import {
   deriveDeckTitle,
   FREE_FLASHCARD_LLM_PHASE,
@@ -51,7 +52,8 @@ export const generate = internalAction({
     );
 
     const cards = normalizeStudioMarkdownDeep(buildFreeDeck(response.flashcards, cardCount));
-    if (cards.length === 0) throw new Error("no_usable_cards");
+    if (cards.length === 0)
+      throw new ExternalServiceError("LLM", "no_usable_cards", { retryable: true });
     return {
       title: deriveDeckTitle(text),
       cards: cards.map(({ type, front, back, topic }) => ({ type, front, back, topic })),
