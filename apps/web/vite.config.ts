@@ -42,9 +42,11 @@ function brandRuntimeHead(env: Record<string, string>) {
   const convexSite =
     env.VITE_CONVEX_SITE_URL?.trim() || (convexCloud ? convexCloud.replace(".cloud", ".site") : "");
 
+  const convexNamespace = convexCloud ? convexCloud.replace(/[^a-zA-Z0-9]/g, "") : "";
+
   return {
     name: "brand-runtime-head",
-    transformIndexHtml() {
+    transformIndexHtml(html: string) {
       const tags: Array<{
         tag: string;
         attrs: Record<string, string | boolean>;
@@ -124,7 +126,13 @@ function brandRuntimeHead(env: Record<string, string>) {
           injectTo: "head",
         });
       }
-      return tags;
+      const nextHtml = convexNamespace
+        ? html.replace(
+            '<script src="/auth-redirect-init.js"></script>',
+            `<script src="/auth-redirect-init.js" data-convex-ns="${convexNamespace}"></script>`
+          )
+        : html;
+      return { html: nextHtml, tags };
     },
   };
 }

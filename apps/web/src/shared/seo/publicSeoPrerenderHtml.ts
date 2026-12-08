@@ -1,4 +1,10 @@
+import { createElement, Fragment } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
 import { getClusterHubPageByPath } from "@/features/landing/clusterHubPages";
+import { HeroSection } from "@/features/landing/components/home/HeroSection";
+import { LandingNav } from "@/features/landing/components/home/LandingNav";
+import { SourceStrip } from "@/features/landing/components/home/SourceStrip";
 import { HOME_RESOURCE_LINKS } from "@/features/landing/constants";
 import { LANDING_FAQS } from "@/features/landing/faqRegistry";
 import { getIntentLandingPageByPath } from "@/features/landing/intentLandingPages";
@@ -20,8 +26,36 @@ import {
   buildToolsHubPrerenderBody,
 } from "./toolsHubPrerenderHtml";
 
-/** Static HTML body for crawlers — injected at build time into prerendered index.html. */
+const noop = () => undefined;
+
+/**
+ * Renders the exact above-the-fold LandingNav + HeroSection from the live React components so
+ * refreshing `/` paints the real homepage hero before the JS bundle executes (zero flash of a
+ * mismatched SEO article page), while keeping crawlable SEO & Google API compliance content below.
+ */
+function renderHomeAboveTheFoldHtml(): { navHtml: string; heroHtml: string } {
+  const navHtml = renderToStaticMarkup(
+    createElement(
+      MemoryRouter,
+      { initialEntries: ["/"] },
+      createElement(LandingNav, { onGetStarted: noop, onLogin: noop })
+    )
+  );
+  const heroHtml = renderToStaticMarkup(
+    createElement(
+      Fragment,
+      null,
+      createElement(HeroSection, { onGetStarted: noop }),
+      createElement(SourceStrip)
+    )
+  );
+  return { navHtml, heroHtml };
+}
+
+/** Static HTML body for crawlers & zero-flash first paint — injected into prerendered index.html. */
 export function buildHomePrerenderBody(): string {
+  const { navHtml, heroHtml } = renderHomeAboveTheFoldHtml();
+
   const faqItems = LANDING_FAQS.map(
     (faq) =>
       `        <div>\n          <h3>${escapeHtml(faq.question)}</h3>\n          <p>${escapeHtml(faq.answer)}</p>\n        </div>`
@@ -38,11 +72,10 @@ export function buildHomePrerenderBody(): string {
     )
     .join("\n");
 
-  return `    <main>\n      <article data-seo-prerender="true" id="seo-prerender-content">
+  return `    ${navHtml}\n    <main>\n      ${heroHtml}\n      <article data-seo-prerender="true" id="seo-prerender-content">
       <header>
         <p>Better Memory</p>
-        <h1>AI Study &amp; Research Assistant for Your PDFs</h1>
-        <p>AI that makes you think, not thinks for you.</p>
+        <h2>AI Study &amp; Research Assistant for Your PDFs</h2>
         <p>Better Memory is an AI study and research workspace for students and researchers. ${escapeHtml(SEO_DEFAULT_DESCRIPTION)}</p>
       </header>
       <section aria-labelledby="seo-prerender-resources">
@@ -105,7 +138,7 @@ ${buildPrerenderFreeToolsNavHtml()}
  * until React mounts. Legal and tool pages follow the app theme, so they stay unwrapped.
  */
 function pinLightTheme(bodyHtml: string): string {
-  return `    <div class="auth-form-light min-h-screen bg-background text-foreground">\n${bodyHtml}\n    </div>`;
+  return `    <div class="auth-form-light min-h-screen bg-background font-serif text-foreground antialiased">\n${bodyHtml}\n    </div>`;
 }
 
 /** Returns prerender body HTML for indexable public SEO pages, or undefined if not needed. */

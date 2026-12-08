@@ -103,11 +103,15 @@ describe("intent landing SEO registry", () => {
 });
 
 describe("injectPrerenderBody", () => {
-  it("injects homepage h1 for crawlers", () => {
+  it("injects the live homepage hero h1 and crawler SEO content", () => {
     const bodyHtml = buildHomePrerenderBody();
     const html = injectPrerenderBody(MINIMAL_HTML, bodyHtml);
 
-    expect(html).toContain("<h1>AI Study &amp; Research Assistant for Your PDFs</h1>");
+    expect(html).toContain("AI that makes you think,");
+    expect(html).toContain("not thinks for you.");
+    expect(html.match(/<h1\b/g)?.length).toBe(1);
+    expect(html).toContain("<h2>AI Study &amp; Research Assistant for Your PDFs</h2>");
+    expect(html).toContain("About Better Memory and Google API compliance");
     expect(html).toContain('data-seo-prerender="true"');
   });
 

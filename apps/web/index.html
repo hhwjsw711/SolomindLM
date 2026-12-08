@@ -10,6 +10,8 @@
     <script src="/ios-viewport.js"></script>
     <!-- Saved dark theme on <html> before first paint; blocking on purpose, keep above the stylesheets -->
     <script src="/theme-init.js"></script>
+    <!-- Redirect signed-in visitors on / to /home before first paint so the marketing page never flashes -->
+    <script src="/auth-redirect-init.js"></script>
 
     <!-- Primary Meta Tags -->
     <title>Better Memory — Free AI Study Tool for PDFs, Flashcards & Research</title>
@@ -63,6 +65,10 @@
       rel="stylesheet"
     />
     <style>
+      /* Prevent prerendered marketing HTML from painting while a signed-in visitor redirects / -> /home */
+      html.auth-redirecting #root {
+        display: none;
+      }
       /* Smooth collapsible transitions */
       .panel-transition {
         transition:

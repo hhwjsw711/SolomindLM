@@ -17,6 +17,13 @@ const convex = new ConvexReactClient(convexUrl);
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Could not find root element");
 
+// auth-redirect-init.js already replaced `/` -> `/home` and hid `#root` before first paint;
+// clear any prerendered landing HTML synchronously before unhiding so React commits straight to AppShell.
+if (document.documentElement.classList.contains("auth-redirecting")) {
+  rootElement.replaceChildren();
+  document.documentElement.classList.remove("auth-redirecting");
+}
+
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
