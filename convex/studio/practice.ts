@@ -9,7 +9,7 @@ import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { type MutationCtx } from "../_generated/server";
 import { InputValidationError } from "../_lib/errors";
-import { toConvexError } from "../_lib/serviceErrors";
+import { notFoundError, toConvexError, unauthenticatedError } from "../_lib/serviceErrors";
 import {
   type PracticeItemType,
   withLastViewedIndex,
@@ -46,7 +46,7 @@ async function getPracticeItem<T extends PracticeItemType>(
 ): Promise<Doc<T>> {
   const id = ctx.db.normalizeId(itemType, itemId);
   const item = id === null ? null : await ctx.db.get(itemType, id);
-  if (!item) throw new Error("Studio item not found");
+  if (!item) throw notFoundError("Studio item not found");
   return item;
 }
 
@@ -84,7 +84,7 @@ export const setLastViewedIndex = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     if (!Number.isInteger(args.index) || args.index < 0) {
       throw toConvexError(new InputValidationError("Invalid index", { field: "index" }));
     }
@@ -112,7 +112,7 @@ export const resetAnswers = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const item = await getPracticeItem(ctx, args.itemType, args.itemId);
     if ((await getPracticeTarget(ctx, item.notebookId, userId)) === "viewer") {

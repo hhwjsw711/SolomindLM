@@ -3,6 +3,11 @@
 import { v } from "convex/values";
 import { internal } from "../../_generated/api";
 import { action } from "../../_generated/server";
+import {
+  badRequestError,
+  internalServerError,
+  unauthenticatedError,
+} from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
 
 interface ScheduleFlashcardsResult {
@@ -19,9 +24,18 @@ export const scheduleFlashcards = action({
     difficulty: v.optional(v.string()),
     topic: v.optional(v.string()),
   },
+  returns: v.object({
+    flashcardId: v.string(),
+    status: v.string(),
+    flashcard: v.object({
+      _id: v.string(),
+      title: v.string(),
+      status: v.string(),
+    }),
+  }),
   handler: async (ctx, args): Promise<ScheduleFlashcardsResult> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await ctx.runMutation(internal._lib.limits.checkDailyLimitInternal, {
       userId,
@@ -30,8 +44,9 @@ export const scheduleFlashcards = action({
 
     const documentIds = args.documentIds ?? [];
     if (documentIds.length === 0) {
-      throw new Error(
-        "Please select at least one source. Content generation uses only your selected sources."
+      throw badRequestError(
+        "Please select at least one source. Content generation uses only your selected sources.",
+        "documentIds"
       );
     }
 
@@ -47,7 +62,7 @@ export const scheduleFlashcards = action({
       },
     });
     if (!flashcard) {
-      throw new Error("Failed to create flashcard");
+      throw internalServerError("Failed to create flashcard");
     }
     const flashcardId = flashcard._id;
 

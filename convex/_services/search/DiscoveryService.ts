@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { internal } from "../../_generated/api";
 import { action } from "../../_generated/server";
 import { createServiceLogger } from "../../_lib/logging/serviceLogger";
+import { unauthenticatedError } from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
 
 /**
@@ -414,10 +415,49 @@ export const discover = action({
     maxResults: v.number(),
     sortBy: v.optional(v.string()),
   },
+  returns: v.object({
+    sources: v.array(
+      v.object({
+        id: v.string(),
+        title: v.string(),
+        url: v.string(),
+        snippet: v.string(),
+        score: v.number(),
+        sourceType: v.union(
+          v.literal("web"),
+          v.literal("news"),
+          v.literal("academic"),
+          v.literal("finance")
+        ),
+        publishedDate: v.optional(v.string()),
+        metadata: v.object({
+          authors: v.optional(v.array(v.string())),
+          venue: v.optional(v.string()),
+          citationCount: v.optional(v.number()),
+          openAccess: v.optional(v.boolean()),
+          hasFullText: v.optional(v.boolean()),
+          publicationYear: v.optional(v.number()),
+          type: v.optional(v.string()),
+          doi: v.optional(v.string()),
+          openAlexId: v.optional(v.string()),
+          pdfUrl: v.optional(v.string()),
+          landingPageUrl: v.optional(v.string()),
+          license: v.optional(v.string()),
+          domain: v.optional(v.string()),
+          relevanceLabel: v.optional(
+            v.union(v.literal("high"), v.literal("medium"), v.literal("low"))
+          ),
+        }),
+      })
+    ),
+    totalCount: v.number(),
+    sourceTypeCounts: v.record(v.string(), v.number()),
+    warnings: v.optional(v.array(v.string())),
+  }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthenticated");
+      throw unauthenticatedError();
     }
     return discoverHandler(args, (action, actionArgs) =>
       (ctx.runAction as any)(action, actionArgs)

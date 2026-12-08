@@ -3,6 +3,7 @@ import type { Id } from "../_generated/dataModel";
 import { type MutationCtx, query } from "../_generated/server";
 import { assertFeedbackAdmin, isFeedbackAdminEmail } from "../_lib/feedbackAdmin";
 import { rateLimiter } from "../_lib/rateLimits";
+import { badRequestError, unauthenticatedError } from "../_lib/serviceErrors";
 import { toAdminFeedbackRow } from "../_model/feedback";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
@@ -39,13 +40,13 @@ export const submit = mutation({
   returns: v.object({ id: v.id("feedback") }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const body = args.body.trim();
-    if (!body) throw new Error("Enter a description first");
-    if (body.length > MAX_TEXT) throw new Error("Description is too long");
+    if (!body) throw badRequestError("Enter a description first", "body");
+    if (body.length > MAX_TEXT) throw badRequestError("Description is too long", "body");
     const detail = args.detail?.trim() || undefined;
-    if (detail && detail.length > MAX_TEXT) throw new Error("Detail is too long");
+    if (detail && detail.length > MAX_TEXT) throw badRequestError("Detail is too long", "detail");
 
     await rateLimiter.limit(ctx, "feedbackSubmit", { key: userId, throws: true });
 
@@ -79,11 +80,27 @@ export const isAdmin = query({
   },
 });
 
+const adminFeedbackRowValidator = v.object({
+  id: v.string(),
+  type: v.union(v.literal("bug"), v.literal("feature")),
+  body: v.string(),
+  detail: v.optional(v.string()),
+  status: v.string(),
+  route: v.string(),
+  planTier: v.string(),
+  surface: v.string(),
+  appVersion: v.string(),
+  githubIssueNumber: v.optional(v.number()),
+  githubIssueUrl: v.optional(v.string()),
+  createdAt: v.number(),
+});
+
 export const listAll = query({
   args: { status: v.optional(feedbackStatus) },
+  returns: v.array(adminFeedbackRowValidator),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     await assertFeedbackAdmin(ctx, userId);
 
     const status = args.status;

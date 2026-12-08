@@ -5,7 +5,7 @@ import { v } from "convex/values";
 import { components, internal } from "../_generated/api";
 import { action } from "../_generated/server";
 import { ExternalServiceError } from "../_lib/errors";
-import { toConvexError } from "../_lib/serviceErrors";
+import { toConvexError, unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 
 const stripeClient = new StripeSubscriptions(components.stripe, {});
@@ -23,7 +23,7 @@ export const deleteAccount = action({
   returns: v.null(),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const subscriptionIds: string[] = await ctx.runQuery(
       internal.account.deletion.listBillableSubscriptionIds,

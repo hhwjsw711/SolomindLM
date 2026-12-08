@@ -4,6 +4,7 @@ import { assertCanReadConversation } from "../_lib/conversationAccess";
 import { getNotebookAccess } from "../_lib/notebookAccess";
 import * as Conversations from "../_model/conversations";
 import { getAuthUserId } from "../auth";
+import schema from "../schema";
 
 /**
  * List all conversations for a specific notebook, ordered by most recently updated
@@ -12,6 +13,7 @@ export const listForNotebook = query({
   args: {
     notebookId: v.id("notebooks"),
   },
+  returns: v.array(schema.doc("conversations")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];

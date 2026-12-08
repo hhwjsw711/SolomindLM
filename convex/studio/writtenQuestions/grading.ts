@@ -5,7 +5,7 @@ import { internal } from "../../_generated/api";
 import { action } from "../../_generated/server";
 import { InputValidationError } from "../../_lib/errors";
 import { rateLimiter } from "../../_lib/rateLimits";
-import { toConvexError } from "../../_lib/serviceErrors";
+import { notFoundError, toConvexError, unauthenticatedError } from "../../_lib/serviceErrors";
 import { MAX_WRITTEN_ANSWER_LENGTH } from "../../_model/writtenQuestions";
 import {
   type WrittenQuestion,
@@ -31,9 +31,14 @@ export const submitAndGrade = action({
     questionId: v.string(),
     answer: v.string(),
   },
+  returns: v.object({
+    success: v.boolean(),
+    score: v.number(),
+    maxScore: v.number(),
+  }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
 
     const { writtenQuestionsId, questionId, answer } = args;
 
@@ -46,13 +51,13 @@ export const submitAndGrade = action({
     );
 
     if (!writtenQuestion) {
-      throw new Error("Written question set not found");
+      throw notFoundError("Written question set not found");
     }
 
     // Find the specific question
     const question = writtenQuestion.questionsData?.find((q: any) => q.id === questionId);
     if (!question) {
-      throw new Error("Question not found");
+      throw notFoundError("Question not found");
     }
 
     if (answer.length > MAX_WRITTEN_ANSWER_LENGTH) {

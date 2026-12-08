@@ -2,6 +2,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { isConversationVisible } from "../_model/conversations";
 import { getNotebookAccess } from "./notebookAccess";
+import { notFoundError } from "./serviceErrors";
 
 type DbCtx = QueryCtx | MutationCtx;
 
@@ -27,7 +28,7 @@ export async function assertCanReadConversation(
   userId: Id<"users">
 ): Promise<Doc<"conversations">> {
   const conversation = await getConversationIfReadable(ctx, conversationId, userId);
-  if (!conversation) throw new Error("Conversation not found");
+  if (!conversation) throw notFoundError("Conversation not found");
   return conversation;
 }
 

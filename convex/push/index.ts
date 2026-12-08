@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
 
@@ -11,10 +12,11 @@ export const registerExpoPushToken = mutation({
     token: v.string(),
     platform: v.union(v.literal("ios"), v.literal("android"), v.literal("web")),
   },
+  returns: v.id("mobilePushTokens"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthenticated");
+      throw unauthenticatedError();
     }
 
     const existing = await ctx.db

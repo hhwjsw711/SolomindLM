@@ -1,4 +1,4 @@
-import { paginationOptsValidator } from "convex/server";
+import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { type QueryCtx, query } from "../_generated/server";
@@ -6,6 +6,23 @@ import { assertFeedbackAdmin } from "../_lib/feedbackAdmin";
 import { checkNotebookLimit } from "../_lib/limits";
 import { assertNotebookOwner } from "../_lib/notebookAccess";
 import { rateLimiter } from "../_lib/rateLimits";
+import { badRequestError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
+
+const publicNotebookDtoValidator = v.object({
+  id: v.id("notebooks"),
+  title: v.string(),
+  date: v.string(),
+  coverColor: v.string(),
+  icon: v.string(),
+  created_at: v.number(),
+  updated_at: v.number(),
+  isPublic: v.boolean(),
+  isFeatured: v.boolean(),
+  publishedAt: v.number(),
+  ownerName: v.string(),
+  isOwnedByViewer: v.boolean(),
+});
+
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
 import { performNotebookFork } from "./_forkNotebook";
@@ -43,9 +60,10 @@ async function toPublicNotebookDTO(
 /** Owner publishes or unpublishes. Unpublishing also drops the notebook from the Featured shelf. */
 export const setPublic = mutation({
   args: { notebookId: v.id("notebooks"), isPublic: v.boolean() },
+  returns: v.object({ isPublic: v.boolean() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const notebook = await assertNotebookOwner(ctx, args.notebookId, userId);
     if (args.isPublic) {
       // Re-publishing must not move the notebook to the top of the Community grid.
@@ -72,6 +90,7 @@ export const setPublic = mutation({
 /** Community grid: public, not featured, newest published first. */
 export const listPublic = query({
   args: { paginationOpts: paginationOptsValidator },
+  returns: paginationResultValidator(publicNotebookDtoValidator),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return { page: [], isDone: true, continueCursor: "" };
@@ -93,6 +112,7 @@ export const listPublic = query({
 /** Featured shelf: admin-curated public notebooks, newest published first. */
 export const listFeatured = query({
   args: {},
+  returns: v.array(publicNotebookDtoValidator),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -111,15 +131,16 @@ export const listFeatured = query({
 
 export const setFeatured = mutation({
   args: { notebookId: v.id("notebooks"), isFeatured: v.boolean() },
+  returns: v.object({ isFeatured: v.boolean() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     await assertFeedbackAdmin(ctx, userId);
 
     const notebook = await ctx.db.get(args.notebookId);
-    if (!notebook) throw new Error("Notebook not found");
+    if (!notebook) throw notFoundError("Notebook not found");
     if (args.isFeatured && !notebook.isPublic) {
-      throw new Error("Only public notebooks can be featured");
+      throw badRequestError("Only public notebooks can be featured", "isFeatured");
     }
     await ctx.db.patch(args.notebookId, { isFeatured: args.isFeatured });
     return { isFeatured: args.isFeatured };
@@ -129,13 +150,14 @@ export const setFeatured = mutation({
 /** Admin moderation: take any notebook off the Public tab. */
 export const adminUnpublish = mutation({
   args: { notebookId: v.id("notebooks") },
+  returns: v.object({ ok: v.literal(true) }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     await assertFeedbackAdmin(ctx, userId);
 
     const notebook = await ctx.db.get(args.notebookId);
-    if (!notebook) throw new Error("Notebook not found");
+    if (!notebook) throw notFoundError("Notebook not found");
     await ctx.db.patch(args.notebookId, {
       isPublic: false,
       isFeatured: false,
@@ -148,12 +170,13 @@ export const adminUnpublish = mutation({
 /** Copy a public notebook into the caller's account. */
 export const forkPublic = mutation({
   args: { notebookId: v.id("notebooks") },
+  returns: v.object({ newNotebookId: v.id("notebooks") }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const notebook = await ctx.db.get(args.notebookId);
-    if (!notebook?.isPublic) throw new Error("Notebook not found");
+    if (!notebook?.isPublic) throw notFoundError("Notebook not found");
 
     await rateLimiter.limit(ctx, "notebookFork", { key: userId, throws: true });
 

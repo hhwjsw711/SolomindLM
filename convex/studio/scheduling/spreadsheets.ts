@@ -2,13 +2,20 @@
 
 import { v } from "convex/values";
 import { internal } from "../../_generated/api";
+import type { Doc } from "../../_generated/dataModel";
 import { action } from "../../_generated/server";
+import {
+  badRequestError,
+  internalServerError,
+  unauthenticatedError,
+} from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
+import schema from "../../schema";
 
 interface ScheduleSpreadsheetResult {
   spreadsheetId: string;
   status: string;
-  spreadsheet: { _id: string; title: string; status: string };
+  spreadsheet: Doc<"spreadsheets">;
 }
 
 export const scheduleSpreadsheet = action({
@@ -19,9 +26,14 @@ export const scheduleSpreadsheet = action({
     spreadsheetType: v.optional(v.string()),
     customPrompt: v.optional(v.string()),
   },
+  returns: v.object({
+    spreadsheetId: v.string(),
+    status: v.string(),
+    spreadsheet: schema.doc("spreadsheets"),
+  }),
   handler: async (ctx, args): Promise<ScheduleSpreadsheetResult> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await ctx.runMutation(internal._lib.limits.checkDailyLimitInternal, {
       userId,
@@ -30,8 +42,9 @@ export const scheduleSpreadsheet = action({
 
     const documentIds = args.documentIds ?? [];
     if (documentIds.length === 0) {
-      throw new Error(
-        "Please select at least one source. Content generation uses only your selected sources."
+      throw badRequestError(
+        "Please select at least one source. Content generation uses only your selected sources.",
+        "documentIds"
       );
     }
 
@@ -47,7 +60,7 @@ export const scheduleSpreadsheet = action({
       },
     });
     if (!spreadsheet) {
-      throw new Error("Failed to create spreadsheet");
+      throw internalServerError("Failed to create spreadsheet");
     }
     const spreadsheetId = spreadsheet._id;
 

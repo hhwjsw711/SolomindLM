@@ -3,6 +3,7 @@ import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { type ActionCtx, action } from "../_generated/server";
 import { fetchGoogleDriveBlob, resolveGoogleDriveDownload } from "../_lib/googleDriveDownload";
+import { badRequestError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 
 const refreshSummaryValidator = v.object({
@@ -20,7 +21,7 @@ async function refreshDriveDocument(
   const fileId = doc.googleDriveFileId;
   const mimeType = doc.googleDriveMimeType;
   if (!fileId || !mimeType) {
-    throw new Error("Google Drive file metadata missing");
+    throw badRequestError("Google Drive file metadata missing");
   }
 
   const { downloadUrl } = resolveGoogleDriveDownload(fileId, doc.fileName, mimeType);
@@ -43,7 +44,7 @@ export const refreshNotebookRemoteSources = action({
   returns: refreshSummaryValidator,
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const docs = await ctx.runQuery(internal.documents.internal.listDocumentsForNotebookRefresh, {
       notebookId: args.notebookId,
@@ -87,7 +88,7 @@ export const refreshRemoteSource = action({
   returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const doc = await ctx.runQuery(internal.documents.internal.getDocumentForRefresh, {
       documentId: args.documentId,
@@ -95,7 +96,7 @@ export const refreshRemoteSource = action({
     });
 
     if (!doc) {
-      throw new Error("Document not found");
+      throw notFoundError("Document not found");
     }
 
     if (doc.fileType === "url") {
@@ -108,12 +109,14 @@ export const refreshRemoteSource = action({
 
     if (doc.fileType === "file" && doc.googleDriveFileId && doc.googleDriveMimeType) {
       if (!args.accessToken) {
-        throw new Error("Google sign-in is required to refresh this Google Drive source.");
+        throw unauthenticatedError(
+          "Google sign-in is required to refresh this Google Drive source."
+        );
       }
       await refreshDriveDocument(ctx, doc, args.accessToken, 0);
       return null;
     }
 
-    throw new Error("This source cannot be refreshed.");
+    throw badRequestError("This source cannot be refreshed.");
   },
 });

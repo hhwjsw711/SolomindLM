@@ -14,6 +14,15 @@ export const getSourceSuggestions = action({
     notebookId: v.id("notebooks"),
     documentSignature: v.string(),
   },
+  returns: v.union(
+    v.object({
+      sourceCount: v.number(),
+      summary: v.union(v.string(), v.null()),
+      suggestions: v.union(v.array(v.string()), v.null()),
+      documentSignature: v.string(),
+    }),
+    v.null()
+  ),
   handler: async (
     ctx,
     args

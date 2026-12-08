@@ -3,7 +3,11 @@ import { query } from "../_generated/server";
 import { checkNotebookLimit } from "../_lib/limits";
 import { assertNotebookOwner, getNotebookMember } from "../_lib/notebookAccess";
 import { rateLimiter } from "../_lib/rateLimits";
+import { badRequestError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import { generateShareToken, hashShareToken } from "../_lib/shareToken";
+
+const shareKindValidator = v.union(v.literal("collaborate"), v.literal("fork"));
+
 import * as Notebooks from "../_model/notebooks";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
@@ -26,11 +30,17 @@ async function findActiveShareByTokenHash(ctx: { db: any }, tokenHash: string) {
 export const createShareLink = mutation({
   args: {
     notebookId: v.id("notebooks"),
-    kind: v.union(v.literal("collaborate"), v.literal("fork")),
+    kind: shareKindValidator,
   },
+  returns: v.object({
+    shareLinkId: v.id("notebookShareLinks"),
+    token: v.string(),
+    kind: shareKindValidator,
+    notebookId: v.id("notebooks"),
+  }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertNotebookOwner(ctx, args.notebookId, userId);
 
@@ -55,6 +65,15 @@ export const createShareLink = mutation({
  */
 export const listShareLinks = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(
+    v.object({
+      id: v.id("notebookShareLinks"),
+      kind: shareKindValidator,
+      createdAt: v.number(),
+      revokedAt: v.union(v.number(), v.null()),
+      active: v.boolean(),
+    })
+  ),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -82,12 +101,13 @@ export const listShareLinks = query({
  */
 export const revokeShareLink = mutation({
   args: { shareLinkId: v.id("notebookShareLinks") },
+  returns: v.object({ ok: v.literal(true) }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const link = await ctx.db.get(args.shareLinkId);
-    if (!link) throw new Error("Share link not found");
+    if (!link) throw notFoundError("Share link not found");
 
     await assertNotebookOwner(ctx, link.notebookId, userId);
 
@@ -104,20 +124,24 @@ export const revokeShareLink = mutation({
  */
 export const redeemCollaborateLink = mutation({
   args: { token: v.string() },
+  returns: v.object({
+    notebookId: v.id("notebooks"),
+    alreadyHadAccess: v.boolean(),
+  }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await rateLimiter.limit(ctx, "shareRedeem", { key: userId, throws: true });
 
     const tokenHash = await hashShareToken(args.token.trim());
     const link = await findActiveShareByTokenHash(ctx, tokenHash);
     if (!link || link.kind !== "collaborate") {
-      throw new Error("Invalid or expired share link");
+      throw badRequestError("Invalid or expired share link", "token");
     }
 
     const notebook = await Notebooks.getNotebook(ctx, link.notebookId);
-    if (!notebook) throw new Error("Notebook not found");
+    if (!notebook) throw notFoundError("Notebook not found");
 
     if (notebook.userId === userId) {
       return { notebookId: link.notebookId, alreadyHadAccess: true as const };
@@ -142,16 +166,17 @@ export const redeemCollaborateLink = mutation({
  */
 export const forkNotebookFromToken = mutation({
   args: { token: v.string() },
+  returns: v.object({ newNotebookId: v.id("notebooks") }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await rateLimiter.limit(ctx, "notebookFork", { key: userId, throws: true });
 
     const tokenHash = await hashShareToken(args.token.trim());
     const link = await findActiveShareByTokenHash(ctx, tokenHash);
     if (!link || link.kind !== "fork") {
-      throw new Error("Invalid or expired fork link");
+      throw badRequestError("Invalid or expired fork link", "token");
     }
 
     await checkNotebookLimit(ctx);
@@ -168,6 +193,14 @@ export const forkNotebookFromToken = mutation({
  */
 export const peekShareToken = query({
   args: { token: v.string() },
+  returns: v.union(
+    v.object({
+      notebookId: v.id("notebooks"),
+      kind: shareKindValidator,
+      title: v.string(),
+    }),
+    v.null()
+  ),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;

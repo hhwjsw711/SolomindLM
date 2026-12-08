@@ -6,6 +6,7 @@ import Stripe from "stripe";
 import { components, internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { ActionCtx, action } from "../_generated/server";
+import { internalServerError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 
 // Initialize Stripe client
@@ -13,7 +14,7 @@ const stripeClient = new StripeSubscriptions(components.stripe, {});
 
 function getStripeClient(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+  if (!key) throw internalServerError("STRIPE_SECRET_KEY is not set");
   return new Stripe(key, { apiVersion: "2026-02-25.clover" });
 }
 
@@ -61,13 +62,17 @@ export const createCheckoutSession = action({
     successUrl: v.string(),
     cancelUrl: v.string(),
   },
+  returns: v.object({
+    url: v.union(v.string(), v.null()),
+    sessionId: v.string(),
+  }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     // Get user identity for email
     const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("No identity found");
+    if (!identity) throw unauthenticatedError("No identity found");
 
     // Determine price ID based on interval (check before calling Stripe)
     const rawPriceId =
@@ -79,7 +84,7 @@ export const createCheckoutSession = action({
     if (!priceId) {
       const varName =
         args.interval === "month" ? "STRIPE_PRO_MONTHLY_PRICE_ID" : "STRIPE_PRO_YEARLY_PRICE_ID";
-      throw new Error(
+      throw internalServerError(
         `Stripe price ID not configured. Set ${varName} in Convex Dashboard → Settings → Environment Variables (use a Stripe Price ID e.g. price_xxx).`
       );
     }
@@ -119,9 +124,7 @@ export const createCheckoutSession = action({
           return { url: session.url, sessionId: session.sessionId };
         } catch (retryErr: unknown) {
           const retryMsg = retryErr instanceof Error ? retryErr.message : String(retryErr);
-          throw new Error(`Stripe customer not found and retry failed. ${retryMsg}`, {
-            cause: retryErr,
-          });
+          throw internalServerError(`Stripe customer not found and retry failed. ${retryMsg}`);
         }
       }
 
@@ -132,9 +135,8 @@ export const createCheckoutSession = action({
       ) {
         const varName =
           args.interval === "month" ? "STRIPE_PRO_MONTHLY_PRICE_ID" : "STRIPE_PRO_YEARLY_PRICE_ID";
-        throw new Error(
-          `Invalid Stripe price. Update ${varName} in Convex to a Price ID from the same Stripe account and mode (test vs live) as your STRIPE_SECRET_KEY. In Stripe Dashboard → Products, copy the correct price_xxx. Stripe: ${message}`,
-          { cause: err }
+        throw internalServerError(
+          `Invalid Stripe price. Update ${varName} in Convex to a Price ID from the same Stripe account and mode (test vs live) as your STRIPE_SECRET_KEY. In Stripe Dashboard → Products, copy the correct price_xxx. Stripe: ${message}`
         );
       }
       throw err;
@@ -149,13 +151,14 @@ export const createPortalSession = action({
   args: {
     returnUrl: v.string(),
   },
+  returns: v.object({ url: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const subscription = await ctx.runQuery(internal.billing.index.getByUserIdInternal, { userId });
     if (!subscription?.stripeCustomerId) {
-      throw new Error("No Stripe customer found");
+      throw notFoundError("No Stripe customer found");
     }
 
     // Create portal session using Stripe component
@@ -184,14 +187,14 @@ export const cancelAtPeriodEnd = action({
     status: string;
   }> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const subscription: Subscription = await ctx.runQuery(
       internal.billing.index.getByUserIdInternal,
       { userId }
     );
     if (!subscription) {
-      throw new Error("No active subscription found");
+      throw notFoundError("No active subscription found");
     }
 
     await stripeClient.cancelSubscription(ctx, {
@@ -226,14 +229,14 @@ export const removeCancelAtPeriodEnd = action({
     status: string;
   }> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const subscription: Subscription = await ctx.runQuery(
       internal.billing.index.getByUserIdInternal,
       { userId }
     );
     if (!subscription) {
-      throw new Error("No subscription scheduled for cancellation found");
+      throw notFoundError("No subscription scheduled for cancellation found");
     }
 
     await stripeClient.reactivateSubscription(ctx, {

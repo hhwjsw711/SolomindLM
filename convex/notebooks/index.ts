@@ -3,6 +3,33 @@ import type { Doc } from "../_generated/dataModel";
 import { internalQuery, query } from "../_generated/server";
 import { checkNotebookLimit } from "../_lib/limits";
 import { getNotebookAccess, type NotebookAccessRole } from "../_lib/notebookAccess";
+import { notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
+
+const chatSettingsValidator = v.object({
+  instructionMode: v.union(v.literal("default"), v.literal("learningGuide"), v.literal("custom")),
+  customInstructions: v.optional(v.string()),
+  responseLength: v.union(v.literal("default"), v.literal("longer"), v.literal("shorter")),
+  smartModel: v.optional(v.string()),
+});
+
+const notebookDtoValidator = v.object({
+  id: v.id("notebooks"),
+  title: v.string(),
+  date: v.string(),
+  sourceCount: v.number(),
+  coverColor: v.string(),
+  icon: v.string(),
+  isFeatured: v.boolean(),
+  isPublic: v.boolean(),
+  folderId: v.optional(v.id("folders")),
+  created_at: v.number(),
+  updated_at: v.number(),
+  access: v.union(v.literal("owner"), v.literal("editor"), v.literal("viewer")),
+  isSharedNotebook: v.optional(v.boolean()),
+  ownerName: v.optional(v.string()),
+  chatSettings: v.optional(chatSettingsValidator),
+});
+
 import * as Notebooks from "../_model/notebooks";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
@@ -63,6 +90,7 @@ function withoutCustomInstructions(
  */
 export const list = query({
   args: {},
+  returns: v.array(notebookDtoValidator),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -129,6 +157,7 @@ export const getNotebookInternal = internalQuery({
  */
 export const get = query({
   args: { id: v.id("notebooks") },
+  returns: v.union(notebookDtoValidator, v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -171,9 +200,10 @@ export const create = mutation({
     icon: v.optional(v.string()),
     folderId: v.optional(v.id("folders")),
   },
+  returns: notebookDtoValidator,
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await checkNotebookLimit(ctx);
 
@@ -217,34 +247,24 @@ export const update = mutation({
     coverColor: v.optional(v.string()),
     icon: v.optional(v.string()),
     folderId: v.optional(v.id("folders")),
-    chatSettings: v.optional(
-      v.object({
-        instructionMode: v.union(
-          v.literal("default"),
-          v.literal("learningGuide"),
-          v.literal("custom")
-        ),
-        customInstructions: v.optional(v.string()),
-        responseLength: v.union(v.literal("default"), v.literal("longer"), v.literal("shorter")),
-        smartModel: v.optional(v.string()),
-      })
-    ),
+    chatSettings: v.optional(chatSettingsValidator),
   },
+  returns: notebookDtoValidator,
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, ...updates } = args;
 
     const existing = await Notebooks.getNotebook(ctx, id);
     if (!existing || existing.userId !== userId) {
-      throw new Error("Notebook not found");
+      throw notFoundError("Notebook not found");
     }
 
     await Notebooks.updateNotebook(ctx, id, updates);
 
     const updated = await Notebooks.getNotebook(ctx, id);
-    if (!updated) throw new Error("Notebook not found");
+    if (!updated) throw notFoundError("Notebook not found");
     const sourceCount = await Notebooks.getNotebookSourceCount(ctx, updated);
 
     return toNotebookDTO(updated, sourceCount, { access: "owner" });
@@ -256,13 +276,14 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("notebooks") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const existing = await Notebooks.getNotebook(ctx, args.id);
     if (!existing || existing.userId !== userId) {
-      throw new Error("Notebook not found");
+      throw notFoundError("Notebook not found");
     }
 
     await Notebooks.removeNotebookWithRelated(ctx, args.id);

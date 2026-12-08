@@ -10,7 +10,7 @@ import {
   FREE_FLASHCARD_MIN_WORDS,
 } from "../_lib/freeToolBounds";
 import { checkNotebookLimit } from "../_lib/limits";
-import { toConvexError } from "../_lib/serviceErrors";
+import { toConvexError, unauthenticatedError } from "../_lib/serviceErrors";
 import { TEXT_TITLE_MAX_LENGTH } from "../_lib/textTitle";
 import * as Notebooks from "../_model/notebooks";
 import { normalizeStudioMarkdownDeep } from "../_shared/modelPlaceholders";
@@ -39,7 +39,7 @@ export const claimDeck = mutation({
   returns: v.object({ notebookId: v.id("notebooks"), flashcardId: v.id("flashcards") }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     // Character cap first: it is cheap and bounds the work countWords does.
     if (args.sourceText.length > FREE_FLASHCARD_MAX_BODY_BYTES) {

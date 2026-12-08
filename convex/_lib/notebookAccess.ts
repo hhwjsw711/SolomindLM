@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { forbiddenError, notFoundError } from "./serviceErrors";
 
 type DbCtx = QueryCtx | MutationCtx;
 
@@ -55,11 +56,11 @@ export async function assertCanReadNotebook(
 ): Promise<{ notebook: Doc<"notebooks">; access: NotebookAccessRole }> {
   const notebook = await ctx.db.get(notebookId);
   if (!notebook) {
-    throw new Error("Notebook not found");
+    throw notFoundError("Notebook not found");
   }
   const access = await getNotebookAccess(ctx, notebookId, userId);
   if (!access) {
-    throw new Error("Notebook not found");
+    throw notFoundError("Notebook not found");
   }
   return { notebook, access };
 }
@@ -71,7 +72,7 @@ export async function assertCanEditNotebook(
 ): Promise<{ notebook: Doc<"notebooks">; access: NotebookAccessRole }> {
   const { notebook, access } = await assertCanReadNotebook(ctx, notebookId, userId);
   if (access !== "owner" && access !== "editor") {
-    throw new Error("Access denied");
+    throw forbiddenError("Access denied");
   }
   return { notebook, access };
 }
@@ -83,7 +84,7 @@ export async function assertNotebookOwner(
 ): Promise<Doc<"notebooks">> {
   const notebook = await ctx.db.get(notebookId);
   if (!notebook || notebook.userId !== userId) {
-    throw new Error("Notebook not found");
+    throw notFoundError("Notebook not found");
   }
   return notebook;
 }

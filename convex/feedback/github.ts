@@ -5,6 +5,7 @@ import type { ActionCtx } from "../_generated/server";
 import { action } from "../_generated/server";
 import { ExternalServiceError } from "../_lib/errors";
 import { assertFeedbackAdmin } from "../_lib/feedbackAdmin";
+import { conflictError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import {
   type FeedbackType,
   feedbackIssueBody,
@@ -45,14 +46,14 @@ export const claimForSync = internalMutation({
   handler: async (ctx, args): Promise<{ payload: SyncPayload; recovering: boolean }> => {
     await assertFeedbackAdmin(ctx, args.callerUserId);
     const row = await ctx.db.get(args.feedbackId);
-    if (!row) throw new Error("Feedback not found");
+    if (!row) throw notFoundError("Feedback not found");
     if (row.githubIssueNumber != null) {
-      throw new Error("This feedback already has a GitHub issue");
+      throw conflictError("This feedback already has a GitHub issue");
     }
     const now = Date.now();
     const priorClaim = row.githubSyncStartedAt ?? null;
     if (priorClaim != null && now - priorClaim < SYNC_LOCK_MS) {
-      throw new Error("A GitHub sync for this feedback is already in progress");
+      throw conflictError("A GitHub sync for this feedback is already in progress");
     }
     await ctx.db.patch(args.feedbackId, { githubSyncStartedAt: now, updatedAt: now });
     return {
@@ -75,12 +76,12 @@ export const attachGithubIssue = internalMutation({
   args: { feedbackId: v.id("feedback"), number: v.number(), url: v.string() },
   handler: async (ctx, args) => {
     const row = await ctx.db.get(args.feedbackId);
-    if (!row) throw new Error("Feedback not found");
+    if (!row) throw notFoundError("Feedback not found");
     // Re-check inside the mutation transaction: if two syncs raced past the
     // claimForSync guard, only the first write wins and the loser errors out
     // rather than clobbering the recorded issue.
     if (row.githubIssueNumber != null) {
-      throw new Error("This feedback already has a GitHub issue");
+      throw conflictError("This feedback already has a GitHub issue");
     }
     await ctx.db.patch(args.feedbackId, {
       githubIssueNumber: args.number,
@@ -175,7 +176,7 @@ export const createGithubIssue = action({
   returns: v.object({ number: v.number(), url: v.string() }),
   handler: async (ctx, args): Promise<{ number: number; url: string }> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     // Read the token/repo directly from `process.env` (not the `env.ts`
     // module-eval snapshot) so tests and runtime config changes take effect.

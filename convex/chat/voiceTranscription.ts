@@ -6,7 +6,7 @@ import { action } from "../_generated/server";
 import { env } from "../_lib/env";
 import { StorageError } from "../_lib/errors";
 import { createServiceLogger } from "../_lib/logging/serviceLogger";
-import { toConvexError } from "../_lib/serviceErrors";
+import { toConvexError, unauthenticatedError } from "../_lib/serviceErrors";
 import { AudioTranscriptionService } from "../_services/extraction/AudioTranscriptionService";
 import { getAuthUserId } from "../auth";
 
@@ -32,7 +32,7 @@ export const transcribeChatAudio = action({
 
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthenticated");
+      throw unauthenticatedError();
     }
 
     // Verify the user can read the notebook. Kept outside the cleanup below so a caller

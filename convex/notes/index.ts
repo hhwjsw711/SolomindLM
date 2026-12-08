@@ -29,6 +29,8 @@ export const list = query({
     // Optional: Filter by table name (e.g. "reports", "notes")
     types: v.optional(v.array(v.string())),
   },
+  // Polymorphic list rows spanning 9 studio/note tables stored in studioItems.row.
+  returns: v.array(v.any()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -108,6 +110,8 @@ export const get = query({
       v.id("notes")
     ),
   },
+  // Polymorphic document across 9 studio/note tables plus discriminant `_type`.
+  returns: v.union(v.any(), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;

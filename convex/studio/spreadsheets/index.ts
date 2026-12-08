@@ -3,11 +3,12 @@ import { internal } from "../../_generated/api";
 import { internalQuery, query } from "../../_generated/server";
 import { InputValidationError } from "../../_lib/errors";
 import { assertCanEditNotebook, assertCanReadNotebook } from "../../_lib/notebookAccess";
-import { toConvexError } from "../../_lib/serviceErrors";
+import { notFoundError, toConvexError, unauthenticatedError } from "../../_lib/serviceErrors";
 import * as Spreadsheets from "../../_model/spreadsheets";
 import { parseCsvDetailed } from "../../_shared/csv.helpers";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+import schema from "../../schema";
 
 /** Largest CSV, in UTF-8 bytes, that `update` will store. */
 export const SPREADSHEET_MAX_BYTES = 512 * 1024;
@@ -38,6 +39,7 @@ function assertValidSpreadsheetCsv(data: string): void {
 
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(schema.doc("spreadsheets")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -48,6 +50,7 @@ export const list = query({
 
 export const get = query({
   args: { id: v.id("spreadsheets") },
+  returns: v.union(schema.doc("spreadsheets"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -78,9 +81,10 @@ export const create = mutation({
     title: v.string(),
     metadata: v.optional(v.any()),
   },
+  returns: schema.doc("spreadsheets"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     await assertCanEditNotebook(ctx, args.notebookId, userId);
     return await Spreadsheets.createSpreadsheetAndFetch(ctx, {
       userId,
@@ -97,11 +101,12 @@ export const update = mutation({
     title: v.optional(v.string()),
     data: v.optional(v.string()),
   },
+  returns: v.union(schema.doc("spreadsheets"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const existing = await Spreadsheets.getSpreadsheet(ctx, args.id);
-    if (!existing) throw new Error("Spreadsheet not found");
+    if (!existing) throw notFoundError("Spreadsheet not found");
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
 
     const updates: Spreadsheets.SpreadsheetUpdate = {};
@@ -121,11 +126,12 @@ export const update = mutation({
 
 export const remove = mutation({
   args: { id: v.id("spreadsheets") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const spreadsheet = await Spreadsheets.getSpreadsheet(ctx, args.id);
-    if (!spreadsheet) throw new Error("Spreadsheet not found");
+    if (!spreadsheet) throw notFoundError("Spreadsheet not found");
     await assertCanEditNotebook(ctx, spreadsheet.notebookId, userId);
     await Spreadsheets.deleteSpreadsheet(ctx, args.id);
     return { message: "Spreadsheet deleted successfully" };
@@ -134,13 +140,15 @@ export const remove = mutation({
 
 export const deleteSpreadsheet = mutation({
   args: { spreadsheetId: v.id("spreadsheets") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
     const spreadsheet = await Spreadsheets.getSpreadsheet(ctx, args.spreadsheetId);
-    if (!spreadsheet) throw new Error("Spreadsheet not found or access denied");
+    if (!spreadsheet) throw notFoundError("Spreadsheet not found or access denied");
     await assertCanEditNotebook(ctx, spreadsheet.notebookId, userId);
     await Spreadsheets.deleteSpreadsheet(ctx, args.spreadsheetId);
+    return null;
   },
 });
 

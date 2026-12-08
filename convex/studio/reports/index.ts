@@ -6,9 +6,22 @@ import {
   assertCanReadNotebook,
   canReadNotebook,
 } from "../../_lib/notebookAccess";
+import { notFoundError, unauthenticatedError } from "../../_lib/serviceErrors";
 import * as Reports from "../../_model/reports";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+
+const reportDtoValidator = v.object({
+  id: v.id("reports"),
+  notebookId: v.id("notebooks"),
+  title: v.string(),
+  content: v.optional(v.any()),
+  reportType: v.optional(v.string()),
+  status: v.string(),
+  metadata: v.optional(v.any()),
+  createdAt: v.number(),
+  updatedAt: v.number(),
+});
 
 function toReportDTO(report: Doc<"reports">) {
   return {
@@ -39,6 +52,7 @@ export const getInternal = internalQuery({
  */
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(reportDtoValidator),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -54,6 +68,7 @@ export const list = query({
  */
 export const get = query({
   args: { id: v.id("reports") },
+  returns: v.union(reportDtoValidator, v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -85,9 +100,10 @@ export const create = mutation({
     content: v.optional(v.any()),
     metadata: v.optional(v.any()),
   },
+  returns: reportDtoValidator,
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -141,15 +157,16 @@ export const update = mutation({
     content: v.optional(v.any()),
     metadata: v.optional(v.any()),
   },
+  returns: reportDtoValidator,
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, ...updates } = args;
 
     const existing = await Reports.getReport(ctx, id);
     if (!existing) {
-      throw new Error("Report not found");
+      throw notFoundError("Report not found");
     }
 
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
@@ -157,7 +174,7 @@ export const update = mutation({
     await Reports.updateReport(ctx, id, updates);
 
     const report = await Reports.getReport(ctx, id);
-    if (!report) throw new Error("Report not found");
+    if (!report) throw notFoundError("Report not found");
     return toReportDTO(report);
   },
 });
@@ -167,13 +184,14 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("reports") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const report = await Reports.getReport(ctx, args.id);
     if (!report) {
-      throw new Error("Report not found");
+      throw notFoundError("Report not found");
     }
 
     await assertCanEditNotebook(ctx, report.notebookId, userId);

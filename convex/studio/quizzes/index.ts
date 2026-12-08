@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalQuery, query } from "../../_generated/server";
 import { InputValidationError } from "../../_lib/errors";
 import { assertCanEditNotebook, getNotebookAccess } from "../../_lib/notebookAccess";
-import { toConvexError } from "../../_lib/serviceErrors";
+import { notFoundError, toConvexError, unauthenticatedError } from "../../_lib/serviceErrors";
 import { withQuizAnswer } from "../../_model/practiceProgress";
 import * as Quizzes from "../../_model/quizzes";
 import {
@@ -13,6 +13,7 @@ import {
 } from "../../_model/studioProgress";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+import schema from "../../schema";
 import { deletePracticeProgress } from "../practice";
 
 /**
@@ -20,6 +21,7 @@ import { deletePracticeProgress } from "../practice";
  */
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(schema.doc("quizzes")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -39,6 +41,7 @@ export const list = query({
  */
 export const get = query({
   args: { id: v.id("quizzes") },
+  returns: v.union(schema.doc("quizzes"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -66,9 +69,10 @@ export const create = mutation({
     questionsData: v.optional(v.array(v.any())),
     metadata: v.optional(v.any()),
   },
+  returns: schema.doc("quizzes"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -127,9 +131,10 @@ export const update = mutation({
     questionsData: v.optional(v.array(v.any())),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(schema.doc("quizzes"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, ...rest } = args;
     const metadata = rest.metadata;
@@ -137,7 +142,7 @@ export const update = mutation({
 
     const existing = await Quizzes.getQuiz(ctx, id);
     if (!existing) {
-      throw new Error("Quiz not found");
+      throw notFoundError("Quiz not found");
     }
 
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
@@ -158,13 +163,14 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("quizzes") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const quiz = await Quizzes.getQuiz(ctx, args.id);
     if (!quiz) {
-      throw new Error("Quiz not found");
+      throw notFoundError("Quiz not found");
     }
 
     await assertCanEditNotebook(ctx, quiz.notebookId, userId);
@@ -240,13 +246,14 @@ export const submitAnswer = mutation({
     questionIndex: v.number(),
     selectedOption: v.number(),
   },
+  returns: v.union(schema.doc("quizzes"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const quiz = await Quizzes.getQuiz(ctx, args.id);
     if (!quiz) {
-      throw new Error("Quiz not found");
+      throw notFoundError("Quiz not found");
     }
 
     const target = await getPracticeTarget(ctx, quiz.notebookId, userId);

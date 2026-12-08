@@ -3,6 +3,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { checkSourceLimit } from "../_lib/limits";
 import { assertCanEditNotebook } from "../_lib/notebookAccess";
+import { badRequestError, unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
 import { deriveFulltextStatus, primaryLinkUrlForPaper } from "./paperRecord";
@@ -38,12 +39,12 @@ export const bulkUpload = mutation({
   }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
     if (args.papers.length > MAX_PAPERS) {
-      throw new Error(`Cannot import more than ${MAX_PAPERS} papers at once`);
+      throw badRequestError(`Cannot import more than ${MAX_PAPERS} papers at once`, "papers");
     }
 
     // Get existing papers for deduplication

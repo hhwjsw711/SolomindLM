@@ -7,13 +7,16 @@ import {
   assertCanReadNotebook,
   canReadNotebook,
 } from "../../_lib/notebookAccess";
+import { badRequestError, notFoundError, unauthenticatedError } from "../../_lib/serviceErrors";
 import * as Infographics from "../../_model/infographics";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+import schema from "../../schema";
 
 // List, get, create, update, remove use model functions
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(schema.doc("infographics")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -24,6 +27,7 @@ export const list = query({
 
 export const get = query({
   args: { id: v.id("infographics") },
+  returns: v.union(schema.doc("infographics"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -62,9 +66,10 @@ export const create = mutation({
     title: v.string(),
     metadata: v.optional(v.any()),
   },
+  returns: schema.doc("infographics"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     await assertCanEditNotebook(ctx, args.notebookId, userId);
     return await Infographics.createInfographicAndFetch(ctx, {
       userId,
@@ -82,12 +87,13 @@ export const update = mutation({
     data: v.optional(v.any()),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(schema.doc("infographics"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const { id, ...updates } = args;
     const existing = await Infographics.getInfographic(ctx, id);
-    if (!existing) throw new Error("Infographic not found");
+    if (!existing) throw notFoundError("Infographic not found");
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
     await Infographics.updateInfographic(ctx, id, updates);
     return await Infographics.getInfographic(ctx, id);
@@ -96,11 +102,12 @@ export const update = mutation({
 
 export const remove = mutation({
   args: { id: v.id("infographics") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const infographic = await Infographics.getInfographic(ctx, args.id);
-    if (!infographic) throw new Error("Infographic not found");
+    if (!infographic) throw notFoundError("Infographic not found");
     await assertCanEditNotebook(ctx, infographic.notebookId, userId);
     await Infographics.deleteInfographic(ctx, args.id);
     return { message: "Infographic deleted successfully" };
@@ -121,15 +128,17 @@ export const generateInfographic = mutation({
       v.union(v.literal("concise"), v.literal("standard"), v.literal("detailed"))
     ),
   },
+  returns: v.id("infographics"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
     await checkDailyLimit(ctx, userId, "infographic");
     const { notebookId, documentIds, title, customPrompt, orientation, visualStyle, detailLevel } =
       args;
     if (documentIds.length === 0) {
-      throw new Error(
-        "Please select at least one source. Content generation uses only your selected sources."
+      throw badRequestError(
+        "Please select at least one source. Content generation uses only your selected sources.",
+        "documentIds"
       );
     }
     await assertCanEditNotebook(ctx, notebookId, userId);

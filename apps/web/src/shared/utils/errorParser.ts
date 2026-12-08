@@ -392,10 +392,35 @@ type ParsedInputValidationError = {
   detail?: string;
 };
 
+type EndpointErrorCode =
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "BAD_REQUEST"
+  | "CONFLICT"
+  | "INTERNAL_ERROR";
+
+const ENDPOINT_ERROR_CODES: readonly EndpointErrorCode[] = [
+  "UNAUTHENTICATED",
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "BAD_REQUEST",
+  "CONFLICT",
+  "INTERNAL_ERROR",
+];
+
+type ParsedEndpointError = {
+  kind: "endpoint";
+  code: EndpointErrorCode;
+  message: string;
+  field?: string;
+};
+
 export type ParsedServiceError =
   | ParsedExternalServiceError
   | ParsedStorageError
-  | ParsedInputValidationError;
+  | ParsedInputValidationError
+  | ParsedEndpointError;
 
 function convexErrorDataObject(error: unknown): Record<string, unknown> | null {
   if (error instanceof ConvexError) {
@@ -450,6 +475,18 @@ export function parseServiceError(error: unknown): ParsedServiceError | null {
       detail: typeof o.detail === "string" ? o.detail : undefined,
     };
   }
+  if (
+    typeof o.code === "string" &&
+    ENDPOINT_ERROR_CODES.includes(o.code as EndpointErrorCode) &&
+    typeof o.message === "string"
+  ) {
+    return {
+      kind: "endpoint",
+      code: o.code as EndpointErrorCode,
+      message: o.message,
+      field: typeof o.field === "string" ? o.field : undefined,
+    };
+  }
   return null;
 }
 
@@ -464,6 +501,8 @@ export function getServiceErrorMessage(parsed: ParsedServiceError): string {
       return parsed.detail || `Storage ${parsed.operation} failed.`;
     case "input_validation":
       return parsed.detail || "Invalid input.";
+    case "endpoint":
+      return parsed.message;
     default:
       return "Something went wrong.";
   }

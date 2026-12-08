@@ -19,7 +19,14 @@ import {
   getNotebookAccess,
 } from "../../_lib/notebookAccess";
 import { resolveSmartModel } from "../../_lib/resolveSmartModel.js";
-import { toConvexError } from "../../_lib/serviceErrors";
+import {
+  badRequestError,
+  conflictError,
+  forbiddenError,
+  notFoundError,
+  toConvexError,
+  unauthenticatedError,
+} from "../../_lib/serviceErrors";
 import {
   getChatLinkedLiteratureArtifactIds,
   isChatLiteratureReport,
@@ -114,7 +121,7 @@ export async function confirmLiteratureReviewColumnsForSession(
   confirmedColumns: ConfirmedColumn[]
 ): Promise<void> {
   if (!session.workflowId) {
-    throw new Error(`Session ${session._id} does not have an associated workflowId`);
+    throw conflictError(`Session ${session._id} does not have an associated workflowId`);
   }
   await ctx.db.patch(session._id, {
     confirmedColumns,
@@ -149,15 +156,15 @@ export const confirmLiteratureReviewColumns = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const session = await ctx.db.get(args.sessionId);
     if (!session) {
-      throw new Error(`Literature review session not found: ${args.sessionId}`);
+      throw notFoundError(`Literature review session not found: ${args.sessionId}`);
     }
 
     if (session.userId !== userId) {
-      throw new Error("Not authorized to update this literature review session");
+      throw forbiddenError("Not authorized to update this literature review session");
     }
 
     await assertCanEditNotebook(ctx, session.notebookId, userId);
@@ -266,7 +273,7 @@ export async function startLiteratureReviewRun(
   if (args.conversationId) {
     const existing = await getConversationIfReadable(ctx, args.conversationId, userId);
     if (!existing || existing.notebookId !== args.notebookId) {
-      throw new Error("Invalid conversation for this notebook");
+      throw badRequestError("Invalid conversation for this notebook", "conversationId");
     }
     conversationId = existing._id;
   } else {
@@ -384,7 +391,7 @@ export const startLiteratureReview = mutation({
   }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -423,21 +430,21 @@ export const retryLiteratureReview = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const session = await ctx.db.get(args.sessionId);
     if (!session) {
-      throw new Error(`Literature review session not found: ${args.sessionId}`);
+      throw notFoundError(`Literature review session not found: ${args.sessionId}`);
     }
 
     if (session.userId !== userId) {
-      throw new Error("Not authorized to retry this literature review session");
+      throw forbiddenError("Not authorized to retry this literature review session");
     }
 
     await assertCanEditNotebook(ctx, session.notebookId, userId);
 
     if (!session.workflowId) {
-      throw new Error(`Session ${args.sessionId} does not have an associated workflowId`);
+      throw conflictError(`Session ${args.sessionId} does not have an associated workflowId`);
     }
 
     // Map step names to action references for restart()
@@ -475,7 +482,7 @@ export const retryLiteratureReview = mutation({
         ? internal.literatureReview.workflowSteps.loadNotebookPapers
         : stepMap[fromStep];
     if (!fromAction) {
-      throw new Error(`Invalid fromStep: ${fromStep}`);
+      throw badRequestError(`Invalid fromStep: ${fromStep}`, "fromStep");
     }
 
     // Retries reuse the run they belong to (a failed run is retried, not charged
@@ -780,11 +787,12 @@ export const saveLiteratureReportAsStudioReport = mutation({
   returns: v.id("reports"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const report = await ctx.db.get(args.reportId);
-    if (!report) throw new Error("Literature report not found");
-    if (report.userId !== userId) throw new Error("Not authorized to save this literature report");
+    if (!report) throw notFoundError("Literature report not found");
+    if (report.userId !== userId)
+      throw forbiddenError("Not authorized to save this literature report");
 
     await assertCanEditNotebook(ctx, report.notebookId, userId);
 
@@ -830,11 +838,12 @@ export const saveLiteratureTableAsStudioSpreadsheet = mutation({
   returns: v.id("spreadsheets"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const table = await ctx.db.get(args.tableId);
-    if (!table) throw new Error("Literature table not found");
-    if (table.userId !== userId) throw new Error("Not authorized to save this literature table");
+    if (!table) throw notFoundError("Literature table not found");
+    if (table.userId !== userId)
+      throw forbiddenError("Not authorized to save this literature table");
 
     await assertCanEditNotebook(ctx, table.notebookId, userId);
 

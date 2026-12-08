@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query } from "../_generated/server";
 import { assertCanReadNotebook } from "../_lib/notebookAccess";
+import { unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 
 export const getExistingPapers = query({
@@ -14,7 +15,7 @@ export const getExistingPapers = query({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthenticated");
+      throw unauthenticatedError();
     }
 
     await assertCanReadNotebook(ctx, args.notebookId, userId);

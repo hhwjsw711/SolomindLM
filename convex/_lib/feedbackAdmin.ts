@@ -1,6 +1,7 @@
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { env } from "./env";
+import { forbiddenError } from "./serviceErrors";
 
 /** Split "a@x.com, b@y.com" into a trimmed, lowercased, blank-free list. */
 export function parseAdminEmails(raw: string): string[] {
@@ -26,6 +27,6 @@ export async function assertFeedbackAdmin(
 ): Promise<void> {
   const user = await ctx.db.get(userId);
   if (!isFeedbackAdminEmail(user?.email ?? undefined)) {
-    throw new Error("Not authorized: feedback admin only");
+    throw forbiddenError("Not authorized: feedback admin only");
   }
 }

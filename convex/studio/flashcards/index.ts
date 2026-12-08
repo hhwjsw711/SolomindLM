@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalQuery, query } from "../../_generated/server";
 import { InputValidationError } from "../../_lib/errors";
 import { assertCanEditNotebook, getNotebookAccess } from "../../_lib/notebookAccess";
-import { toConvexError } from "../../_lib/serviceErrors";
+import { notFoundError, toConvexError, unauthenticatedError } from "../../_lib/serviceErrors";
 import * as Flashcards from "../../_model/flashcards";
 import {
   savedCardProficiency,
@@ -17,6 +17,7 @@ import {
 } from "../../_model/studioProgress";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+import schema from "../../schema";
 import { deletePracticeProgress } from "../practice";
 
 /** Refuses a card index that isn't a whole number naming one of the deck's cards. */
@@ -46,6 +47,7 @@ export const getInternal = internalQuery({
  */
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(schema.doc("flashcards")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -65,6 +67,7 @@ export const list = query({
  */
 export const get = query({
   args: { id: v.id("flashcards") },
+  returns: v.union(schema.doc("flashcards"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -94,9 +97,10 @@ export const create = mutation({
     cardsData: v.optional(v.array(v.any())),
     metadata: v.optional(v.any()),
   },
+  returns: schema.doc("flashcards"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -145,9 +149,10 @@ export const update = mutation({
     cardsData: v.optional(v.array(v.any())),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(schema.doc("flashcards"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, ...rest } = args;
     const metadata = rest.metadata;
@@ -155,7 +160,7 @@ export const update = mutation({
 
     const existing = await Flashcards.getFlashcard(ctx, id);
     if (!existing) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
@@ -176,13 +181,14 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("flashcards") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const flashcard = await Flashcards.getFlashcard(ctx, args.id);
     if (!flashcard) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     await assertCanEditNotebook(ctx, flashcard.notebookId, userId);
@@ -243,13 +249,14 @@ export const submitCardReview = mutation({
     cardIndex: v.number(),
     rating: v.union(v.literal("again"), v.literal("hard"), v.literal("good"), v.literal("easy")),
   },
+  returns: v.union(schema.doc("flashcards"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const flashcard = await Flashcards.getFlashcard(ctx, args.id);
     if (!flashcard) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     const target = await getPracticeTarget(ctx, flashcard.notebookId, userId);
@@ -319,13 +326,14 @@ export const updateCard = mutation({
     front: v.optional(v.string()),
     back: v.optional(v.string()),
   },
+  returns: v.union(schema.doc("flashcards"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const flashcard = await Flashcards.getFlashcard(ctx, args.id);
     if (!flashcard) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     await assertCanEditNotebook(ctx, flashcard.notebookId, userId);
@@ -370,13 +378,14 @@ export const addCard = mutation({
       )
     ),
   },
+  returns: v.union(schema.doc("flashcards"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const flashcard = await Flashcards.getFlashcard(ctx, args.id);
     if (!flashcard) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     await assertCanEditNotebook(ctx, flashcard.notebookId, userId);
@@ -416,13 +425,14 @@ export const deleteCard = mutation({
     id: v.id("flashcards"),
     cardIndex: v.number(),
   },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const flashcard = await Flashcards.getFlashcard(ctx, args.id);
     if (!flashcard) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     await assertCanEditNotebook(ctx, flashcard.notebookId, userId);
@@ -473,7 +483,7 @@ export const getDueCards = query({
 
     const flashcard = await Flashcards.getFlashcard(ctx, args.id);
     if (!flashcard) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     const access = await getNotebookAccess(ctx, flashcard.notebookId, userId);
@@ -502,13 +512,14 @@ export const updatePreferences = mutation({
     id: v.id("flashcards"),
     showMastered: v.optional(v.boolean()),
   },
+  returns: v.union(schema.doc("flashcards"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const flashcard = await Flashcards.getFlashcard(ctx, args.id);
     if (!flashcard) {
-      throw new Error("Flashcard set not found");
+      throw notFoundError("Flashcard set not found");
     }
 
     const target = await getPracticeTarget(ctx, flashcard.notebookId, userId);

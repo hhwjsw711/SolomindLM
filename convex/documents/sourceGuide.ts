@@ -13,6 +13,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { type ActionCtx, action } from "../_generated/server";
 import { env } from "../_lib/env";
+import { conflictError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 
 /** Best-effort fixes before JSON.parse (models sometimes emit trailing commas). */
@@ -95,7 +96,7 @@ async function generateSourceGuideHandler(
 ): Promise<{ summary: string; topics: string[]; generatedAt: number } | null> {
   const userId = await getAuthUserId(ctx);
   if (!userId) {
-    throw new Error("Unauthorized");
+    throw unauthenticatedError("Unauthorized");
   }
 
   // Verify document exists and is completed
@@ -105,11 +106,11 @@ async function generateSourceGuideHandler(
   });
 
   if (!document) {
-    throw new Error("Document not found");
+    throw notFoundError("Document not found");
   }
 
   if (document.status !== "completed") {
-    throw new Error("Document content not yet extracted");
+    throw conflictError("Document content not yet extracted");
   }
 
   // Return existing if already generated
@@ -212,5 +213,13 @@ export const generateSourceGuide = action({
   args: {
     documentId: v.id("documents"),
   },
+  returns: v.union(
+    v.object({
+      summary: v.string(),
+      topics: v.array(v.string()),
+      generatedAt: v.number(),
+    }),
+    v.null()
+  ),
   handler: async (ctx, args) => generateSourceGuideHandler(ctx, args),
 });

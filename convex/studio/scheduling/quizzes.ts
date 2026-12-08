@@ -3,6 +3,11 @@
 import { v } from "convex/values";
 import { internal } from "../../_generated/api";
 import { action } from "../../_generated/server";
+import {
+  badRequestError,
+  internalServerError,
+  unauthenticatedError,
+} from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
 
 interface ScheduleQuizResult {
@@ -19,9 +24,18 @@ export const scheduleQuiz = action({
     difficulty: v.optional(v.string()),
     focus: v.optional(v.string()),
   },
+  returns: v.object({
+    quizId: v.string(),
+    status: v.string(),
+    quiz: v.object({
+      _id: v.string(),
+      title: v.string(),
+      status: v.string(),
+    }),
+  }),
   handler: async (ctx, args): Promise<ScheduleQuizResult> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await ctx.runMutation(internal._lib.limits.checkDailyLimitInternal, {
       userId,
@@ -30,8 +44,9 @@ export const scheduleQuiz = action({
 
     const documentIds = args.documentIds ?? [];
     if (documentIds.length === 0) {
-      throw new Error(
-        "Please select at least one source. Content generation uses only your selected sources."
+      throw badRequestError(
+        "Please select at least one source. Content generation uses only your selected sources.",
+        "documentIds"
       );
     }
 
@@ -47,7 +62,7 @@ export const scheduleQuiz = action({
       },
     });
     if (!quiz) {
-      throw new Error("Failed to create quiz");
+      throw internalServerError("Failed to create quiz");
     }
     const quizId = quiz._id;
 

@@ -114,7 +114,7 @@ describe("repository architectural invariants", () => {
   it("enforces a returns validator ratchet on public Convex functions (no new unvalidated returns)", () => {
     // Baseline locked after blinded ablation eval showed 7/9 replicates omitted `returns:`
     // despite prose guidelines. Lower this ceiling as legacy functions add `returns:`.
-    const LEGACY_MISSING_RETURNS_CEILING = 153;
+    const LEGACY_MISSING_RETURNS_CEILING = 19;
     const convexFiles = walkFiles(
       path.join(REPO_ROOT, "convex"),
       (f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".d.ts")
@@ -141,7 +141,7 @@ describe("repository architectural invariants", () => {
     // Baseline locked after blinded ablation eval showed 9/9 replicates copied legacy
     // `throw new Error(...)` instead of ConvexError / toConvexError(InputValidationError).
     // Lower this ceiling as legacy endpoints migrate to structured errors.
-    const LEGACY_RAW_THROW_CEILING = 414;
+    const LEGACY_RAW_THROW_CEILING = 158;
     const convexRoot = path.join(REPO_ROOT, "convex");
     const publicFiles = walkFiles(
       convexRoot,

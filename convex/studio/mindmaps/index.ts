@@ -7,15 +7,18 @@ import {
   assertCanReadNotebook,
   canReadNotebook,
 } from "../../_lib/notebookAccess";
+import { badRequestError, notFoundError, unauthenticatedError } from "../../_lib/serviceErrors";
 import * as Mindmaps from "../../_model/mindmaps";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+import schema from "../../schema";
 
 /**
  * List all mindmaps for a notebook
  */
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(schema.doc("mindmaps")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -30,6 +33,7 @@ export const list = query({
  */
 export const get = query({
   args: { id: v.id("mindmaps") },
+  returns: v.union(schema.doc("mindmaps"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -69,9 +73,10 @@ export const create = mutation({
     title: v.string(),
     metadata: v.optional(v.any()),
   },
+  returns: schema.doc("mindmaps"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -95,15 +100,16 @@ export const update = mutation({
     data: v.optional(v.any()),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(schema.doc("mindmaps"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, ...updates } = args;
 
     const existing = await Mindmaps.getMindmap(ctx, id);
     if (!existing) {
-      throw new Error("Mindmap not found");
+      throw notFoundError("Mindmap not found");
     }
 
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
@@ -119,13 +125,14 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("mindmaps") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const mindmap = await Mindmaps.getMindmap(ctx, args.id);
     if (!mindmap) {
-      throw new Error("Mindmap not found");
+      throw notFoundError("Mindmap not found");
     }
 
     await assertCanEditNotebook(ctx, mindmap.notebookId, userId);
@@ -147,15 +154,17 @@ export const generateMindMap = mutation({
     /** Steers which sources are read and how the map is organized. */
     customPrompt: v.optional(v.string()),
   },
+  returns: v.id("mindmaps"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
 
     const { notebookId, documentIds, title } = args;
     const customPrompt = args.customPrompt?.trim() || undefined;
     if (documentIds.length === 0) {
-      throw new Error(
-        "Please select at least one source. Content generation uses only your selected sources."
+      throw badRequestError(
+        "Please select at least one source. Content generation uses only your selected sources.",
+        "documentIds"
       );
     }
 
@@ -192,18 +201,20 @@ export const deleteMindMap = mutation({
   args: {
     mindmapId: v.id("mindmaps"),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
 
     const mindmap = await Mindmaps.getMindmap(ctx, args.mindmapId);
     if (!mindmap) {
-      throw new Error("Mindmap not found or access denied");
+      throw notFoundError("Mindmap not found or access denied");
     }
 
     await assertCanEditNotebook(ctx, mindmap.notebookId, userId);
 
     await Mindmaps.deleteMindmap(ctx, args.mindmapId);
+    return null;
   },
 });
 

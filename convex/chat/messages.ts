@@ -1,4 +1,4 @@
-import { paginationOptsValidator } from "convex/server";
+import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
@@ -6,9 +6,11 @@ import { internalAction, type QueryCtx, query } from "../_generated/server";
 import { assertCanEditConversation, getConversationIfReadable } from "../_lib/conversationAccess";
 import { assertCanReadNotebook, getNotebookAccess } from "../_lib/notebookAccess";
 import { MAX_MESSAGES_PER_CONVERSATION } from "../_lib/queryCaps";
+import { internalServerError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import * as ConvModel from "../_model/conversations";
 import { getAuthUserId } from "../auth";
 import { internalMutation, mutation } from "../functions";
+import schema from "../schema";
 
 const conversationArgs = {
   notebookId: v.id("notebooks"),
@@ -40,6 +42,7 @@ async function resolveReadableConversation(
  */
 export const listPage = query({
   args: { ...conversationArgs, paginationOpts: paginationOptsValidator },
+  returns: paginationResultValidator(schema.doc("messages")),
   handler: async (ctx, args) => {
     const conversation = await resolveReadableConversation(ctx, args);
     if (!conversation) return { page: [], isDone: true, continueCursor: "" };
@@ -75,7 +78,7 @@ export const generationState = query({
 export const listByNotebook = query({
   args: conversationArgs,
   returns: v.object({
-    messages: v.array(v.any()),
+    messages: v.array(schema.doc("messages")),
     chatGenerating: v.boolean(),
     chatGenerationStartedAt: v.union(v.null(), v.number()),
   }),
@@ -105,9 +108,10 @@ export const createConversation = mutation({
     notebookId: v.id("notebooks"),
     title: v.optional(v.string()),
   },
+  returns: v.union(schema.doc("conversations"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { notebook, access } = await assertCanReadNotebook(ctx, args.notebookId, userId);
 
@@ -147,9 +151,10 @@ export const sendMessage = mutation({
     role: v.union(v.literal("user"), v.literal("assistant"), v.literal("system")),
     references: v.optional(v.array(v.any())),
   },
+  returns: v.union(schema.doc("messages"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { access } = await assertCanReadNotebook(ctx, args.notebookId, userId);
 
@@ -171,7 +176,7 @@ export const sendMessage = mutation({
     }
 
     if (!conversation) {
-      throw new Error("Failed to create conversation");
+      throw internalServerError("Failed to create conversation");
     }
 
     // Insert the message
@@ -203,9 +208,14 @@ export const sendMessageOptimistic = mutation({
     documentIds: v.optional(v.array(v.string())),
     conversationId: v.optional(v.id("conversations")),
   },
+  returns: v.object({
+    messageId: v.id("messages"),
+    conversationId: v.id("conversations"),
+    tempMessageId: v.id("messages"),
+  }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { access } = await assertCanReadNotebook(ctx, args.notebookId, userId);
 
@@ -219,7 +229,7 @@ export const sendMessageOptimistic = mutation({
     if (args.conversationId) {
       const c = await getConversationIfReadable(ctx, args.conversationId, userId);
       if (!c || c.notebookId !== args.notebookId) {
-        throw new Error("Conversation not found");
+        throw notFoundError("Conversation not found");
       }
       conversation = c;
     } else {
@@ -242,7 +252,7 @@ export const sendMessageOptimistic = mutation({
     }
 
     if (!conversation) {
-      throw new Error("Failed to create conversation");
+      throw internalServerError("Failed to create conversation");
     }
 
     // Insert the user message
@@ -295,10 +305,11 @@ export const releaseChatGeneration = mutation({
     notebookId: v.id("notebooks"),
     conversationId: v.optional(v.id("conversations")),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthenticated");
+      throw unauthenticatedError();
     }
 
     const { access } = await assertCanReadNotebook(ctx, args.notebookId, userId);
@@ -306,7 +317,7 @@ export const releaseChatGeneration = mutation({
     let conversation;
     if (args.conversationId) {
       conversation = await getConversationIfReadable(ctx, args.conversationId, userId);
-      if (!conversation || conversation.notebookId !== args.notebookId) return;
+      if (!conversation || conversation.notebookId !== args.notebookId) return null;
     } else {
       conversation = await ConvModel.getPrimaryVisibleConversation(ctx, args.notebookId, {
         userId,
@@ -315,7 +326,7 @@ export const releaseChatGeneration = mutation({
     }
 
     if (!conversation) {
-      return;
+      return null;
     }
 
     const prev = conversation.chatGenerationInFlight ?? 0;
@@ -325,7 +336,7 @@ export const releaseChatGeneration = mutation({
         chatGenerationStartedAt: undefined,
         updatedAt: Date.now(),
       });
-      return;
+      return null;
     }
     const n = prev - 1;
     const now = Date.now();
@@ -341,6 +352,7 @@ export const releaseChatGeneration = mutation({
         updatedAt: now,
       });
     }
+    return null;
   },
 });
 
@@ -353,18 +365,20 @@ export const setMessageFeedback = mutation({
     messageId: v.id("messages"),
     feedback: v.union(v.literal("up"), v.literal("down"), v.null()),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const message = await ctx.db.get(args.messageId);
-    if (!message) throw new Error("Message not found");
+    if (!message) throw notFoundError("Message not found");
 
     await assertCanEditConversation(ctx, message.conversationId, userId);
 
     await ctx.db.patch(args.messageId, {
       feedback: args.feedback ?? undefined,
     });
+    return null;
   },
 });
 
@@ -377,12 +391,13 @@ export const deleteMessagesFrom = mutation({
   args: {
     messageId: v.id("messages"),
   },
+  returns: v.object({ deleted: v.number() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const target = await ctx.db.get(args.messageId);
-    if (!target) throw new Error("Message not found");
+    if (!target) throw notFoundError("Message not found");
 
     await assertCanEditConversation(ctx, target.conversationId, userId);
 
@@ -415,9 +430,10 @@ export const clearHistory = mutation({
     notebookId: v.id("notebooks"),
     conversationId: v.optional(v.id("conversations")),
   },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { access } = await assertCanReadNotebook(ctx, args.notebookId, userId);
 
@@ -472,9 +488,10 @@ export const renameConversation = mutation({
     conversationId: v.id("conversations"),
     title: v.string(),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditConversation(ctx, args.conversationId, userId);
 
@@ -482,6 +499,7 @@ export const renameConversation = mutation({
       title: args.title,
       updatedAt: Date.now(),
     });
+    return null;
   },
 });
 

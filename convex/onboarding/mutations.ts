@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import type { MutationCtx } from "../_generated/server";
+import { conflictError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
 import { nextStepId } from "./constants";
@@ -52,7 +53,7 @@ export const advanceTourStep = mutation({
     const row = await loadRow(ctx);
     if (row.tourStatus !== "active") return null;
     if (row.currentStepId !== args.expectedCurrentStepId) {
-      throw new Error(
+      throw conflictError(
         `Step mismatch: expected ${args.expectedCurrentStepId}, got ${row.currentStepId ?? "undefined"}`
       );
     }

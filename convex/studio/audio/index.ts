@@ -3,15 +3,18 @@ import { internal } from "../../_generated/api";
 import { internalQuery, query } from "../../_generated/server";
 import { checkDailyLimit } from "../../_lib/limits";
 import { assertCanEditNotebook, assertCanReadNotebook } from "../../_lib/notebookAccess";
+import { badRequestError, notFoundError, unauthenticatedError } from "../../_lib/serviceErrors";
 import * as AudioOverviews from "../../_model/audioOverviews";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+import schema from "../../schema";
 
 /**
  * List all audio overviews for a notebook
  */
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(schema.doc("audioOverviews")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -26,6 +29,7 @@ export const list = query({
  */
 export const get = query({
   args: { id: v.id("audioOverviews") },
+  returns: v.union(schema.doc("audioOverviews"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -51,6 +55,7 @@ export const get = query({
  */
 export const resolvePlaybackUrl = query({
   args: { audioOverviewId: v.id("audioOverviews") },
+  returns: v.union(v.object({ url: v.string() }), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -81,6 +86,7 @@ export const resolvePlaybackUrl = query({
  */
 export const resolveRawAudioUrl = query({
   args: { audioUrl: v.string() },
+  returns: v.union(v.object({ url: v.string() }), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -116,9 +122,10 @@ export const create = mutation({
     title: v.string(),
     metadata: v.optional(v.any()),
   },
+  returns: schema.doc("audioOverviews"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -142,15 +149,16 @@ export const update = mutation({
     audioUrl: v.optional(v.string()),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(schema.doc("audioOverviews"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, ...updates } = args;
 
     const existing = await AudioOverviews.getAudioOverview(ctx, id);
     if (!existing) {
-      throw new Error("Audio overview not found");
+      throw notFoundError("Audio overview not found");
     }
 
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
@@ -166,13 +174,14 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("audioOverviews") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const audioOverview = await AudioOverviews.getAudioOverview(ctx, args.id);
     if (!audioOverview) {
-      throw new Error("Audio overview not found");
+      throw notFoundError("Audio overview not found");
     }
 
     await assertCanEditNotebook(ctx, audioOverview.notebookId, userId);
@@ -195,17 +204,19 @@ export const generateAudioOverview = mutation({
     length: v.optional(v.string()),
     focus: v.optional(v.string()),
   },
+  returns: v.id("audioOverviews"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
 
     // Check daily audio limit
     await checkDailyLimit(ctx, userId, "audio");
 
     const { notebookId, documentIds, title, audioType, length, focus } = args;
     if (documentIds.length === 0) {
-      throw new Error(
-        "Please select at least one source. Content generation uses only your selected sources."
+      throw badRequestError(
+        "Please select at least one source. Content generation uses only your selected sources.",
+        "documentIds"
       );
     }
 
@@ -246,15 +257,16 @@ export const updateAudioOverview = mutation({
     audioUrl: v.optional(v.string()),
     title: v.optional(v.string()),
   },
+  returns: v.id("audioOverviews"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
 
     const { audioOverviewId, transcript, audioUrl, title } = args;
 
     const audioOverview = await AudioOverviews.getAudioOverview(ctx, audioOverviewId);
     if (!audioOverview) {
-      throw new Error("Audio overview not found or access denied");
+      throw notFoundError("Audio overview not found or access denied");
     }
 
     await assertCanEditNotebook(ctx, audioOverview.notebookId, userId);
@@ -278,18 +290,20 @@ export const deleteAudioOverview = mutation({
   args: {
     audioOverviewId: v.id("audioOverviews"),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) throw unauthenticatedError("Not authenticated");
 
     const audioOverview = await AudioOverviews.getAudioOverview(ctx, args.audioOverviewId);
     if (!audioOverview) {
-      throw new Error("Audio overview not found or access denied");
+      throw notFoundError("Audio overview not found or access denied");
     }
 
     await assertCanEditNotebook(ctx, audioOverview.notebookId, userId);
 
     await AudioOverviews.deleteAudioOverview(ctx, args.audioOverviewId);
+    return null;
   },
 });
 

@@ -3,6 +3,7 @@ import { internal } from "../_generated/api";
 import { internalQuery, query } from "../_generated/server";
 import { assertCanEditConversation, assertCanReadConversation } from "../_lib/conversationAccess";
 import { getNotebookAccess } from "../_lib/notebookAccess";
+import { forbiddenError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import * as ConvModel from "../_model/conversations";
 import { getAuthUserId } from "../auth";
 import { internalMutation, mutation } from "../functions";
@@ -19,7 +20,7 @@ export const ensureConversation = internalMutation({
   handler: async (ctx, args) => {
     const access = await getNotebookAccess(ctx, args.notebookId, args.userId);
     if (!access) {
-      throw new Error("Access denied");
+      throw forbiddenError("Access denied");
     }
     const requester = { userId: args.userId, access };
 
@@ -192,7 +193,7 @@ export const addMessage = internalMutation({
     // Validate conversation exists
     const conversation = await ctx.db.get(args.conversationId);
     if (!conversation) {
-      throw new Error("Conversation not found");
+      throw notFoundError("Conversation not found");
     }
 
     const messageId = await ctx.db.insert("messages", {
@@ -285,9 +286,10 @@ export const persistAssistantFromStream = internalMutation({
  */
 export const remove = mutation({
   args: { conversationId: v.id("conversations") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditConversation(ctx, args.conversationId, userId);
 

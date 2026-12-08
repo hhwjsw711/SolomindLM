@@ -1,7 +1,35 @@
 import { v } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import { query } from "../_generated/server";
+import { notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import * as Folders from "../_model/folders";
+
+const folderDtoValidator = v.object({
+  id: v.id("folders"),
+  name: v.string(),
+  description: v.optional(v.string()),
+  color: v.string(),
+  icon: v.string(),
+  notebookCount: v.number(),
+  created_at: v.number(),
+  updated_at: v.number(),
+});
+
+const folderNotebookDtoValidator = v.object({
+  id: v.id("notebooks"),
+  title: v.string(),
+  date: v.string(),
+  sourceCount: v.number(),
+  coverColor: v.string(),
+  icon: v.string(),
+  isFeatured: v.boolean(),
+  isPublic: v.boolean(),
+  access: v.literal("owner"),
+  folderId: v.optional(v.id("folders")),
+  created_at: v.number(),
+  updated_at: v.number(),
+});
+
 import * as Notebooks from "../_model/notebooks";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
@@ -31,6 +59,7 @@ function toFolderDTO(
  */
 export const list = query({
   args: {},
+  returns: v.array(folderDtoValidator),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -54,6 +83,7 @@ export const list = query({
  */
 export const get = query({
   args: { id: v.id("folders") },
+  returns: v.union(folderDtoValidator, v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -71,6 +101,7 @@ export const get = query({
  */
 export const getNotebooks = query({
   args: { folderId: v.id("folders") },
+  returns: v.array(folderNotebookDtoValidator),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -121,9 +152,10 @@ export const create = mutation({
     color: v.optional(v.string()),
     icon: v.optional(v.string()),
   },
+  returns: folderDtoValidator,
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const folderId = await Folders.createFolder(ctx, {
       userId,
@@ -158,23 +190,24 @@ export const update = mutation({
     color: v.optional(v.string()),
     icon: v.optional(v.string()),
   },
+  returns: folderDtoValidator,
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, ...updates } = args;
 
     // Verify ownership
     const existing = await Folders.getFolder(ctx, id);
     if (!existing || existing.userId !== userId) {
-      throw new Error("Folder not found");
+      throw notFoundError("Folder not found");
     }
 
     await Folders.updateFolder(ctx, id, updates);
 
     // Get updated folder and notebook count
     const updated = await Folders.getFolder(ctx, id);
-    if (!updated) throw new Error("Folder not found");
+    if (!updated) throw notFoundError("Folder not found");
 
     const notebookCount = await Folders.getNotebookCountByFolder(ctx, id);
     return toFolderDTO(updated, notebookCount);
@@ -186,14 +219,15 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("folders") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     // Verify ownership
     const existing = await Folders.getFolder(ctx, args.id);
     if (!existing || existing.userId !== userId) {
-      throw new Error("Folder not found");
+      throw notFoundError("Folder not found");
     }
 
     // Unlink notebooks from folder

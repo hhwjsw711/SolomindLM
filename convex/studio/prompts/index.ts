@@ -1,9 +1,16 @@
-import { paginationOptsValidator } from "convex/server";
+import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { v } from "convex/values";
 import { query } from "../../_generated/server";
 import { assertCanEditNotebook } from "../../_lib/notebookAccess";
+import {
+  badRequestError,
+  conflictError,
+  notFoundError,
+  unauthenticatedError,
+} from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
 import { mutation } from "../../functions";
+import schema from "../../schema";
 import {
   PROMPT_DESCRIPTION_MAX_LENGTH,
   PROMPT_REPORT_AUTO_HIDE_THRESHOLD,
@@ -31,6 +38,7 @@ export const listPublicPrompts = query({
     query: v.optional(v.string()),
     paginationOpts: paginationOptsValidator,
   },
+  returns: paginationResultValidator(schema.doc("studioPrompts")),
   handler: async (ctx, args) => {
     const sortBy = args.sortBy ?? "saves";
     const query = args.query?.trim();
@@ -90,9 +98,10 @@ export const listMyPrompts = query({
     studioTool: v.optional(studioToolValidator),
     paginationOpts: paginationOptsValidator,
   },
+  returns: paginationResultValidator(schema.doc("studioPrompts")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) return { page: [], isDone: true, continueCursor: null };
+    if (!userId) return { page: [], isDone: true, continueCursor: "" };
 
     if (args.studioTool) {
       return await ctx.db
@@ -115,6 +124,7 @@ export const listMyPrompts = query({
 /** Get a single prompt (enforces visibility or ownership). */
 export const getPrompt = query({
   args: { promptId: v.id("studioPrompts") },
+  returns: v.union(schema.doc("studioPrompts"), v.null()),
   handler: async (ctx, args) => {
     const prompt = await ctx.db.get(args.promptId);
     if (!prompt) return null;
@@ -134,6 +144,7 @@ export const getPrompt = query({
 /** Check whether the current user has already saved a given public prompt. */
 export const hasSavedPrompt = query({
   args: { publicPromptId: v.id("studioPrompts") },
+  returns: v.boolean(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return false;
@@ -151,6 +162,7 @@ export const hasSavedPrompt = query({
 /** Get the current user's rating for a public prompt (if any). */
 export const getMyRating = query({
   args: { publicPromptId: v.id("studioPrompts") },
+  returns: v.union(v.number(), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -176,18 +188,25 @@ export const createPrompt = mutation({
     studioTool: studioToolValidator,
     notebookId: v.optional(v.id("notebooks")),
   },
+  returns: v.id("studioPrompts"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
-    if (!args.title.trim()) throw new Error("Title is required");
+    if (!args.title.trim()) throw badRequestError("Title is required", "title");
     if (args.title.length > PROMPT_TITLE_MAX_LENGTH)
-      throw new Error(`Title must be ≤${PROMPT_TITLE_MAX_LENGTH} characters`);
-    if (!args.promptText.trim()) throw new Error("Prompt text is required");
+      throw badRequestError(`Title must be ≤${PROMPT_TITLE_MAX_LENGTH} characters`, "title");
+    if (!args.promptText.trim()) throw badRequestError("Prompt text is required", "promptText");
     if (args.promptText.length > PROMPT_TEXT_MAX_LENGTH)
-      throw new Error(`Prompt text must be ≤${PROMPT_TEXT_MAX_LENGTH} characters`);
+      throw badRequestError(
+        `Prompt text must be ≤${PROMPT_TEXT_MAX_LENGTH} characters`,
+        "promptText"
+      );
     if (args.description && args.description.length > PROMPT_DESCRIPTION_MAX_LENGTH)
-      throw new Error(`Description must be ≤${PROMPT_DESCRIPTION_MAX_LENGTH} characters`);
+      throw badRequestError(
+        `Description must be ≤${PROMPT_DESCRIPTION_MAX_LENGTH} characters`,
+        "description"
+      );
 
     if (args.notebookId) {
       await assertCanEditNotebook(ctx, args.notebookId, userId);
@@ -215,16 +234,18 @@ export const createPrompt = mutation({
 /** Publish a private prompt to the public library. */
 export const publishPrompt = mutation({
   args: { promptId: v.id("studioPrompts") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const prompt = await ctx.db.get(args.promptId);
-    if (!prompt || prompt.userId !== userId) throw new Error("Not found or not owner");
-    if (prompt.visibility === "public") throw new Error("Already public");
-    if (prompt.status !== "active") throw new Error("Cannot publish a hidden/removed prompt");
-    if (!prompt.promptText.trim()) throw new Error("Prompt text is required to publish");
-    if (!prompt.title.trim()) throw new Error("Title is required to publish");
+    if (!prompt || prompt.userId !== userId) throw notFoundError("Not found or not owner");
+    if (prompt.visibility === "public") throw conflictError("Already public");
+    if (prompt.status !== "active") throw conflictError("Cannot publish a hidden/removed prompt");
+    if (!prompt.promptText.trim())
+      throw badRequestError("Prompt text is required to publish", "promptText");
+    if (!prompt.title.trim()) throw badRequestError("Title is required to publish", "title");
 
     const now = Date.now();
     await ctx.db.patch(args.promptId, {
@@ -232,24 +253,27 @@ export const publishPrompt = mutation({
       publishedAt: now,
       updatedAt: now,
     });
+    return null;
   },
 });
 
 /** Retract a public prompt back to private. */
 export const unpublishPrompt = mutation({
   args: { promptId: v.id("studioPrompts") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const prompt = await ctx.db.get(args.promptId);
-    if (!prompt || prompt.userId !== userId) throw new Error("Not found or not owner");
-    if (prompt.visibility !== "public") throw new Error("Not public");
+    if (!prompt || prompt.userId !== userId) throw notFoundError("Not found or not owner");
+    if (prompt.visibility !== "public") throw conflictError("Not public");
 
     await ctx.db.patch(args.promptId, {
       visibility: "private",
       updatedAt: Date.now(),
     });
+    return null;
   },
 });
 
@@ -259,13 +283,14 @@ export const savePublicPrompt = mutation({
     publicPromptId: v.id("studioPrompts"),
     notebookId: v.optional(v.id("notebooks")),
   },
+  returns: v.union(v.id("studioPrompts"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const publicPrompt = await ctx.db.get(args.publicPromptId);
     if (!publicPrompt || publicPrompt.visibility !== "public" || publicPrompt.status !== "active")
-      throw new Error("Public prompt not found");
+      throw notFoundError("Public prompt not found");
 
     // Check for existing save to avoid double-counting
     const existingSave = await ctx.db
@@ -329,16 +354,17 @@ export const ratePrompt = mutation({
     publicPromptId: v.id("studioPrompts"),
     rating: v.number(),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     if (args.rating < 1 || args.rating > 5 || !Number.isInteger(args.rating))
-      throw new Error("Rating must be an integer from 1 to 5");
+      throw badRequestError("Rating must be an integer from 1 to 5", "rating");
 
     const prompt = await ctx.db.get(args.publicPromptId);
     if (!prompt || prompt.visibility !== "public" || prompt.status !== "active")
-      throw new Error("Public prompt not found");
+      throw notFoundError("Public prompt not found");
 
     const now = Date.now();
     const existing = await ctx.db
@@ -376,6 +402,7 @@ export const ratePrompt = mutation({
       ratingAverage,
       bayesianRating,
     });
+    return null;
   },
 });
 
@@ -387,47 +414,57 @@ export const updatePrompt = mutation({
     description: v.optional(v.string()),
     promptText: v.optional(v.string()),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const prompt = await ctx.db.get(args.promptId);
-    if (!prompt || prompt.userId !== userId) throw new Error("Not found or not owner");
+    if (!prompt || prompt.userId !== userId) throw notFoundError("Not found or not owner");
 
     // Hidden/removed prompts cannot be edited back to active via update
     const updates: Record<string, unknown> = { updatedAt: Date.now() };
 
     if (args.title !== undefined) {
-      if (!args.title.trim()) throw new Error("Title cannot be empty");
+      if (!args.title.trim()) throw badRequestError("Title cannot be empty", "title");
       if (args.title.length > PROMPT_TITLE_MAX_LENGTH)
-        throw new Error(`Title must be ≤${PROMPT_TITLE_MAX_LENGTH} characters`);
+        throw badRequestError(`Title must be ≤${PROMPT_TITLE_MAX_LENGTH} characters`, "title");
       updates["title"] = args.title.trim();
     }
     if (args.description !== undefined) {
       if (args.description && args.description.length > PROMPT_DESCRIPTION_MAX_LENGTH)
-        throw new Error(`Description must be ≤${PROMPT_DESCRIPTION_MAX_LENGTH} characters`);
+        throw badRequestError(
+          `Description must be ≤${PROMPT_DESCRIPTION_MAX_LENGTH} characters`,
+          "description"
+        );
       updates["description"] = args.description?.trim();
     }
     if (args.promptText !== undefined) {
-      if (!args.promptText.trim()) throw new Error("Prompt text cannot be empty");
+      if (!args.promptText.trim())
+        throw badRequestError("Prompt text cannot be empty", "promptText");
       if (args.promptText.length > PROMPT_TEXT_MAX_LENGTH)
-        throw new Error(`Prompt text must be ≤${PROMPT_TEXT_MAX_LENGTH} characters`);
+        throw badRequestError(
+          `Prompt text must be ≤${PROMPT_TEXT_MAX_LENGTH} characters`,
+          "promptText"
+        );
       updates["promptText"] = args.promptText.trim();
     }
 
     await ctx.db.patch(args.promptId, updates);
+    return null;
   },
 });
 
 /** Delete a prompt (soft-remove for public, hard delete for private). */
 export const deletePrompt = mutation({
   args: { promptId: v.id("studioPrompts") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const prompt = await ctx.db.get(args.promptId);
-    if (!prompt || prompt.userId !== userId) throw new Error("Not found or not owner");
+    if (!prompt || prompt.userId !== userId) throw notFoundError("Not found or not owner");
 
     if (prompt.visibility === "public") {
       // Soft remove to preserve stats integrity
@@ -436,6 +473,7 @@ export const deletePrompt = mutation({
       // Hard delete for private prompts
       await ctx.db.delete(args.promptId);
     }
+    return null;
   },
 });
 
@@ -445,17 +483,21 @@ export const reportPrompt = mutation({
     promptId: v.id("studioPrompts"),
     reason: v.optional(v.string()),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     if (args.reason !== undefined && args.reason.length > PROMPT_REPORT_REASON_MAX_LENGTH) {
-      throw new Error(`Reason must be ≤${PROMPT_REPORT_REASON_MAX_LENGTH} characters`);
+      throw badRequestError(
+        `Reason must be ≤${PROMPT_REPORT_REASON_MAX_LENGTH} characters`,
+        "reason"
+      );
     }
 
     const prompt = await ctx.db.get(args.promptId);
     if (!prompt || prompt.visibility !== "public" || prompt.status !== "active")
-      throw new Error("Public prompt not found");
+      throw notFoundError("Public prompt not found");
 
     // Check for duplicate report from same user
     const existingReport = await ctx.db
@@ -464,7 +506,7 @@ export const reportPrompt = mutation({
         q.eq("promptId", args.promptId).eq("reporterUserId", userId)
       )
       .unique();
-    if (existingReport) throw new Error("Already reported");
+    if (existingReport) throw conflictError("Already reported");
 
     const now = Date.now();
     await ctx.db.insert("studioPromptReports", {
@@ -487,5 +529,6 @@ export const reportPrompt = mutation({
     }
 
     await ctx.db.patch(args.promptId, patch);
+    return null;
   },
 });

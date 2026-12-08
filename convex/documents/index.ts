@@ -16,9 +16,11 @@ import {
   canReadNotebook,
 } from "../_lib/notebookAccess";
 import { MAX_DOCUMENTS_PER_NOTEBOOK_LIST, MAX_USER_WIDE_DOCUMENTS } from "../_lib/queryCaps";
+import { badRequestError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import { TEXT_TITLE_MAX_LENGTH } from "../_lib/textTitle";
 import { getAuthUserId } from "../auth";
 import { internalMutation, mutation } from "../functions";
+import schema from "../schema";
 import { CHUNK_PAGE_SIZE } from "./chunks";
 import { deleteDocumentText, getDocumentText } from "./contents";
 import { ingestionDelayMs } from "./ingestionDelay.helpers";
@@ -34,7 +36,7 @@ export const generateUploadUrl = mutation({
   returns: v.string(),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     return await ctx.storage.generateUploadUrl();
   },
@@ -56,9 +58,14 @@ export const upload = mutation({
     googleDriveMimeType: v.optional(v.string()),
     paperRecord: v.optional(paperRecordValidator),
   },
+  returns: v.object({
+    documentId: v.id("documents"),
+    status: v.string(),
+    message: v.string(),
+  }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -68,29 +75,32 @@ export const upload = mutation({
     // Validate type
     const validTypes = ["file", "url", "youtube", "text", "paper_record"];
     if (!validTypes.includes(args.type)) {
-      throw new Error(`Invalid type. Must be one of: ${validTypes.join(", ")}`);
+      throw badRequestError(`Invalid type. Must be one of: ${validTypes.join(", ")}`, "type");
     }
 
     // Validate required fields based on type
     if (args.type === "file" && !args.storageId) {
-      throw new Error("storageId is required for file uploads");
+      throw badRequestError("storageId is required for file uploads", "storageId");
     }
     if ((args.type === "url" || args.type === "youtube" || args.type === "text") && !args.source) {
-      throw new Error("source is required for url/youtube/text type");
+      throw badRequestError("source is required for url/youtube/text type", "source");
     }
     // For pasted text, fileName is the title the user typed (the form caps it too).
     if (args.type === "text" && args.fileName.trim().length > TEXT_TITLE_MAX_LENGTH) {
-      throw new Error(`Title must be ${TEXT_TITLE_MAX_LENGTH} characters or fewer`);
+      throw badRequestError(
+        `Title must be ${TEXT_TITLE_MAX_LENGTH} characters or fewer`,
+        "fileName"
+      );
     }
     if (args.type === "paper_record") {
       if (!args.paperRecord) {
-        throw new Error("paperRecord is required for paper_record type");
+        throw badRequestError("paperRecord is required for paper_record type", "paperRecord");
       }
     }
 
     if (args.type === "file" && (args.googleDriveFileId || args.googleDriveMimeType)) {
       if (!args.googleDriveFileId || !args.googleDriveMimeType) {
-        throw new Error(
+        throw badRequestError(
           "googleDriveFileId and googleDriveMimeType must both be set for Drive-backed files"
         );
       }
@@ -157,6 +167,7 @@ export const upload = mutation({
  */
 export const get = query({
   args: { id: v.id("documents") },
+  returns: v.union(schema.doc("documents"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -182,7 +193,7 @@ export const get = query({
  */
 export const list = query({
   args: { notebookId: v.optional(v.id("notebooks")) },
-  returns: v.array(v.any()),
+  returns: v.array(schema.doc("documents")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -295,10 +306,10 @@ export const getSignedUrl = mutation({
 
     const document = await ctx.db.get(args.documentId);
     if (!document || document.storageId !== args.storageId) {
-      throw new Error("Document not found");
+      throw notFoundError("Document not found");
     }
     if (!(await canReadNotebook(ctx, document.notebookId, userId))) {
-      throw new Error("Notebook not found");
+      throw notFoundError("Notebook not found");
     }
     return await ctx.storage.getUrl(args.storageId as Id<"_storage">);
   },
@@ -343,15 +354,16 @@ export const update = mutation({
     id: v.id("documents"),
     title: v.string(),
   },
+  returns: v.union(schema.doc("documents"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const { id, title } = args;
 
     const existing = await ctx.db.get(id);
     if (!existing) {
-      throw new Error("Document not found");
+      throw notFoundError("Document not found");
     }
 
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
@@ -384,13 +396,14 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("documents") },
+  returns: v.object({ message: v.string() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const document = await ctx.db.get(args.id);
     if (!document) {
-      throw new Error("Document not found");
+      throw notFoundError("Document not found");
     }
 
     await assertCanEditNotebook(ctx, document.notebookId, userId);
@@ -413,9 +426,10 @@ export const remove = mutation({
  */
 export const removeMany = mutation({
   args: { ids: v.array(v.id("documents")) },
+  returns: v.object({ deleted: v.number() }),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     if (args.ids.length === 0) {
       return { deleted: 0 };
@@ -476,9 +490,10 @@ export const addExternalSources = mutation({
       })
     ),
   },
+  returns: v.array(v.id("documents")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 

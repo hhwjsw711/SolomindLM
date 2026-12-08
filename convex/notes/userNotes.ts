@@ -1,14 +1,19 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
+import type { Doc } from "../_generated/dataModel";
 import { action, query } from "../_generated/server";
 import {
   assertCanEditNotebook,
   assertCanReadNotebook,
   canReadNotebook,
 } from "../_lib/notebookAccess";
+import { forbiddenError, notFoundError, unauthenticatedError } from "../_lib/serviceErrors";
 import * as Notes from "../_model/notes";
 import { getAuthUserId } from "../auth";
 import { internalMutation, mutation } from "../functions";
+import schema from "../schema";
+
+const noteDocValidator = schema.doc("notes");
 
 /**
  * Convert chat messages to clean markdown format
@@ -35,6 +40,7 @@ function messagesToMarkdown(messages: any[]): string {
  */
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(noteDocValidator),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -49,7 +55,8 @@ export const list = query({
  */
 export const get = query({
   args: { id: v.id("notes") },
-  handler: async (ctx, args) => {
+  returns: v.union(noteDocValidator, v.null()),
+  handler: async (ctx, args): Promise<Doc<"notes"> | null> => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
 
@@ -83,9 +90,10 @@ export const create = mutation({
     content: v.optional(v.string()),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(noteDocValidator, v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await assertCanEditNotebook(ctx, args.notebookId, userId);
 
@@ -134,12 +142,10 @@ export const saveChat = action({
     conversationId: v.optional(v.id("conversations")),
     metadata: v.optional(v.any()),
   },
-  handler: async (
-    ctx,
-    args
-  ): Promise<{ _id: string; title: string; status: string; createdAt: number }> => {
+  returns: v.union(noteDocValidator, v.null()),
+  handler: async (ctx, args): Promise<Doc<"notes"> | null> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     // Check before the title's LLM call: a viewer can't save notes, so their call must cost nothing.
     // createInternal checks again in the same transaction as the write.
@@ -147,7 +153,7 @@ export const saveChat = action({
       notebookId: args.notebookId,
       userId,
     });
-    if (!canEdit) throw new Error("Access denied");
+    if (!canEdit) throw forbiddenError("Access denied");
 
     // Generate title from first user message
     let title = "Chat Conversation";
@@ -179,17 +185,20 @@ export const saveChat = action({
     const markdownContent = messagesToMarkdown(args.messages);
 
     // Create the note via internal mutation (which verifies notebook ownership)
-    const note = await ctx.runMutation(internal.notes.userNotes.createInternal, {
-      userId,
-      notebookId: args.notebookId,
-      type: "chat",
-      title,
-      content: markdownContent,
-      messages: args.messages,
-      messageCount: args.messageCount,
-      conversationId: args.conversationId,
-      metadata: args.metadata,
-    });
+    const note: Doc<"notes"> | null = await ctx.runMutation(
+      internal.notes.userNotes.createInternal,
+      {
+        userId,
+        notebookId: args.notebookId,
+        type: "chat",
+        title,
+        content: markdownContent,
+        messages: args.messages,
+        messageCount: args.messageCount,
+        conversationId: args.conversationId,
+        metadata: args.metadata,
+      }
+    );
 
     return note;
   },
@@ -207,18 +216,19 @@ export const update = mutation({
     messageCount: v.optional(v.number()),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(noteDocValidator, v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const note = await Notes.getNote(ctx, args.id);
     if (!note) {
-      throw new Error("Note not found");
+      throw notFoundError("Note not found");
     }
 
     await assertCanEditNotebook(ctx, note.notebookId, userId);
     if (note.type === "chat" && note.userId !== userId) {
-      throw new Error("Note not found");
+      throw notFoundError("Note not found");
     }
 
     // Only patch fields that were explicitly provided (undefined would clear content/messages)
@@ -242,20 +252,22 @@ export const update = mutation({
  */
 export const remove = mutation({
   args: { id: v.id("notes") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     const note = await Notes.getNote(ctx, args.id);
     if (!note) {
-      throw new Error("Note not found");
+      throw notFoundError("Note not found");
     }
 
     await assertCanEditNotebook(ctx, note.notebookId, userId);
     if (note.type === "chat" && note.userId !== userId) {
-      throw new Error("Note not found");
+      throw notFoundError("Note not found");
     }
 
     await Notes.deleteNote(ctx, args.id);
+    return null;
   },
 });

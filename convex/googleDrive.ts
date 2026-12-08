@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { api, internal } from "./_generated/api";
 import { action } from "./_generated/server";
 import { fetchGoogleDriveBlob, resolveGoogleDriveDownload } from "./_lib/googleDriveDownload";
+import { unauthenticatedError } from "./_lib/serviceErrors";
 import { getAuthUserId } from "./auth";
 
 export const ingestFromGoogleDrive = action({
@@ -21,7 +22,7 @@ export const ingestFromGoogleDrive = action({
     const { fileId, fileName, mimeType, accessToken, notebookId } = args;
 
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     // Check access and the source limit before downloading, so a refused call stores nothing.
     await ctx.runQuery(internal.documents.index.assertCanAddSourceInternal, { notebookId, userId });
 

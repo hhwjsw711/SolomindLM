@@ -16,6 +16,30 @@ export const paperRecordValidator = v.object({
   sourceType: v.optional(v.string()),
 });
 
+/** Paper record returned by DOI / BibTeX / RIS parsers (includes required title and narrowed sourceType). */
+export const resolvedPaperRecordValidator = v.object({
+  title: v.string(),
+  sourceType: v.union(
+    v.literal("doi"),
+    v.literal("bibtex"),
+    v.literal("ris"),
+    v.literal("zotero"),
+    v.literal("mendeley"),
+    v.literal("manual")
+  ),
+  abstract: v.string(),
+  authors: v.array(v.string()),
+  doi: v.optional(v.string()),
+  venue: v.optional(v.string()),
+  publicationYear: v.optional(v.number()),
+  openAlexId: v.optional(v.string()),
+  semanticScholarId: v.optional(v.string()),
+  isOa: v.boolean(),
+  pdfUrl: v.optional(v.string()),
+  landingPageUrl: v.optional(v.string()),
+  license: v.optional(v.string()),
+});
+
 export const fulltextStatusValidator = v.union(
   v.literal("available"),
   v.literal("unavailable"),

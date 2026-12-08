@@ -12,6 +12,7 @@ import {
 } from "../../_lib/embeddingConfig";
 import { createExternalServiceErrorFromResponse } from "../../_lib/errors";
 import { createServiceLogger } from "../../_lib/logging/serviceLogger";
+import { unauthenticatedError } from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
 import { CACHE_TTL } from "../cache/cache";
 import { createCachedAction } from "../cache/cachedAgent";
@@ -220,10 +221,11 @@ const embeddingCache = createCachedAction(
 
 export const generateEmbedding = action({
   args: { text: v.string() },
+  returns: v.array(v.number()),
   handler: async (ctx, args): Promise<number[]> => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthenticated");
+      throw unauthenticatedError();
     }
     const normalizedText = args.text.trim();
     const result = await embeddingCache.fetch(ctx, { text: normalizedText });
@@ -233,10 +235,11 @@ export const generateEmbedding = action({
 
 export const generateEmbeddingsBatch = action({
   args: { texts: v.array(v.string()) },
+  returns: v.array(v.array(v.number())),
   handler: async (ctx, args): Promise<number[][]> => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthenticated");
+      throw unauthenticatedError();
     }
     const normalizedTexts = args.texts.map((text) => text.trim());
     const uniqueTexts = Array.from(new Set(normalizedTexts));

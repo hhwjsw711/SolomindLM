@@ -3,6 +3,11 @@
 import { v } from "convex/values";
 import { internal } from "../../_generated/api";
 import { action } from "../../_generated/server";
+import {
+  badRequestError,
+  internalServerError,
+  unauthenticatedError,
+} from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
 
 interface ScheduleReportResult {
@@ -18,9 +23,18 @@ export const scheduleReport = action({
     reportType: v.optional(v.string()),
     customPrompt: v.optional(v.string()),
   },
+  returns: v.object({
+    reportId: v.string(),
+    status: v.string(),
+    report: v.object({
+      _id: v.string(),
+      title: v.string(),
+      status: v.string(),
+    }),
+  }),
   handler: async (ctx, args): Promise<ScheduleReportResult> => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
 
     await ctx.runMutation(internal._lib.limits.checkDailyLimitInternal, {
       userId,
@@ -29,8 +43,9 @@ export const scheduleReport = action({
 
     const documentIds = args.documentIds ?? [];
     if (documentIds.length === 0) {
-      throw new Error(
-        "Please select at least one source. Content generation uses only your selected sources."
+      throw badRequestError(
+        "Please select at least one source. Content generation uses only your selected sources.",
+        "documentIds"
       );
     }
 
@@ -45,7 +60,7 @@ export const scheduleReport = action({
       },
     });
     if (!report) {
-      throw new Error("Failed to create report");
+      throw internalServerError("Failed to create report");
     }
     const reportId = report._id;
 

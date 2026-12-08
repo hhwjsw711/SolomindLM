@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internal } from "../../_generated/api";
 import { internalQuery, query } from "../../_generated/server";
 import { assertCanEditNotebook, getNotebookAccess } from "../../_lib/notebookAccess";
+import { badRequestError, notFoundError, unauthenticatedError } from "../../_lib/serviceErrors";
 import { withWrittenAnswer, withWrittenDraft } from "../../_model/practiceProgress";
 import {
   getPracticeTarget,
@@ -12,10 +13,12 @@ import {
 import * as WrittenQuestions from "../../_model/writtenQuestions";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
+import schema from "../../schema";
 import { deletePracticeProgress } from "../practice";
 
 export const list = query({
   args: { notebookId: v.id("notebooks") },
+  returns: v.array(schema.doc("writtenQuestions")),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
@@ -31,6 +34,7 @@ export const list = query({
 
 export const get = query({
   args: { id: v.id("writtenQuestions") },
+  returns: v.union(schema.doc("writtenQuestions"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -75,9 +79,10 @@ export const create = mutation({
     questionType: v.string(),
     metadata: v.optional(v.any()),
   },
+  returns: schema.doc("writtenQuestions"),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     await assertCanEditNotebook(ctx, args.notebookId, userId);
     return await WrittenQuestions.createWrittenQuestionAndFetch(ctx, {
       userId,
@@ -116,14 +121,15 @@ export const update = mutation({
     questionsData: v.optional(v.array(v.any())),
     metadata: v.optional(v.any()),
   },
+  returns: v.union(schema.doc("writtenQuestions"), v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const { id, ...rest } = args;
     const metadata = rest.metadata;
     const otherUpdates: Omit<typeof rest, "metadata"> = rest;
     const existing = await WrittenQuestions.getWrittenQuestion(ctx, id);
-    if (!existing) throw new Error("Written question set not found or access denied");
+    if (!existing) throw notFoundError("Written question set not found or access denied");
     await assertCanEditNotebook(ctx, existing.notebookId, userId);
     await WrittenQuestions.updateWrittenQuestion(ctx, id, otherUpdates, !!metadata);
     if (metadata) {
@@ -143,18 +149,19 @@ export const saveUserAnswerDraft = mutation({
     questionId: v.string(),
     answer: v.string(),
   },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const existing = await WrittenQuestions.getWrittenQuestion(ctx, args.id);
-    if (!existing) throw new Error("Written question set not found or access denied");
+    if (!existing) throw notFoundError("Written question set not found or access denied");
     const target = await getPracticeTarget(ctx, existing.notebookId, userId);
     const known = (existing.questionsData ?? []).some(
       (q: { id?: string }) => q?.id === args.questionId
     );
-    if (!known) throw new Error("Question not found");
+    if (!known) throw notFoundError("Question not found");
     if (args.answer.length > WrittenQuestions.MAX_WRITTEN_ANSWER_LENGTH) {
-      throw new Error("Answer is too long to save");
+      throw badRequestError("Answer is too long to save", "answer");
     }
     if (target === "viewer") {
       await saveViewerProgress(
@@ -167,7 +174,7 @@ export const saveUserAnswerDraft = mutation({
         },
         (current) => withWrittenDraft(current, args.questionId, args.answer)
       );
-      return;
+      return null;
     }
     await WrittenQuestions.saveWrittenQuestionUserAnswerDraft(
       ctx,
@@ -175,19 +182,22 @@ export const saveUserAnswerDraft = mutation({
       args.questionId,
       args.answer
     );
+    return null;
   },
 });
 
 export const remove = mutation({
   args: { writtenQuestionId: v.id("writtenQuestions") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const writtenQuestion = await WrittenQuestions.getWrittenQuestion(ctx, args.writtenQuestionId);
-    if (!writtenQuestion) throw new Error("Written question set not found or access denied");
+    if (!writtenQuestion) throw notFoundError("Written question set not found or access denied");
     await assertCanEditNotebook(ctx, writtenQuestion.notebookId, userId);
     await WrittenQuestions.deleteWrittenQuestion(ctx, args.writtenQuestionId);
     await deletePracticeProgress(ctx, { itemId: args.writtenQuestionId });
+    return null;
   },
 });
 
@@ -229,7 +239,7 @@ export const patchUserAnswer = internalMutation({
   },
   handler: async (ctx, args) => {
     const set = await WrittenQuestions.getWrittenQuestion(ctx, args.writtenQuestionId);
-    if (!set) throw new Error("Written question set not found");
+    if (!set) throw notFoundError("Written question set not found");
     const target = await getPracticeTarget(ctx, set.notebookId, args.userId);
     if (target === "viewer") {
       await saveViewerProgress(

@@ -1,15 +1,17 @@
 import { v } from "convex/values";
 import { action } from "../_generated/server";
-import { toConvexError } from "../_lib/serviceErrors";
+import { toConvexError, unauthenticatedError } from "../_lib/serviceErrors";
 import { DoiResolverService } from "../_services/extraction/DoiResolverService";
 import { getAuthUserId } from "../auth";
+import { resolvedPaperRecordValidator } from "./paperRecord";
 
 /** Accepts a DOI, doi.org link, arXiv ID or arxiv.org link. Null when no registry has it. */
 export const resolveDoi = action({
   args: { doi: v.string() },
+  returns: v.union(resolvedPaperRecordValidator, v.null()),
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
+    if (!userId) throw unauthenticatedError();
     const service = new DoiResolverService();
     try {
       return await service.resolve(args.doi);
