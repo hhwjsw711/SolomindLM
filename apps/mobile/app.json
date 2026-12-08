@@ -106,6 +106,13 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "36bb8e0b-2dcf-4efb-9f98-7734498aea56"
+      }
+    },
+    "owner": "huhongwei"
   }
 }

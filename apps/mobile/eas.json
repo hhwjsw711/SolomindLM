@@ -11,15 +11,34 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
-      "ios": { "image": "latest" },
-      "android": { "image": "latest" }
+      "ios": {
+        "image": "latest"
+      },
+      "android": {
+        "image": "latest",
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://better-memory.com",
+        "EXPO_PUBLIC_CONVEX_URL": "https://utmost-alpaca-787.convex.cloud",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
     },
     "production": {
       "channel": "production",
       "environment": "production",
       "autoIncrement": true,
-      "ios": { "image": "latest" },
-      "android": { "image": "latest" }
+      "ios": {
+        "image": "latest"
+      },
+      "android": {
+        "image": "latest"
+      },
+      "env": {
+        "EXPO_PUBLIC_WEB_URL": "https://better-memory.com",
+        "EXPO_PUBLIC_CONVEX_URL": "https://utmost-alpaca-787.convex.cloud",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
     }
   },
   "submit": {
