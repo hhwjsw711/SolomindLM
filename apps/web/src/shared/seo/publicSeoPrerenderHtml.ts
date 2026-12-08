@@ -1,10 +1,4 @@
-import { createElement, Fragment } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
 import { getClusterHubPageByPath } from "@/features/landing/clusterHubPages";
-import { HeroSection } from "@/features/landing/components/home/HeroSection";
-import { LandingNav } from "@/features/landing/components/home/LandingNav";
-import { SourceStrip } from "@/features/landing/components/home/SourceStrip";
 import { HOME_RESOURCE_LINKS } from "@/features/landing/constants";
 import { LANDING_FAQS } from "@/features/landing/faqRegistry";
 import { getIntentLandingPageByPath } from "@/features/landing/intentLandingPages";
@@ -15,6 +9,7 @@ import { getToolPageByPath } from "@/features/tools/toolPages";
 import { getToolsHubLinks, TOOLS_HUB_PAGE, TOOLS_HUB_PATH } from "@/features/tools/toolsHubPage";
 import { buildClusterHubPrerenderBody } from "./clusterHubPrerenderHtml";
 import { buildFaqPrerenderBody } from "./faqPrerenderHtml";
+import { buildHomeAboveTheFoldHtml } from "./homeAboveTheFoldPrerenderHtml";
 import { buildIntentLandingPrerenderBody } from "./intentLandingPrerenderHtml";
 import { buildPricingPrerenderBody } from "./pricingPrerenderHtml";
 import { SEO_DEFAULT_DESCRIPTION } from "./seoConstants";
@@ -26,35 +21,9 @@ import {
   buildToolsHubPrerenderBody,
 } from "./toolsHubPrerenderHtml";
 
-const noop = () => undefined;
-
-/**
- * Renders the exact above-the-fold LandingNav + HeroSection from the live React components so
- * refreshing `/` paints the real homepage hero before the JS bundle executes (zero flash of a
- * mismatched SEO article page), while keeping crawlable SEO & Google API compliance content below.
- */
-function renderHomeAboveTheFoldHtml(): { navHtml: string; heroHtml: string } {
-  const navHtml = renderToStaticMarkup(
-    createElement(
-      MemoryRouter,
-      { initialEntries: ["/"] },
-      createElement(LandingNav, { onGetStarted: noop, onLogin: noop })
-    )
-  );
-  const heroHtml = renderToStaticMarkup(
-    createElement(
-      Fragment,
-      null,
-      createElement(HeroSection, { onGetStarted: noop }),
-      createElement(SourceStrip)
-    )
-  );
-  return { navHtml, heroHtml };
-}
-
 /** Static HTML body for crawlers & zero-flash first paint — injected into prerendered index.html. */
 export function buildHomePrerenderBody(): string {
-  const { navHtml, heroHtml } = renderHomeAboveTheFoldHtml();
+  const { navHtml, heroAndSourcesHtml: heroHtml } = buildHomeAboveTheFoldHtml();
 
   const faqItems = LANDING_FAQS.map(
     (faq) =>
