@@ -664,7 +664,7 @@ describe("WrittenQuestionsView redesign", () => {
 });
 
 describe("WrittenQuestionsView grading errors", () => {
-  it("shows the server's reason when grading is refused", async () => {
+  it("shows the server's reason in a toast when grading is refused", async () => {
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     const reason = "You've graded a lot of answers in the last hour. Try again later.";
     submitAnswer.mockRejectedValueOnce(
@@ -676,7 +676,8 @@ describe("WrittenQuestionsView grading errors", () => {
     await user.type(screen.getByRole("textbox"), "My answer");
     await user.click(screen.getByRole("button", { name: "Submit" }));
 
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith(reason));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(reason));
+    expect(alertSpy).not.toHaveBeenCalled();
     alertSpy.mockRestore();
   });
 

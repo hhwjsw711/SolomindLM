@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import React from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { useToast } from "@/shared/contexts/useToast";
 import { useConfirmDialog } from "@/shared/ui/useConfirmDialog";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { canOfferPurchases } from "@/utils/platformDetection";
@@ -27,6 +28,7 @@ interface BillingPageProps {
 export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
   const status = useSubscriptionStatus();
   const { confirm, ConfirmDialogComponent } = useConfirmDialog();
+  const { error: toastError } = useToast();
   const createCheckout = useCreateCheckout();
   const createPortalSession = useCreatePortalSession();
   const cancelSubscription = useCancelSubscription();
@@ -42,7 +44,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
       window.location.href = session.url;
     } catch (error) {
       console.error("Failed to create checkout:", error);
-      alert(getUserFacingErrorMessage(error, "Failed to start checkout"));
+      toastError(getUserFacingErrorMessage(error, "Failed to start checkout"));
     }
   };
 
@@ -55,7 +57,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
       window.location.href = url;
     } catch (error) {
       console.error("Failed to open billing portal:", error);
-      alert(getUserFacingErrorMessage(error, "Failed to open billing portal"));
+      toastError(getUserFacingErrorMessage(error, "Failed to open billing portal"));
     }
   };
 
@@ -71,7 +73,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
       await cancelSubscription();
     } catch (error) {
       console.error("Failed to cancel subscription:", error);
-      alert(getUserFacingErrorMessage(error, "Failed to cancel subscription"));
+      toastError(getUserFacingErrorMessage(error, "Failed to cancel subscription"));
     }
   };
 

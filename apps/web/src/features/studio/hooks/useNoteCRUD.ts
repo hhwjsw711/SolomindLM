@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useDeleteUserNote, useUpdateUserNote } from "@/features/chat/services/userNotesApi";
+import { useToast } from "@/shared/contexts/useToast";
 import { Note } from "@/shared/types/index";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useDeleteAudioOverview, useUpdateAudioOverview } from "../services/audioApi";
@@ -22,13 +23,17 @@ interface UseNoteCRUDProps {
 type RenameFn = (id: string, title: string) => Promise<void>;
 type DeleteFn = (id: string) => Promise<void>;
 
-function alertError(error: unknown, fallback: string) {
-  console.error(fallback, error);
-  alert(getUserFacingErrorMessage(error, fallback));
-}
-
 export function useNoteCRUD({ activeNotebookId }: UseNoteCRUDProps) {
   const notes = useNotes(activeNotebookId && activeNotebookId !== "new" ? activeNotebookId : null);
+  const { error: toastError } = useToast();
+
+  const notifyError = useCallback(
+    (error: unknown, fallback: string) => {
+      console.error(fallback, error);
+      toastError(getUserFacingErrorMessage(error, fallback));
+    },
+    [toastError]
+  );
 
   const updateReport = useUpdateReport();
   const deleteReport = useDeleteReport();
@@ -72,7 +77,7 @@ export function useNoteCRUD({ activeNotebookId }: UseNoteCRUDProps) {
       try {
         await rename(id, newTitle.trim());
       } catch (error) {
-        alertError(error, "Failed to update note");
+        notifyError(error, "Failed to update note");
       }
     },
     [
@@ -86,6 +91,7 @@ export function useNoteCRUD({ activeNotebookId }: UseNoteCRUDProps) {
       renameInfographic,
       renameSpreadsheet,
       updateUserNote,
+      notifyError,
     ]
   );
 
@@ -112,7 +118,7 @@ export function useNoteCRUD({ activeNotebookId }: UseNoteCRUDProps) {
       try {
         await del(id);
       } catch (error) {
-        alertError(error, "Failed to delete note");
+        notifyError(error, "Failed to delete note");
       }
     },
     [
@@ -126,6 +132,7 @@ export function useNoteCRUD({ activeNotebookId }: UseNoteCRUDProps) {
       deleteInfographic,
       deleteSpreadsheet,
       deleteUserNote,
+      notifyError,
     ]
   );
 

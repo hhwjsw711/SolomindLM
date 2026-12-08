@@ -240,6 +240,16 @@
       }
     },
     {
+      "includes": ["apps/web/src/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noAlert": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": ["apps/mobile/**"],
       "linter": {
         "rules": {

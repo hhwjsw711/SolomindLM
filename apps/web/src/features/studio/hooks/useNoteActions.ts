@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
+import { useToast } from "@/shared/contexts/useToast";
 import { isFlashcardNote, isReportNote, isUserNote, Note } from "@/shared/types/index";
 import { downloadBlob } from "@/shared/utils/downloadFile";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { exportFlashcardsCSV } from "../services/flashcardsApi";
 
 interface ConfirmOptions {
@@ -52,6 +54,7 @@ export const useNoteActions = ({
   onDeleteNote,
   confirm,
 }: UseNoteActionsProps): UseNoteActionsResult => {
+  const { error: toastError } = useToast();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [isExporting, setIsExporting] = useState(false);
@@ -180,11 +183,13 @@ export const useNoteActions = ({
       await exportFlashcardsCSV(activeNote.id, activeNote.title, activeNote.flashcards);
     } catch (error) {
       console.error("Failed to export flashcards:", error);
-      alert("Failed to export flashcards. Please try again.");
+      toastError(
+        getUserFacingErrorMessage(error, "Failed to export flashcards. Please try again.")
+      );
     } finally {
       setIsExporting(false);
     }
-  }, [activeNote]);
+  }, [activeNote, toastError]);
 
   return {
     editingId,

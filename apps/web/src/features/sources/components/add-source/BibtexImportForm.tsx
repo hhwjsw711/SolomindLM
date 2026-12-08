@@ -125,7 +125,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
         void handleParse(text, request);
       } catch (err) {
         if (request !== requestRef.current) return;
-        setError(err instanceof Error ? err.message : "Failed to read file");
+        setError(getUserFacingErrorMessage(err, "Failed to read file"));
       }
     },
     [handleParse]

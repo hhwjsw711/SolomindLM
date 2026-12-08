@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { useToast } from "@/shared/contexts/useToast";
 import { DEFAULT_COVER_COLOR } from "@/shared/notebook/coverColor";
 import { FolderItem } from "@/shared/types/index";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
@@ -11,16 +12,20 @@ interface UseFolderCRUDProps {
   onRequireAuth?: (message: string) => void;
 }
 
-function alertError(error: unknown, fallback: string) {
-  console.error(fallback, error);
-  alert(getUserFacingErrorMessage(error, fallback));
-}
-
 export function useFolderCRUD({ isAuthenticated, user, onRequireAuth }: UseFolderCRUDProps) {
   const createFolder = useCreateFolder();
   const updateFolder = useUpdateFolder();
   const deleteFolder = useDeleteFolder();
   const updateNotebook = useUpdateNotebook();
+  const { error: toastError } = useToast();
+
+  const notifyError = useCallback(
+    (error: unknown, fallback: string) => {
+      console.error(fallback, error);
+      toastError(getUserFacingErrorMessage(error, fallback));
+    },
+    [toastError]
+  );
 
   const handleCreateFolder = useCallback(async () => {
     if (!isAuthenticated || !user) {
@@ -35,9 +40,9 @@ export function useFolderCRUD({ isAuthenticated, user, onRequireAuth }: UseFolde
         icon: "Folder",
       });
     } catch (error) {
-      alertError(error, "Failed to create folder");
+      notifyError(error, "Failed to create folder");
     }
-  }, [isAuthenticated, user, createFolder, onRequireAuth]);
+  }, [isAuthenticated, user, createFolder, notifyError, onRequireAuth]);
 
   const handleUpdateFolder = useCallback(
     async (id: string, updates: Partial<FolderItem>) => {
@@ -54,10 +59,10 @@ export function useFolderCRUD({ isAuthenticated, user, onRequireAuth }: UseFolde
           icon: updates.icon,
         });
       } catch (error) {
-        alertError(error, "Failed to update folder");
+        notifyError(error, "Failed to update folder");
       }
     },
-    [isAuthenticated, user, updateFolder, onRequireAuth]
+    [isAuthenticated, user, updateFolder, notifyError, onRequireAuth]
   );
 
   const handleDeleteFolder = useCallback(
@@ -70,10 +75,10 @@ export function useFolderCRUD({ isAuthenticated, user, onRequireAuth }: UseFolde
       try {
         await deleteFolder(id);
       } catch (error) {
-        alertError(error, "Failed to delete folder");
+        notifyError(error, "Failed to delete folder");
       }
     },
-    [isAuthenticated, user, deleteFolder, onRequireAuth]
+    [isAuthenticated, user, deleteFolder, notifyError, onRequireAuth]
   );
 
   const handleMoveNotebookToFolder = useCallback(
@@ -86,10 +91,10 @@ export function useFolderCRUD({ isAuthenticated, user, onRequireAuth }: UseFolde
       try {
         await updateNotebook(notebookId, { folderId });
       } catch (error) {
-        alertError(error, "Failed to move notebook");
+        notifyError(error, "Failed to move notebook");
       }
     },
-    [isAuthenticated, user, updateNotebook, onRequireAuth]
+    [isAuthenticated, user, updateNotebook, notifyError, onRequireAuth]
   );
 
   return useMemo(

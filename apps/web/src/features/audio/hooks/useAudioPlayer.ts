@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 export const PLAYBACK_RATES = [1, 1.25, 1.5, 2] as const;
 
@@ -148,7 +149,7 @@ export function useAudioPlayer(sourceUrl: string | null | undefined) {
 
       await audio.play();
     } catch (playError) {
-      setError(playError instanceof Error ? playError.message : "Audio playback failed");
+      setError(getUserFacingErrorMessage(playError, "Audio playback failed"));
     }
   }, [sourceUrl]);
 

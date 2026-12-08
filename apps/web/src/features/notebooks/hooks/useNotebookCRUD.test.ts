@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
+import { ConvexError } from "convex/values";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_COVER_COLOR } from "@/shared/notebook/coverColor";
@@ -9,6 +10,7 @@ const mockCreateNotebook = vi.fn();
 const mockUpdateNotebook = vi.fn();
 const mockDeleteNotebook = vi.fn();
 const mockHandleLimitError = vi.fn();
+const mockToastError = vi.fn();
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
@@ -22,6 +24,10 @@ vi.mock("../services/notebooksApi", () => ({
 
 vi.mock("@/shared/hooks/useLimitErrorToast", () => ({
   useLimitErrorToast: () => ({ handleLimitError: mockHandleLimitError }),
+}));
+
+vi.mock("@/shared/contexts/useToast", () => ({
+  useToast: () => ({ error: mockToastError }),
 }));
 
 vi.mock("@/utils/platformDetection", () => ({
@@ -40,7 +46,6 @@ describe("useNotebookCRUD", () => {
     mockUpdateNotebook.mockResolvedValue(undefined);
     mockDeleteNotebook.mockResolvedValue(undefined);
     mockHandleLimitError.mockResolvedValue({ isLimitError: false });
-    vi.spyOn(window, "alert").mockImplementation(() => {});
   });
 
   it("calls onRequireAuth when creating while unauthenticated", async () => {
@@ -155,5 +160,28 @@ describe("useNotebookCRUD", () => {
 
     expect(mockDeleteNotebook).toHaveBeenCalledWith("nb-1");
     expect(mockNavigate).toHaveBeenCalledWith("/");
+  });
+
+  it("shows an in-app toast instead of alert when updating a notebook fails", async () => {
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    mockUpdateNotebook.mockRejectedValueOnce(
+      new ConvexError({ code: "FORBIDDEN", message: "You cannot rename this notebook" })
+    );
+    const { result } = renderHook(() =>
+      useNotebookCRUD({
+        isAuthenticated: true,
+        user: { id: "u1" },
+        activeNotebookId: "nb-1",
+        setNotebookTitle,
+      })
+    );
+
+    await act(async () => {
+      await result.current.handleUpdateNotebook("nb-1", { title: "New Title" });
+    });
+
+    expect(mockToastError).toHaveBeenCalledWith("You cannot rename this notebook");
+    expect(alertSpy).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
   });
 });

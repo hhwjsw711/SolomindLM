@@ -355,7 +355,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       }
     } catch (error) {
       console.error("Failed to submit answer:", error);
-      alert(getUserFacingErrorMessage(error, "Failed to submit answer"));
+      toast.error(getUserFacingErrorMessage(error, "Failed to submit answer"));
     } finally {
       setIsSubmitting(false);
       setGradingId(null);

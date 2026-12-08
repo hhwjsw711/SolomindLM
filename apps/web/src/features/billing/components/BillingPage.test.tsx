@@ -1,8 +1,15 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ConvexError } from "convex/values";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let mockIsNativeShell = false;
 let mockStatus: Record<string, unknown> = { hasSubscription: false };
+const mockCreateCheckout = vi.fn();
+const mockCreatePortalSession = vi.fn();
+const mockCancelSubscription = vi.fn();
+const mockConfirm = vi.fn();
+const mockToastError = vi.fn();
 
 vi.mock("@/utils/platformDetection", () => ({
   canOfferPurchases: () => !mockIsNativeShell,
@@ -10,13 +17,17 @@ vi.mock("@/utils/platformDetection", () => ({
 
 vi.mock("../services/subscriptionApi", () => ({
   useSubscriptionStatus: () => mockStatus,
-  useCreateCheckout: () => vi.fn(),
-  useCreatePortalSession: () => vi.fn(),
-  useCancelSubscription: () => vi.fn(),
+  useCreateCheckout: () => mockCreateCheckout,
+  useCreatePortalSession: () => mockCreatePortalSession,
+  useCancelSubscription: () => mockCancelSubscription,
 }));
 
 vi.mock("@/shared/ui/useConfirmDialog", () => ({
-  useConfirmDialog: () => ({ confirm: vi.fn(), ConfirmDialogComponent: () => null }),
+  useConfirmDialog: () => ({ confirm: mockConfirm, ConfirmDialogComponent: () => null }),
+}));
+
+vi.mock("@/shared/contexts/useToast", () => ({
+  useToast: () => ({ error: mockToastError }),
 }));
 
 const { BillingPage } = await import("./BillingPage");
@@ -31,8 +42,10 @@ const subscriber = {
 
 describe("BillingPage", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     mockIsNativeShell = false;
     mockStatus = { hasSubscription: false };
+    mockConfirm.mockResolvedValue(true);
   });
 
   it("offers checkout on the web", () => {
@@ -61,5 +74,38 @@ describe("BillingPage", () => {
     expect(screen.queryByRole("button", { name: /Switch to/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Free Plan" })).not.toBeInTheDocument();
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
+  });
+
+  it("shows an in-app error toast when checkout fails", async () => {
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    mockCreateCheckout.mockRejectedValueOnce(
+      new ConvexError({ code: "BAD_REQUEST", message: "Billing is temporarily unavailable" })
+    );
+    const user = userEvent.setup();
+    render(<BillingPage onBack={() => {}} />);
+
+    await user.click(screen.getAllByRole("button", { name: "Get Started" })[0]);
+
+    await waitFor(() =>
+      expect(mockToastError).toHaveBeenCalledWith("Billing is temporarily unavailable")
+    );
+    expect(alertSpy).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
+  });
+
+  it("shows an in-app error toast when cancelling a subscription fails", async () => {
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    mockStatus = subscriber;
+    mockCancelSubscription.mockRejectedValueOnce(
+      new ConvexError({ code: "NOT_FOUND", message: "Subscription not found" })
+    );
+    const user = userEvent.setup();
+    render(<BillingPage onBack={() => {}} />);
+
+    await user.click(screen.getByRole("button", { name: "Cancel Subscription" }));
+
+    await waitFor(() => expect(mockToastError).toHaveBeenCalledWith("Subscription not found"));
+    expect(alertSpy).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
   });
 });
