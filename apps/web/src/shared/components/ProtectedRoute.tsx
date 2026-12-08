@@ -3,6 +3,7 @@ import { Authenticated, AuthLoading, Unauthenticated, useMutation, useQuery } fr
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -17,6 +18,7 @@ function stripShareQueryParam(search: string): string {
 }
 
 export function ProtectedRoute({ children, requireNotebookAccess = false }: ProtectedRouteProps) {
+  const { t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const redeemCollaborate = useMutation(api.notebooks.sharing.redeemCollaborateLink);
@@ -87,7 +89,7 @@ export function ProtectedRoute({ children, requireNotebookAccess = false }: Prot
             <span className="text-primary">
               <Spinner className="size-8" aria-hidden />
             </span>
-            <p className="text-sm text-muted-foreground">Loading...</p>
+            <p className="text-sm text-muted-foreground">{t("protected.loading")}</p>
           </div>
         </div>
       </AuthLoading>
@@ -99,7 +101,7 @@ export function ProtectedRoute({ children, requireNotebookAccess = false }: Prot
               <span className="text-primary">
                 <Spinner className="size-8" aria-hidden />
               </span>
-              <p className="text-sm text-muted-foreground">Opening notebook…</p>
+              <p className="text-sm text-muted-foreground">{t("protected.openingNotebook")}</p>
             </div>
           </div>
         ) : notebookAccessDenied ? (
@@ -116,7 +118,7 @@ export function ProtectedRoute({ children, requireNotebookAccess = false }: Prot
           {...({
             state: {
               from: `${location.pathname}${location.search}`,
-              message: "Please sign in to continue",
+              message: t("protected.signInToContinue"),
             },
           } as Record<string, unknown>)}
         />

@@ -2,7 +2,7 @@ import Marquee from "react-fast-marquee";
 import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioTile } from "./landingHomeContent";
 import { getLocalizedStudioTiles } from "./landingHomeContentI18n";
-import { Accent, SectionHeading } from "./SectionHeading";
+import { AccentTitle, SectionHeading } from "./SectionHeading";
 import { toneIcon } from "./tone";
 
 function TileCard({ tile }: { tile: StudioTile }) {
@@ -39,7 +39,10 @@ export function StudioMarquee() {
           eyebrow={t("landing.studio.eyebrow")}
           title={
             <>
-              {t("landing.studio.titleLead")} <Accent>{t("landing.studio.titleAccent")}</Accent>
+              <AccentTitle
+                lead={t("landing.studio.titleLead")}
+                accent={t("landing.studio.titleAccent")}
+              />
             </>
           }
           sub={t("landing.studio.sub")}

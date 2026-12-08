@@ -12,6 +12,18 @@ describe("intentScenes", () => {
     }
   });
 
+  it("localizes every tool scene in zh-CN", () => {
+    for (const page of INTENT_LANDING_PAGES) {
+      const zhScene = getIntentScene(page.intentKey, "zh-CN");
+      expect(zhScene, page.intentKey).toBeDefined();
+      const firstSource = zhScene?.sources[0];
+      expect(firstSource?.name.length).toBeGreaterThan(0);
+      expect(/[\u4e00-\u9fff]/.test(`${firstSource?.name ?? ""} ${firstSource?.meta ?? ""}`)).toBe(
+        true
+      );
+    }
+  });
+
   it("has no scene for an unknown tool", () => {
     expect(getIntentScene("notATool")).toBeUndefined();
   });

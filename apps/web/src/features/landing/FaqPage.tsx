@@ -4,11 +4,11 @@ import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { MarketingPage } from "./components/content/MarketingPage";
 import { PageHero } from "./components/content/PageHero";
 import { FaqList } from "./components/FaqList";
-import { getFaqCategoriesWithItems } from "./faqRegistry";
+import { getLocalizedFaqCategoriesWithItems } from "./faqRegistry";
 
 export function FaqPage() {
-  const { t } = useI18n();
-  const categories = getFaqCategoriesWithItems();
+  const { locale, t } = useI18n();
+  const categories = getLocalizedFaqCategoriesWithItems(locale);
   const closing = {
     body: t("landing.faqPage.closingBody"),
     ctaLabel: t("landing.faqPage.closingCta"),
@@ -18,7 +18,7 @@ export function FaqPage() {
     <>
       <SEOMeta
         pagePath="/faq"
-        title="FAQ | Better Memory"
+        title={locale === "en" ? "FAQ | Better Memory" : t("landing.faqPage.seoTitle")}
         description="Answers about Better Memory study tools, research workflows, pricing, privacy, and how to get started with notebooks and sources."
         keywords="Better Memory FAQ, study tools help, research assistant questions, pricing limits, AI learning"
       />

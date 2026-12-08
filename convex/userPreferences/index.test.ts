@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
 import { describe, expect, test } from "vitest";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { preloadModules } from "../_testing/preloadModules.helpers";
 import schema from "../schema";
@@ -254,5 +254,48 @@ describe("setUiLocale", () => {
       uiLocale: "zh-CN",
     });
     expect(await withAuth(t, bob).query(api.userPreferences.index.getMyPreferences, {})).toBeNull();
+  });
+});
+
+describe("getPreferencesByUserId", () => {
+  test("returns null when no preferences row exists", async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t);
+    expect(
+      await t.query(internal.userPreferences.index.getPreferencesByUserId, { userId })
+    ).toBeNull();
+  });
+
+  test("falls back to uiLocale when outputLanguage has not been explicitly set", async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t);
+    const asUser = withAuth(t, userId);
+
+    await asUser.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "zh-CN" });
+    expect(
+      await t.query(internal.userPreferences.index.getPreferencesByUserId, { userId })
+    ).toEqual({ outputLanguage: "zh-CN" });
+
+    await asUser.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "en" });
+    expect(
+      await t.query(internal.userPreferences.index.getPreferencesByUserId, { userId })
+    ).toEqual({ outputLanguage: "en" });
+  });
+
+  test("preserves explicit outputLanguage over uiLocale", async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t);
+    const asUser = withAuth(t, userId);
+
+    await asUser.mutation(api.userPreferences.index.setOutputLanguage, { outputLanguage: "en" });
+    await asUser.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "zh-CN" });
+    expect(
+      await t.query(internal.userPreferences.index.getPreferencesByUserId, { userId })
+    ).toEqual({ outputLanguage: "en" });
+
+    await asUser.mutation(api.userPreferences.index.setOutputLanguage, { outputLanguage: "ja" });
+    expect(
+      await t.query(internal.userPreferences.index.getPreferencesByUserId, { userId })
+    ).toEqual({ outputLanguage: "ja" });
   });
 });

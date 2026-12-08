@@ -15,7 +15,7 @@ import { LinkCard } from "./components/content/LinkCard";
 import { MarketingPage } from "./components/content/MarketingPage";
 import { PageHero } from "./components/content/PageHero";
 import { Stage } from "./components/content/Stage";
-import { Accent, SectionHeading } from "./components/home/SectionHeading";
+import { AccentTitle, SectionHeading } from "./components/home/SectionHeading";
 import { localizeClusterHubPage, localizeIntentLandingPage } from "./i18n/localizeLandingPages";
 import type { IntentLandingPageConfig } from "./intentLandingPages";
 import { getIntentTool } from "./intentTools";
@@ -141,8 +141,10 @@ function Guides({ page }: { page: ClusterHubPageConfig }) {
           eyebrow={t("landing.content.keepReading")}
           title={
             <>
-              {t("landing.content.guidesTitleLead")}{" "}
-              <Accent>{t("landing.content.guidesTitleAccent")}</Accent>
+              <AccentTitle
+                lead={t("landing.content.guidesTitleLead")}
+                accent={t("landing.content.guidesTitleAccent")}
+              />
             </>
           }
           sub={

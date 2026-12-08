@@ -11,6 +11,7 @@ import {
   Youtube,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
 import type { OutputCardShape } from "./components/content/OutputCard";
 import { AnswerDemo } from "./components/home/demo/CitationDemo";
 import { LiteratureTableDemo } from "./components/home/demo/ResearchDemo";
@@ -284,6 +285,225 @@ const INTENT_SCENES: Record<string, IntentScene> = {
   },
 };
 
-export function getIntentScene(intentKey: string): IntentScene | undefined {
-  return INTENT_SCENES[intentKey];
+type SceneLocalization = {
+  sources: Array<{ name: string; meta: string }>;
+  output?: { title: string; meta: string; rows: string[] };
+};
+
+const INTENT_SCENES_ZH: Record<string, SceneLocalization> = {
+  sourceUpload: {
+    sources: [
+      { name: "第 3 讲 · 细胞信号传导.pdf", meta: "18 页" },
+      { name: "第 3 周课程回顾", meta: "YouTube · 14 分钟" },
+    ],
+    output: {
+      title: "第 3 周 · 细胞生物学",
+      meta: "2 份来源已就绪",
+      rows: ["与自有资料对话", "生成复习闪卡", "创建自测题"],
+    },
+  },
+  sourceDiscovery: {
+    sources: [{ name: "检索：气候政策", meta: "新闻 · 近 30 天" }],
+    output: {
+      title: "已导入文章",
+      meta: "找到 20 篇",
+      rows: ["欧盟碳定价机制进展", "城市高温韧性目标", "碳排放交易价格趋势"],
+    },
+  },
+  notebookSharing: {
+    sources: [{ name: "BIO 201 · 期中复习", meta: "6 份来源 · 3 项产出" }],
+    output: {
+      title: "分享链接",
+      meta: "知道链接的人可访问",
+      rows: ["查看 · 直接阅读与复习", "复制 · 保存为自己的副本"],
+    },
+  },
+  flashcards: {
+    sources: [
+      { name: "第 10 章 · β 受体阻滞剂.pdf", meta: "32 页" },
+      { name: "第 12 讲课程课件", meta: "48 页幻灯片" },
+    ],
+  },
+  quiz: {
+    sources: [
+      { name: "第 4 单元笔记", meta: "12 页" },
+      { name: "教材 § 10.3", meta: "药理学" },
+    ],
+  },
+  audio: {
+    sources: [
+      { name: "睡眠与记忆巩固", meta: "网页文章" },
+      { name: "间隔练习研究", meta: "网页文章" },
+      { name: "课堂笔记", meta: "6 页" },
+    ],
+    output: {
+      title: "语音概览",
+      meta: "8 分钟 · 双人播客",
+      rows: ["为什么睡眠有助于稳固记忆"],
+    },
+  },
+  mindmap: {
+    sources: [{ name: "第 6 章 · 细胞信号传导.pdf", meta: "40 页" }],
+    output: {
+      title: "细胞信号传导",
+      meta: "思维导图 · 18 个概念",
+      rows: ["膜受体与配体", "第二信使通路", "激酶级联放大", "信号终止与负反馈"],
+    },
+  },
+  reports: {
+    sources: [
+      { name: "阅读 1 · 供给冲击.pdf", meta: "14 页" },
+      { name: "阅读 2 · 货币政策.pdf", meta: "22 页" },
+    ],
+    output: {
+      title: "学习指南 · 第 3 单元",
+      meta: "报告 · 6 个章节",
+      rows: [
+        "1. 核心术语梳理",
+        "2. 供给冲击的传导机制",
+        "3. 央行的应对政策工具",
+        "4. 高频考点与模拟问题",
+      ],
+    },
+  },
+  infographic: {
+    sources: [
+      { name: "第 5 讲 · 光合作用.pdf", meta: "20 页" },
+      { name: "第 6 讲 · 卡尔文循环.pdf", meta: "16 页" },
+    ],
+    output: {
+      title: "光合作用四步核心流程",
+      meta: "信息图 · 单页",
+      rows: ["吸收光能", "光解水释放氧气", "合成 ATP 与 NADPH", "固定二氧化碳"],
+    },
+  },
+  writtenQuestions: {
+    sources: [
+      { name: "《凡尔赛条约》选段", meta: "一手史料" },
+      { name: "威尔逊《十四点原则》", meta: "一手史料" },
+    ],
+    output: {
+      title: "论述题 · 第 2 / 5 题",
+      meta: "书面问答题",
+      rows: [
+        "分析《凡尔赛条约》如何激化德国国内的不满情绪。",
+        "批改反馈 · 4 / 5：赔款部分论述扎实，建议补充战争罪责条款。",
+      ],
+    },
+  },
+  spreadsheets: {
+    sources: [
+      { name: "零售企业案例.pdf", meta: "案例 A" },
+      { name: "航空公司案例.pdf", meta: "案例 B" },
+      { name: "电信运营商案例.pdf", meta: "案例 C" },
+    ],
+    output: {
+      title: "多案例核心指标对比",
+      meta: "数据表格 · 3 行",
+      rows: [
+        "案例 · 营收 · 利润率",
+        "零售企业 · $4.2B · 6%",
+        "航空公司 · $9.8B · 3%",
+        "电信运营商 · $6.1B · 18%",
+      ],
+    },
+  },
+  academicDiscovery: {
+    sources: [
+      {
+        name: "检索：Transformer 在生物学中的应用",
+        meta: "OpenAlex · Semantic Scholar",
+      },
+    ],
+    output: {
+      title: "检索到的论文",
+      meta: "按被引次数排序",
+      rows: [
+        "蛋白质结构预测中的 Transformer 模型 · 2023",
+        "基于注意力机制的基因表达预测 · 2024",
+        "面向单细胞数据的语言模型进展 · 2025",
+      ],
+    },
+  },
+  paperImport: {
+    sources: [{ name: "thesis-project.bib", meta: "Zotero 导出 · 24 条题录" }],
+    output: {
+      title: "已导入论文",
+      meta: "24 篇论文 · 附完整元数据",
+      rows: ["自动补齐 DOI、作者与年份", "关联论文摘要", "随时可阅读、问答与引用"],
+    },
+  },
+  citationStyles: {
+    sources: [{ name: "12 篇已导入期刊论文", meta: "笔记本论文来源" }],
+    output: {
+      title: "参考文献 · APA 7",
+      meta: "规范引文列表",
+      rows: [
+        "Nguyen, L. (2024). Sleep and memory consolidation. Journal of Cognitive Science, 12(3), 45–61.",
+        "Okafor, C., & Lind, M. (2023). Spaced practice in undergraduate biology. Learning Research, 8(1), 3–19.",
+      ],
+    },
+  },
+  literatureReview: {
+    sources: [
+      { name: "气道高反应性疾病中的 β 受体阻滞剂.pdf", meta: "荟萃分析" },
+      { name: "比索洛尔用于轻度哮喘患者.pdf", meta: "随机对照试验" },
+      { name: "+ 其余 22 篇论文", meta: "哮喘与 β 受体阻滞剂" },
+    ],
+  },
+  chat: {
+    sources: [
+      { name: "第 10 章 · β 受体阻滞剂.pdf", meta: "32 页" },
+      { name: "第 12 讲课程课件", meta: "48 页幻灯片" },
+      { name: "哮喘诊疗指南.pdf", meta: "60 页" },
+    ],
+  },
+  deepResearch: {
+    sources: [
+      {
+        name: "研究问题：β 受体阻滞剂在哮喘患者中是否安全？",
+        meta: "10 篇笔记本论文",
+      },
+    ],
+    output: {
+      title: "深度研究报告",
+      meta: "网页检索 + 笔记本来源",
+      rows: [
+        "1. 研究背景",
+        "2. 临床试验核心证据",
+        "3. 不同文献的分歧点",
+        "来源 · 10 篇笔记本论文 · 14 条网页来源",
+      ],
+    },
+  },
+};
+
+export function getIntentScene(
+  intentKey: string,
+  locale: UiLocale = "en"
+): IntentScene | undefined {
+  const base = INTENT_SCENES[intentKey];
+  if (!base || locale !== "zh-CN") {
+    return base;
+  }
+  const zh = INTENT_SCENES_ZH[intentKey];
+  if (!zh) {
+    return base;
+  }
+  return {
+    sources: base.sources.map((source, index) => ({
+      ...source,
+      name: zh.sources[index]?.name ?? source.name,
+      meta: zh.sources[index]?.meta ?? source.meta,
+    })),
+    output:
+      base.output.kind === "card" && zh.output
+        ? {
+            ...base.output,
+            title: zh.output.title,
+            meta: zh.output.meta,
+            rows: zh.output.rows,
+          }
+        : base.output,
+  };
 }

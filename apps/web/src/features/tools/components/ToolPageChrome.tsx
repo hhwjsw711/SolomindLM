@@ -37,7 +37,8 @@ export function ToolHeader({ isAuthenticated, onSignIn }: ToolHeaderProps) {
 
 /** How it works, explainer sections, FAQ and related links from a tool's page config. */
 export function ToolArticle({ page }: { page: ToolPageConfig }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const isZh = locale === "zh-CN";
   return (
     <article className="mx-auto mt-20 max-w-3xl space-y-12">
       <section aria-labelledby="how-heading">
@@ -48,8 +49,10 @@ export function ToolArticle({ page }: { page: ToolPageConfig }) {
           {page.steps.map((step, i) => (
             <li key={step.name} className="text-foreground">
               <span className="font-semibold">
-                {i + 1}. {step.name}.
-              </span>{" "}
+                {i + 1}. {step.name}
+                {isZh ? "：" : "."}
+              </span>
+              {isZh ? null : " "}
               <span className="text-muted-foreground">{step.text}</span>
             </li>
           ))}

@@ -3,8 +3,10 @@ import { LinkCard } from "@/features/landing/components/content/LinkCard";
 import { MarketingPage } from "@/features/landing/components/content/MarketingPage";
 import { PageHero } from "@/features/landing/components/content/PageHero";
 import { Stage } from "@/features/landing/components/content/Stage";
+import { localizeBreadcrumbs } from "@/features/landing/i18n/localizeLandingPages";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
+import { getLocalizedToolPages, getLocalizedToolsHub } from "../toolPagesZh";
 import {
   getToolsHubBreadcrumbItems,
   getToolsHubLinks,
@@ -15,14 +17,15 @@ import {
 /** The /tools hub: one card per registered free tool, then the FAQ. */
 export function ToolsHubPage() {
   const { locale, t } = useI18n();
-  const tools = getToolsHubLinks();
+  const hub = getLocalizedToolsHub(locale);
+  const tools = getToolsHubLinks(getLocalizedToolPages(locale));
 
   return (
     <>
       <SEOMeta
         pagePath={TOOLS_HUB_PAGE.path}
-        title={TOOLS_HUB_PAGE.title}
-        description={TOOLS_HUB_PAGE.description}
+        title={hub.title}
+        description={hub.description}
         keywords={TOOLS_HUB_PAGE.keywords}
       />
       <MarketingPage
@@ -35,7 +38,7 @@ export function ToolsHubPage() {
         {() => (
           <>
             <PageHero
-              breadcrumbs={getToolsHubBreadcrumbItems()}
+              breadcrumbs={localizeBreadcrumbs(getToolsHubBreadcrumbItems(), locale)}
               title={locale === "en" ? TOOLS_HUB_PAGE.h1 : t("tools.hub.h1")}
               titleAccent={locale === "en" ? TOOLS_HUB_PAGE.h1Accent : t("tools.hub.h1Accent")}
               lede={locale === "en" ? TOOLS_HUB_PAGE.intro : t("tools.hub.intro")}
@@ -43,7 +46,7 @@ export function ToolsHubPage() {
             />
             <section aria-labelledby="tools-title" className="px-6">
               <h2 id="tools-title" className="sr-only">
-                {TOOLS_HUB_PAGE.navLabel}
+                {hub.navLabel}
               </h2>
               <Stage className="mx-auto max-w-280">
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -55,7 +58,7 @@ export function ToolsHubPage() {
                 </ul>
               </Stage>
             </section>
-            <ContentFaq id="tools-faq-title" faqs={TOOLS_HUB_PAGE.faqs} />
+            <ContentFaq id="tools-faq-title" faqs={hub.faqs} />
           </>
         )}
       </MarketingPage>

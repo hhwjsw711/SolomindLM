@@ -74,6 +74,8 @@ const CRUMB_ZH: Record<string, string> = {
   Research: "科研",
   Compare: "对比",
   Guides: "指南",
+  Pricing: "定价",
+  "Free tools": "免费工具",
 };
 
 /** Format YYYY-MM-DD in UTC for the active UI locale. */

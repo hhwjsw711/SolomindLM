@@ -54,9 +54,9 @@ function StageSide({
 
 /** Tool-page stage: the files you bring → what the tool makes from them, with the page's captions. */
 export function SourceToOutput({ intentKey, caption }: SourceToOutputProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   // Without a scene the captions still render: they are the page's own words.
-  const scene = getIntentScene(intentKey);
+  const scene = getIntentScene(intentKey, locale);
 
   return (
     <Stage>

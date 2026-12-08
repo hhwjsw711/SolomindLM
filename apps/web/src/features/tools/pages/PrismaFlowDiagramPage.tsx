@@ -21,6 +21,7 @@ import {
 } from "../lib/prismaFlow";
 import { decodePrismaState, encodePrismaState, hasPrismaHash } from "../lib/prismaUrlState";
 import { PRISMA_FLOW_DIAGRAM_PAGE as PAGE } from "../toolPages";
+import { localizeToolPage } from "../toolPagesZh";
 
 const FILE_NAME = "prisma-2020-flow-diagram";
 
@@ -30,6 +31,7 @@ const hashFor = (state: PrismaFlowState) =>
 export default function PrismaFlowDiagramPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const { locale, t } = useI18n();
+  const localizedPage = localizeToolPage(PAGE, locale);
   const [state, setState] = useState<PrismaFlowState>(
     () => decodePrismaState(window.location.hash) ?? createEmptyPrismaState()
   );
@@ -108,10 +110,10 @@ export default function PrismaFlowDiagramPage() {
   return (
     <>
       <SEOMeta
-        pagePath={PAGE.path}
-        title={PAGE.title}
-        description={PAGE.description}
-        keywords={PAGE.keywords}
+        pagePath={localizedPage.path}
+        title={localizedPage.title}
+        description={localizedPage.description}
+        keywords={localizedPage.keywords}
       />
       <div className="min-h-screen landing-grid-pattern">
         <ToolHeader isAuthenticated={isAuthenticated} onSignIn={() => setAuthOpen(true)} />
@@ -189,7 +191,7 @@ export default function PrismaFlowDiagramPage() {
             )}
           </section>
 
-          <ToolArticle page={PAGE} />
+          <ToolArticle page={localizedPage} />
         </main>
         <Footer />
       </div>

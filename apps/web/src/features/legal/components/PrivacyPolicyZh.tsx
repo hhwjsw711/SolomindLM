@@ -11,7 +11,7 @@ export const PrivacyPolicyZh: React.FC = () => {
       <section className="space-y-3">
         <p className="text-muted-foreground">
           Better Memory
-          位于加拿大并从加拿大运营。本隐私政策说明当你使用我们的网站和产品时，我们如何处理个人信息。本政策与我们的{" "}
+          位于加拿大并从加拿大运营。本隐私政策说明当你使用我们的网站和产品时，我们如何处理个人信息。本政策与我们的
           <Link
             to="/terms"
             className="text-foreground underline underline-offset-2 hover:no-underline"

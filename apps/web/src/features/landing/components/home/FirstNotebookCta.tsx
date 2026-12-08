@@ -3,7 +3,7 @@ import { Button } from "@/shared/components/ui/button";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { NewNotebookDemo } from "./demo/NewNotebookDemo";
 import { Reveal } from "./Reveal";
-import { Accent, SectionHeading } from "./SectionHeading";
+import { AccentTitle, SectionHeading } from "./SectionHeading";
 
 export function FirstNotebookCta({
   onGetStarted,
@@ -27,7 +27,10 @@ export function FirstNotebookCta({
             eyebrow={t("landing.cta.eyebrow")}
             title={
               <>
-                {t("landing.cta.titleLead")} <Accent>{t("landing.cta.titleAccent")}</Accent>
+                <AccentTitle
+                  lead={t("landing.cta.titleLead")}
+                  accent={t("landing.cta.titleAccent")}
+                />
               </>
             }
           />

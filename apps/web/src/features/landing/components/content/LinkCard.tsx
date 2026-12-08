@@ -1,6 +1,7 @@
 import { ArrowRight, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card } from "@/shared/components/ui/card";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { type Tone, toneIcon } from "../home/tone";
 
 interface LinkCardProps {
@@ -22,6 +23,7 @@ export function LinkCard({
   tone,
   headingLevel: Heading = "h3",
 }: LinkCardProps) {
+  const { t } = useI18n();
   return (
     <Card variant="interactive" className="h-full">
       <Link
@@ -38,7 +40,7 @@ export function LinkCard({
           {description}
         </p>
         <span className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-primary">
-          Learn more
+          {t("landing.content.learnMore")}
           <ArrowRight aria-hidden className="size-4" />
         </span>
       </Link>

@@ -3,6 +3,7 @@ import React, { useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/ui/empty";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { isUnauthenticatedError } from "@/shared/utils/errorParser";
 import { useNotebookHandlers, useNotebookSorting } from "../../hooks";
 import { useFolderNotebooks } from "../../services/foldersApi";
@@ -51,6 +52,7 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
     onDeleteNotebook,
   });
 
+  const { t } = useI18n();
   const { sortOption, setSortOption, getSortedNotebooks } = useNotebookSorting();
 
   // Sort notebooks based on current sort option
@@ -77,7 +79,7 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
           <div className="-ml-2.5 self-start">
             <Button variant="ghost" size="sm" onClick={onBack}>
               <ArrowLeft />
-              Back
+              {t("folder.back")}
             </Button>
           </div>
           <GridSkeleton />
@@ -94,11 +96,11 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
           <div className="-ml-2.5 self-start">
             <Button variant="ghost" size="sm" onClick={onBack}>
               <ArrowLeft />
-              Back
+              {t("folder.back")}
             </Button>
           </div>
           <Alert variant="destructive">
-            <AlertDescription>Folder not found</AlertDescription>
+            <AlertDescription>{t("folder.notFound")}</AlertDescription>
           </Alert>
         </div>
       </div>
@@ -114,7 +116,7 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
           <div className="-ml-2.5 self-start">
             <Button variant="ghost" size="sm" onClick={onBack}>
               <ArrowLeft />
-              Back
+              {t("folder.back")}
             </Button>
           </div>
           {/* One row on wider screens: title, then view controls and New notebook on the right.
@@ -133,7 +135,7 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
             </div>
             <Button onClick={notebookHandlers.openCreateNotebook}>
               <Plus />
-              New notebook
+              {t("folder.newNotebook")}
             </Button>
           </div>
         </header>
@@ -141,10 +143,8 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
         {sortedNotebooks.length === 0 ? (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>This folder is empty</EmptyTitle>
-              <EmptyDescription>
-                Create a notebook here, or move one in from the home page.
-              </EmptyDescription>
+              <EmptyTitle>{t("folder.emptyTitle")}</EmptyTitle>
+              <EmptyDescription>{t("folder.emptyDescription")}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
@@ -193,7 +193,7 @@ export const FolderView: React.FC<FolderViewProps> = ({ folderId, viewMode: init
                 console.error("Failed to create notebook:", error);
                 if (isUnauthenticatedError(error)) {
                   notebookHandlers.closeCustomize();
-                  onRequireAuth("You need to sign in to create a notebook.");
+                  onRequireAuth(t("folder.signInToCreate"));
                   return;
                 }
                 // Anything else is reported by the dialog.

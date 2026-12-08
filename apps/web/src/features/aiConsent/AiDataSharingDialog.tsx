@@ -12,6 +12,7 @@ import {
 } from "@/shared/components/ui/alert-dialog";
 import { Button } from "@/shared/components/ui/button";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { AiProviderList } from "./AiProviderList";
 
 interface AiDataSharingDialogProps {
@@ -21,6 +22,7 @@ interface AiDataSharingDialogProps {
 
 /** Withdraw AI data-sharing consent from the mobile app's avatar menu. */
 export function AiDataSharingDialog({ open, onOpenChange }: AiDataSharingDialogProps) {
+  const { t } = useI18n();
   const decline = useMutation(api.userPreferences.index.declineAiConsent);
   const { showError } = useServiceErrorToast();
   const [turningOff, setTurningOff] = useState(false);
@@ -46,17 +48,16 @@ export function AiDataSharingDialog({ open, onOpenChange }: AiDataSharingDialogP
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>AI data sharing</AlertDialogTitle>
-          <AlertDialogDescription>
-            You allowed Better Memory to send your content to these services. Turning this off locks
-            the app until you allow it again.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("aiConsent.dialog.title")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("aiConsent.dialog.description")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AiProviderList />
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={turningOff}>Keep on</AlertDialogCancel>
+          <AlertDialogCancel disabled={turningOff}>
+            {t("aiConsent.dialog.keepOn")}
+          </AlertDialogCancel>
           <Button variant="destructive" onClick={handleTurnOff} disabled={turningOff}>
-            Turn off
+            {t("aiConsent.dialog.turnOff")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

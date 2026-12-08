@@ -34,6 +34,7 @@ import { invalidTextMessage } from "../lib/invalidTextMessage";
 import { savePendingDeck } from "../lib/pendingDeck";
 import { isTurnstileChallengeFailure } from "../lib/turnstileErrors";
 import { PDF_TO_FLASHCARDS_PAGE as PAGE } from "../toolPages";
+import { localizeToolPage } from "../toolPagesZh";
 
 type Status =
   | { kind: "idle" }
@@ -43,22 +44,31 @@ type Status =
 
 const hoursUntil = (ms: number) => Math.max(1, Math.ceil(ms / 3_600_000));
 
-function statusForResult(result: Exclude<GenerateFreeDeckResult, { kind: "ok" }>): Status {
+function statusForResult(
+  result: Exclude<GenerateFreeDeckResult, { kind: "ok" }>,
+  t: ReturnType<typeof useI18n>["t"]
+): Status {
   switch (result.kind) {
     case "captcha":
-      return { kind: "error", title: "Verification failed", message: "Please try again." };
+      return {
+        kind: "error",
+        title: t("tools.flashcards.error.captchaTitle"),
+        message: t("tools.flashcards.error.captchaMessage"),
+      };
     case "limited":
       return result.scope === "ip"
         ? {
             kind: "error",
-            title: "You've reached today's free limit",
-            message: `Free decks reset in about ${hoursUntil(result.retryAfterMs)} hours. A free account gives you more decks every day.`,
+            title: t("tools.flashcards.error.ipLimitTitle"),
+            message: t("tools.flashcards.error.ipLimitMessage", {
+              hours: hoursUntil(result.retryAfterMs),
+            }),
             signup: true,
           }
         : {
             kind: "error",
-            title: "The free tool is busy today",
-            message: "Create a free account to keep generating flashcards right away.",
+            title: t("tools.flashcards.error.busyTitle"),
+            message: t("tools.flashcards.error.busyMessage"),
             signup: true,
           };
     case "invalid":
@@ -66,8 +76,8 @@ function statusForResult(result: Exclude<GenerateFreeDeckResult, { kind: "ok" }>
     default:
       return {
         kind: "error",
-        title: "Something went wrong",
-        message: "Generation failed. Try again in a moment.",
+        title: t("tools.flashcards.error.genericTitle"),
+        message: t("tools.flashcards.error.genericMessage"),
       };
   }
 }
@@ -81,6 +91,7 @@ function PendingDeckClaimer({ onSettled }: { onSettled: () => void }) {
 export default function PdfToFlashcardsPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const { locale, t } = useI18n();
+  const localizedPage = localizeToolPage(PAGE, locale);
   const turnstileContainer = useRef<HTMLDivElement>(null);
   const { getToken } = useTurnstile(turnstileContainer);
   const [source, setSource] = useState<SourceState | null>(null);
@@ -132,7 +143,7 @@ export default function PdfToFlashcardsPage() {
     if (result?.kind === "ok") {
       setStatus({ kind: "done", deck: result.deck, sourceText: text });
     } else {
-      setStatus(statusForResult(result ?? { kind: "captcha" }));
+      setStatus(statusForResult(result ?? { kind: "captcha" }, t));
     }
   };
 
@@ -158,10 +169,10 @@ export default function PdfToFlashcardsPage() {
   return (
     <>
       <SEOMeta
-        pagePath={PAGE.path}
-        title={PAGE.title}
-        description={PAGE.description}
-        keywords={PAGE.keywords}
+        pagePath={localizedPage.path}
+        title={localizedPage.title}
+        description={localizedPage.description}
+        keywords={localizedPage.keywords}
       />
       <PendingDeckClaimer key={claimRun} onSettled={() => setClaiming(false)} />
       <div className="min-h-screen landing-grid-pattern">
@@ -261,7 +272,7 @@ export default function PdfToFlashcardsPage() {
             </section>
           ) : null}
 
-          <ToolArticle page={PAGE} />
+          <ToolArticle page={localizedPage} />
         </main>
         <Footer />
       </div>

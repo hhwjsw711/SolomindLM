@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef } from "react";
 import { useAuth } from "@/features/auth/useAuth";
 import { parseLocale, readStoredLocale, type UiLocale } from "@/shared/i18n/locales";
-import { useI18nSync } from "@/shared/i18n/useI18n";
+import { useI18n, useI18nSync } from "@/shared/i18n/useI18n";
 
 /**
  * Keeps the user's interface language preference in sync with Convex `userPreferences.uiLocale`.
@@ -17,6 +17,7 @@ import { useI18nSync } from "@/shared/i18n/useI18n";
  */
 export function UiLocaleAccountSync() {
   const { isAuthenticated, user } = useAuth();
+  const { locale } = useI18n();
   const { applyExternalLocale, subscribeLocaleChange } = useI18nSync();
 
   const prefs = useQuery(api.userPreferences.index.getMyPreferences, isAuthenticated ? {} : "skip");
@@ -83,13 +84,14 @@ export function UiLocaleAccountSync() {
         return;
       }
 
-      // Account has never saved a UI locale yet: seed it if the user explicitly picked one locally.
-      const storedLocal = readStoredLocale();
-      if (storedLocal) {
-        lastServerLocaleRef.current = storedLocal;
-        pendingMutationTargetRef.current = storedLocal;
-        void setUiLocaleMutation({ uiLocale: storedLocal }).catch((err) => {
-          if (pendingMutationTargetRef.current === storedLocal) {
+      // Account has never saved a UI locale yet: seed from an explicit local choice, or from a
+      // non-English detected browser locale so backend AI output defaults match the active UI.
+      const initialSeedLocale = readStoredLocale() ?? (locale !== "en" ? locale : null);
+      if (initialSeedLocale) {
+        lastServerLocaleRef.current = initialSeedLocale;
+        pendingMutationTargetRef.current = initialSeedLocale;
+        void setUiLocaleMutation({ uiLocale: initialSeedLocale }).catch((err) => {
+          if (pendingMutationTargetRef.current === initialSeedLocale) {
             pendingMutationTargetRef.current = null;
           }
           console.error("[i18n] Initial setUiLocale seed failed", err);
@@ -105,7 +107,7 @@ export function UiLocaleAccountSync() {
       lastServerLocaleRef.current = serverLocale;
       applyExternalLocale(serverLocale);
     }
-  }, [applyExternalLocale, isAuthenticated, prefs, setUiLocaleMutation]);
+  }, [applyExternalLocale, isAuthenticated, locale, prefs, setUiLocaleMutation]);
 
   return null;
 }

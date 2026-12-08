@@ -2,9 +2,30 @@ import type { ReactNode } from "react";
 import { cn } from "@/shared/utils/cn";
 import { Reveal } from "./Reveal";
 
+const CJK_CHAR_RE = /[\u4e00-\u9fff]/;
+const CJK_TRAILING_RE = /[\u4e00-\u9fff，。！？：；、]$/;
+
 /** The italic, brand-coloured phrase every landing heading ends on. */
 export function Accent({ children }: { children: ReactNode }) {
-  return <em className="font-normal text-primary">{children}</em>;
+  const isShortCjk =
+    typeof children === "string" && CJK_CHAR_RE.test(children) && children.length <= 10;
+  return (
+    <em className={cn("font-normal text-primary", isShortCjk && "inline-block px-0.5")}>
+      {children}
+    </em>
+  );
+}
+
+/** Joins a heading lead and its accented phrase, omitting ASCII spaces after CJK punctuation. */
+export function AccentTitle({ lead, accent }: { lead: string; accent: string }) {
+  const needsSpace = lead.length > 0 && !CJK_TRAILING_RE.test(lead);
+  return (
+    <>
+      {lead}
+      {needsSpace ? " " : null}
+      <Accent>{accent}</Accent>
+    </>
+  );
 }
 
 interface SectionHeadingProps {

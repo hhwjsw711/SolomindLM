@@ -1,8 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FREE_TOOL_PAGES } from "@/features/tools/toolPages";
+import { getLocalizedToolPages } from "@/features/tools/toolPagesZh";
 import { TOOLS_HUB_PATH } from "@/features/tools/toolsHubPage";
 import { useI18n } from "@/shared/i18n/useI18n";
+import { localizeIntentLandingPage, localizeSeoContentPage } from "../i18n/localizeLandingPages";
 import { getIntentPagesByCluster } from "../intentLandingPages";
 import { COMPARE_HUB_PATH, getComparisonPages, getGuidePages } from "../seoContentPages";
 
@@ -29,7 +30,7 @@ function FooterLink({ to, children }: { to: string; children: React.ReactNode })
 }
 
 export const Footer: React.FC = () => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const currentYear = new Date().getFullYear();
   const productLinks = [
     { label: t("landing.nav.features"), to: "/#features" },
@@ -40,10 +41,15 @@ export const Footer: React.FC = () => {
     { label: t("landing.footer.privacyPolicy"), to: "/privacy" },
     { label: t("landing.footer.terms"), to: "/terms" },
   ] as const;
-  const studentPages = getIntentPagesByCluster("students");
-  const researchPages = getIntentPagesByCluster("research");
-  const comparisonPages = getComparisonPages();
-  const guidePages = getGuidePages();
+  const studentPages = getIntentPagesByCluster("students").map((p) =>
+    localizeIntentLandingPage(p, locale)
+  );
+  const researchPages = getIntentPagesByCluster("research").map((p) =>
+    localizeIntentLandingPage(p, locale)
+  );
+  const freeToolPages = getLocalizedToolPages(locale);
+  const comparisonPages = getComparisonPages().map((p) => localizeSeoContentPage(p, locale));
+  const guidePages = getGuidePages().map((p) => localizeSeoContentPage(p, locale));
 
   return (
     <footer className="border-t border-border/50 px-6 pt-16 pb-10">
@@ -92,7 +98,7 @@ export const Footer: React.FC = () => {
 
           <FooterLinkColumn title={t("landing.footer.freeTools")}>
             <FooterLink to={TOOLS_HUB_PATH}>{t("landing.footer.allFreeTools")}</FooterLink>
-            {FREE_TOOL_PAGES.map((page) => (
+            {freeToolPages.map((page) => (
               <FooterLink key={page.path} to={page.path}>
                 {page.navLabel}
               </FooterLink>
@@ -128,20 +134,18 @@ export const Footer: React.FC = () => {
             <p>{t("landing.footer.madeFor")}</p>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground/85">
-            Better Memory is an AI study and research workspace for PDFs, notes, and academic
-            sources. Google Sign-In is used solely for user authentication in compliance with the
-            Google APIs Terms of Service and Google API Services User Data Policy (including Limited
-            Use requirements). Better Memory does not generate, edit, host, or distribute
-            AI-generated non-consensual intimate imagery (AI NCII) and does not use Google APIs for
-            AI NCII. See our{" "}
+            {t("landing.footer.complianceLead")}
+            {locale === "zh-CN" ? "" : " "}
             <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
               {t("landing.footer.privacyPolicy")}
-            </Link>{" "}
-            and{" "}
+            </Link>
+            {locale === "zh-CN" ? "" : " "}
+            {t("landing.footer.complianceAnd")}
+            {locale === "zh-CN" ? "" : " "}
             <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">
               {t("landing.footer.termsOfService")}
             </Link>
-            .
+            {locale === "zh-CN" ? "。" : "."}
           </p>
         </div>
       </div>

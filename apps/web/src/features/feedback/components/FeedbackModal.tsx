@@ -75,19 +75,19 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Send feedback</DialogTitle>
-        <DialogDescription>Tell us what's broken or what you'd like to see.</DialogDescription>
+        <DialogTitle>{t("modal.feedback.title")}</DialogTitle>
+        <DialogDescription>{t("modal.feedback.description")}</DialogDescription>
       </DialogHeader>
 
       <Tabs value={type} onValueChange={(v) => setType(v as FeedbackType)}>
         <TabsList className="w-full">
           <TabsTrigger value="bug" className="flex-1">
             <Bug className="size-4" />
-            Bug
+            {t("modal.feedback.tabBug")}
           </TabsTrigger>
           <TabsTrigger value="feature" className="flex-1">
             <Lightbulb className="size-4" />
-            Idea
+            {t("modal.feedback.tabFeature")}
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -114,8 +114,10 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
 
         <div className="grid gap-2">
           <Label htmlFor="feedback-detail">
-            {isBug ? "Steps to reproduce" : "Why / what for?"}
-            <span className="font-normal text-muted-foreground">(optional)</span>
+            {isBug ? t("modal.feedback.bugDetailLabel") : t("modal.feedback.featureDetailLabel")}
+            <span className="font-normal text-muted-foreground">
+              {t("modal.feedback.optional")}
+            </span>
           </Label>
           <Textarea
             id="feedback-detail"

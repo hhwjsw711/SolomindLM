@@ -1,5 +1,7 @@
+import type { UiLocale } from "@/shared/i18n/locales";
 import { CLUSTER_HUB_PAGES } from "./clusterHubPages";
 import type { FAQItem } from "./constants";
+import { localizeClusterHubPage, localizeIntentLandingPage } from "./i18n/localizeLandingPages";
 import { INTENT_LANDING_PAGES } from "./intentLandingPages";
 
 type FaqCategoryId = "getting-started" | "students" | "researchers" | "billing" | "privacy-trust";
@@ -230,3 +232,187 @@ export function getHomepageFaqs(): FAQItem[] {
 
 /** @deprecated Import from faqRegistry — kept as alias for gradual migration. */
 export const LANDING_FAQS: FAQItem[] = getHomepageFaqs();
+
+const FAQ_CATEGORIES_ZH: Record<FaqCategoryId, { title: string; description: string }> = {
+  "getting-started": {
+    title: "快速上手",
+    description: "关于账号、笔记本、资料来源，以及如何将 Better Memory 融入日常学习与研究。",
+  },
+  students: {
+    title: "学生与学习工具",
+    description: "闪卡、测验、音频概览、思维导图等 Studio 学习成果的常见疑问。",
+  },
+  researchers: {
+    title: "科研人员",
+    description: "学术论文检索、文献导入、引文格式、文献综述与深度研究相关说明。",
+  },
+  billing: {
+    title: "计费与套餐",
+    description: "免费版与 Pro 专业版的区别、笔记本数量上限及每日生成额度。",
+  },
+  "privacy-trust": {
+    title: "隐私与可信度",
+    description: "数据如何处理与保护、AI 回答准确度，以及何时需要核对原文。",
+  },
+};
+
+const CORE_GENERAL_FAQS_ZH: Record<
+  string,
+  { question: string; answer: string; learnMoreLabel?: string }
+> = {
+  "How accurate is the AI-generated content?": {
+    question: "AI 生成的内容准确吗？",
+    answer:
+      "生成的内容基于你添加的原始资料，但在用于正式备考或学术研究之前，仍建议对照原文核实关键细节。",
+  },
+  "What languages are supported?": {
+    question: "支持哪些语言？",
+    answer:
+      "Better Memory 界面支持中英文切换，且可独立设置 AI 输出语言——包括简体中文、英语、西班牙语、法语、德语、葡萄牙语、阿拉伯语、印地语、日语、韩语等十余种语言。你上传的原始资料可以是任意语言。",
+  },
+  "What can I do with generated study materials?": {
+    question: "生成的学习材料可以用来做什么？",
+    answer:
+      "你可以基于自己的来源一键生成闪卡、测验、思维导图和音频概览等学习材料，并直接在 Better Memory 内进行交互式复习。",
+    learnMoreLabel: "探索学生学习工具",
+  },
+  "How is my data used and protected?": {
+    question: "我的数据会如何被使用和保护？",
+    answer:
+      "你的内容仅用于提供你所使用的搜索、对话与生成功能，并严格按照隐私政策处理。我们依托可信的基础设施与 AI 服务子处理方，绝不出售你的个人信息。",
+    learnMoreLabel: "阅读隐私政策",
+  },
+  "Is there a limit on how much I can upload?": {
+    question: "可以上传多少资料？有上限吗？",
+    answer:
+      "免费版包含最多 5 个笔记本，每个笔记本最多 20 个来源；Pro 专业版支持最多 200 个笔记本，每个笔记本最多 200 个来源。各方案均包含每日 AI 生成额度，具体可查看定价页面。",
+    learnMoreLabel: "查看定价方案",
+  },
+  "What makes Better Memory different from Quizlet or Anki?": {
+    question: "Better Memory 和 Quizlet 或 Anki 有什么区别？",
+    answer:
+      "Better Memory 直接从你的 PDF、视频、文章和课堂笔记出发，自动生成基于原文的学习材料，无需像传统闪卡软件那样全部手动录题。",
+  },
+  "How long does it take to generate study materials?": {
+    question: "生成学习材料通常需要多久？",
+    answer: "处理时间取决于来源篇幅、文件类型以及你选择生成的成果类型，通常在几秒到一分钟内完成。",
+  },
+};
+
+function collectLocalizedRegisteredFaqs(locale: UiLocale): RegisteredFaq[] {
+  if (locale !== "zh-CN") return collectRegisteredFaqs();
+
+  const byKey = new Map<string, RegisteredFaq>();
+
+  const upsert = (key: string, faq: RegisteredFaq, options?: { overrideLearnMore?: boolean }) => {
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, faq);
+      return;
+    }
+    const learnMore =
+      options?.overrideLearnMore && faq.learnMorePath
+        ? { learnMorePath: faq.learnMorePath, learnMoreLabel: faq.learnMoreLabel }
+        : {
+            learnMorePath: existing.learnMorePath ?? faq.learnMorePath,
+            learnMoreLabel: existing.learnMoreLabel ?? faq.learnMoreLabel,
+          };
+    byKey.set(key, {
+      ...existing,
+      category: existing.category,
+      ...learnMore,
+    });
+  };
+
+  for (const faq of CORE_GENERAL_FAQS) {
+    const zh = CORE_GENERAL_FAQS_ZH[faq.question];
+    upsert(faq.question, {
+      ...faq,
+      question: zh?.question ?? faq.question,
+      answer: zh?.answer ?? faq.answer,
+      learnMoreLabel: zh?.learnMoreLabel ?? faq.learnMoreLabel,
+    });
+  }
+
+  for (const hub of CLUSTER_HUB_PAGES) {
+    const localizedHub = localizeClusterHubPage(hub, "zh-CN");
+    const hubLinkLabel =
+      hub.path === "/students"
+        ? "探索学生学习工具"
+        : hub.path === "/research"
+          ? "探索科研工具"
+          : "了解更多";
+    hub.faqs.forEach((enFaq, index) => {
+      const zhFaq = localizedHub.faqs[index] ?? enFaq;
+      upsert(
+        enFaq.question,
+        {
+          question: zhFaq.question,
+          answer: zhFaq.answer,
+          category: hubFaqCategory(hub.path, enFaq.question),
+          learnMorePath: hub.path,
+          learnMoreLabel: hubLinkLabel,
+        },
+        { overrideLearnMore: true }
+      );
+    });
+  }
+
+  for (const page of INTENT_LANDING_PAGES) {
+    const localizedPage = localizeIntentLandingPage(page, "zh-CN");
+    const category: FaqCategoryId = page.cluster === "students" ? "students" : "researchers";
+    page.faqs.forEach((enFaq, index) => {
+      const zhFaq = localizedPage.faqs[index] ?? enFaq;
+      upsert(
+        enFaq.question,
+        {
+          question: zhFaq.question,
+          answer: zhFaq.answer,
+          category,
+          learnMorePath: page.path,
+          learnMoreLabel: `查看「${localizedPage.navLabel}」`,
+        },
+        { overrideLearnMore: true }
+      );
+    });
+  }
+
+  return [...byKey.values()];
+}
+
+export function getLocalizedBillingFaqs(locale: UiLocale): FAQItem[] {
+  if (locale !== "zh-CN") return getBillingFaqs();
+  return collectLocalizedRegisteredFaqs("zh-CN")
+    .filter((faq) => faq.category === "billing")
+    .map((faq) => ({ question: faq.question, answer: faq.answer }));
+}
+
+export function getLocalizedFaqCategoriesWithItems(
+  locale: UiLocale
+): Array<FaqCategory & { faqs: RegisteredFaq[] }> {
+  if (locale !== "zh-CN") return getFaqCategoriesWithItems();
+  const allFaqs = collectLocalizedRegisteredFaqs("zh-CN");
+  return FAQ_CATEGORIES.map((category) => ({
+    ...category,
+    title: FAQ_CATEGORIES_ZH[category.id].title,
+    description: FAQ_CATEGORIES_ZH[category.id].description,
+    faqs: allFaqs.filter((faq) => faq.category === category.id),
+  })).filter((category) => category.faqs.length > 0);
+}
+
+export function getLocalizedHomepageFaqs(locale: UiLocale): FAQItem[] {
+  if (locale !== "zh-CN") return getHomepageFaqs();
+  const enFaqs = collectRegisteredFaqs();
+  const zhFaqs = collectLocalizedRegisteredFaqs("zh-CN");
+  const zhByEnQuestion = new Map<string, FAQItem>();
+  enFaqs.forEach((enFaq, index) => {
+    const zhFaq = zhFaqs[index];
+    if (zhFaq) {
+      zhByEnQuestion.set(enFaq.question, { question: zhFaq.question, answer: zhFaq.answer });
+    }
+  });
+  return HOMEPAGE_FAQ_QUESTIONS.flatMap((question) => {
+    const item = zhByEnQuestion.get(question);
+    return item ? [item] : [];
+  });
+}

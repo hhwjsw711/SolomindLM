@@ -17,6 +17,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { useAuth } from "../useAuth";
 
 const CONFIRMATION = "DELETE";
@@ -28,6 +29,7 @@ interface DeleteAccountDialogProps {
 
 /** Permanent, in-app account deletion (App Store guideline 5.1.1(v)). */
 export function DeleteAccountDialog({ open, onOpenChange }: DeleteAccountDialogProps) {
+  const { t } = useI18n();
   const deleteAccount = useAction(api.account.actions.deleteAccount);
   const { signOut } = useAuth();
   const { hasSubscription } = useSubscriptionStatus();
@@ -64,15 +66,16 @@ export function DeleteAccountDialog({ open, onOpenChange }: DeleteAccountDialogP
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+          <AlertDialogTitle>{t("auth.deleteAccount.title")}</AlertDialogTitle>
           <AlertDialogDescription>
-            This permanently deletes your account and everything in it: notebooks, sources, chats,
-            notes, and generated content. It can't be undone.
-            {hasSubscription ? " Your subscription will be cancelled immediately." : null}
+            {t("auth.deleteAccount.description")}
+            {hasSubscription ? t("auth.deleteAccount.subscriptionNote") : null}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="delete-account-confirmation">Type {CONFIRMATION} to confirm</Label>
+          <Label htmlFor="delete-account-confirmation">
+            {t("auth.deleteAccount.confirmLabel", { keyword: CONFIRMATION })}
+          </Label>
           <Input
             id="delete-account-confirmation"
             value={confirmation}
@@ -83,14 +86,14 @@ export function DeleteAccountDialog({ open, onOpenChange }: DeleteAccountDialogP
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>{t("common.cancel")}</AlertDialogCancel>
           <Button
             variant="destructive"
             disabled={confirmation !== CONFIRMATION || isDeleting}
             onClick={handleDelete}
           >
             {isDeleting ? <Loader2 className="animate-spin" /> : null}
-            Delete account
+            {t("auth.deleteAccount.confirmButton")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { FaqList, type FaqListItem } from "../FaqList";
 import { Reveal } from "../home/Reveal";
-import { Accent, SectionHeading } from "../home/SectionHeading";
+import { AccentTitle, SectionHeading } from "../home/SectionHeading";
 
 interface ContentFaqProps {
   faqs: FaqListItem[];
@@ -16,7 +16,7 @@ export function ContentFaq({ faqs, title, id }: ContentFaqProps) {
   const { t } = useI18n();
   const resolvedTitle = title ?? (
     <>
-      {t("landing.faq.titleLead")} <Accent>{t("landing.faq.titleAccent")}</Accent>
+      <AccentTitle lead={t("landing.faq.titleLead")} accent={t("landing.faq.titleAccent")} />
     </>
   );
 

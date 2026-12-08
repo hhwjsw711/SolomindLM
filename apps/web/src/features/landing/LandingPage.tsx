@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { AuthModal } from "@/features/auth/components/AuthModal";
 import { useAuth } from "@/features/auth/useAuth";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { isNativeShell } from "@/utils/platformDetection";
 import { Footer } from "./components/Footer";
@@ -21,6 +22,7 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
   const { isAuthenticated, isLoading } = useAuth();
+  const { locale, t } = useI18n();
   const navigate = useNavigate();
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
@@ -33,7 +35,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
 
   return (
     <>
-      <SEOMeta pagePath="/" />
+      <SEOMeta pagePath="/" title={locale === "zh-CN" ? t("landing.home.seoTitle") : undefined} />
       {/* Pinned light, like sign-in: the marketing pages don't follow the app theme. */}
       <div className="auth-form-light min-h-screen bg-background font-serif text-foreground antialiased">
         <LandingNav onGetStarted={onGetStarted} onLogin={() => setAuthModalOpen(true)} />

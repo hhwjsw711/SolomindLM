@@ -7,7 +7,7 @@ import { DemoSurface } from "./demo/DemoSurface";
 import type { Audience } from "./landingHomeContent";
 import { getLocalizedAudiences } from "./landingHomeContentI18n";
 import { Reveal } from "./Reveal";
-import { Accent, SectionHeading } from "./SectionHeading";
+import { AccentTitle, SectionHeading } from "./SectionHeading";
 import { notebookCover, toneIcon } from "./tone";
 
 function SampleNotebook({ notebook }: { notebook: Audience["notebook"] }) {
@@ -94,7 +94,10 @@ export function AudienceTabs() {
           eyebrow={t("landing.audience.eyebrow")}
           title={
             <>
-              {t("landing.audience.titleLead")} <Accent>{t("landing.audience.titleAccent")}</Accent>
+              <AccentTitle
+                lead={t("landing.audience.titleLead")}
+                accent={t("landing.audience.titleAccent")}
+              />
             </>
           }
         />

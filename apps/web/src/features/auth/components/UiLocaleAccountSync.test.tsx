@@ -113,6 +113,31 @@ describe("UiLocaleAccountSync", () => {
     });
   });
 
+  it("seeds a detected zh-CN UI locale on first login even without localStorage so AI output defaults match", async () => {
+    mockAuthState.isAuthenticated = true;
+    mockAuthState.user = { id: "user-zh-browser" };
+    mockPrefs = null;
+
+    render(<Harness initialLocale="zh-CN" />);
+
+    await waitFor(() => {
+      expect(mockSetUiLocale).toHaveBeenCalledWith({ uiLocale: "zh-CN" });
+    });
+  });
+
+  it("does not write to Convex on first login when locale is default English and no explicit choice exists", async () => {
+    mockAuthState.isAuthenticated = true;
+    mockAuthState.user = { id: "user-en-default" };
+    mockPrefs = null;
+
+    render(<Harness initialLocale="en" />);
+
+    await waitFor(() => {
+      expect(document.documentElement.lang).toBe("en");
+    });
+    expect(mockSetUiLocale).not.toHaveBeenCalled();
+  });
+
   it("ignores stale server snapshots while a user-initiated mutation is in flight", async () => {
     const user = userEvent.setup();
     let resolveMutation!: (value: null) => void;

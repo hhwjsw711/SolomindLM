@@ -4,13 +4,14 @@ import { ContentFaq } from "./components/content/ContentFaq";
 import { MarketingPage } from "./components/content/MarketingPage";
 import { PageHero } from "./components/content/PageHero";
 import { PricingSection } from "./components/home/PricingSection";
-import { getBillingFaqs } from "./faqRegistry";
+import { getLocalizedBillingFaqs } from "./faqRegistry";
+import { localizeBreadcrumbs } from "./i18n/localizeLandingPages";
 import { PRICING_PAGE } from "./pricingPageContent";
 
 /** /pricing: the home page's plan cards and the billing FAQ. */
 export function PricingPage() {
   const { locale, t } = useI18n();
-  const faqs = getBillingFaqs();
+  const faqs = getLocalizedBillingFaqs(locale);
   const closing =
     locale === "en"
       ? PRICING_PAGE.closing
@@ -23,7 +24,7 @@ export function PricingPage() {
     <>
       <SEOMeta
         pagePath={PRICING_PAGE.path}
-        title={PRICING_PAGE.title}
+        title={locale === "en" ? PRICING_PAGE.title : t("landing.pricingPage.seoTitle")}
         description={PRICING_PAGE.description}
         keywords={PRICING_PAGE.keywords}
       />
@@ -31,7 +32,7 @@ export function PricingPage() {
         {(openSignup) => (
           <>
             <PageHero
-              breadcrumbs={PRICING_PAGE.breadcrumbs}
+              breadcrumbs={localizeBreadcrumbs(PRICING_PAGE.breadcrumbs, locale)}
               title={locale === "en" ? PRICING_PAGE.h1 : t("landing.pricingPage.h1")}
               titleAccent={
                 locale === "en" ? PRICING_PAGE.h1Accent : t("landing.pricingPage.h1Accent")

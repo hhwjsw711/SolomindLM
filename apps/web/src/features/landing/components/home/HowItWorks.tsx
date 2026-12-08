@@ -3,7 +3,7 @@ import { Beat } from "./Beat";
 import { AnswerDemo, SourceSlideDemo } from "./demo/CitationDemo";
 import { LiteratureTableDemo, PrismaDemo } from "./demo/ResearchDemo";
 import { DueTodayDemo, FlashcardDemo, QuizDemo, WrittenQuestionDemo } from "./demo/StudyDemo";
-import { Accent, SectionHeading } from "./SectionHeading";
+import { AccentTitle, SectionHeading } from "./SectionHeading";
 
 /*
  * Each picture is laid out on a 500px-wide box from md up (cards absolutely placed, overlapping only at
@@ -64,7 +64,10 @@ export function HowItWorks() {
           eyebrow={t("landing.how.eyebrow")}
           title={
             <>
-              {t("landing.how.titleLead")} <Accent>{t("landing.how.titleAccent")}</Accent>
+              <AccentTitle
+                lead={t("landing.how.titleLead")}
+                accent={t("landing.how.titleAccent")}
+              />
             </>
           }
           sub={t("landing.how.sub")}

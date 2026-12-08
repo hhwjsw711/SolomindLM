@@ -9,7 +9,7 @@ import { useI18n } from "@/shared/i18n/useI18n";
 import { BILLING_LABELS, type Billing, type Plan } from "./landingHomeContent";
 import { getLocalizedPlans } from "./landingHomeContentI18n";
 import { Reveal } from "./Reveal";
-import { Accent, SectionHeading } from "./SectionHeading";
+import { AccentTitle, SectionHeading } from "./SectionHeading";
 
 const BILLING_PERIODS = Object.keys(BILLING_LABELS) as Billing[];
 
@@ -88,7 +88,10 @@ export function PricingSection({
           eyebrow={t("landing.pricing.eyebrow")}
           title={
             <>
-              {t("landing.pricing.titleLead")} <Accent>{t("landing.pricing.titleAccent")}</Accent>
+              <AccentTitle
+                lead={t("landing.pricing.titleLead")}
+                accent={t("landing.pricing.titleAccent")}
+              />
             </>
           }
         />

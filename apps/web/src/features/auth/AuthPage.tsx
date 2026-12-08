@@ -26,6 +26,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { STUDIO_TOOLS } from "@/shared/constants";
 import { useToast } from "@/shared/contexts/useToast";
+import { LocaleToggleButton } from "@/shared/i18n/LocaleToggleButton";
+import { useI18n } from "@/shared/i18n/useI18n";
+import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { cn } from "@/shared/utils/cn";
 import { isNativeShell } from "@/utils/platformDetection";
 
@@ -448,6 +451,7 @@ export function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, isLoading } = useAuth();
+  const { locale, t } = useI18n();
   const nativeShell = isNativeShell();
 
   const { returnTo, bannerMessage, initialMode } = useMemo(() => {
@@ -473,6 +477,11 @@ export function AuthPage() {
 
   return (
     <div className="auth-form-light flex min-h-screen flex-col bg-card text-foreground antialiased">
+      <SEOMeta
+        pagePath="/sign-in"
+        title={locale === "zh-CN" ? t("auth.page.seoTitle") : undefined}
+        noindex
+      />
       <div className="pointer-events-none fixed inset-0 bg-auth-glow opacity-40" aria-hidden />
 
       <header className="relative z-1 flex shrink-0 items-center justify-between px-6 py-5 sm:px-10">
@@ -486,14 +495,17 @@ export function AuthPage() {
             <Link
               to="/"
               className="flex items-center gap-2.5 text-foreground transition hover:opacity-80"
-              aria-label="Better Memory home"
+              aria-label={t("auth.page.homeAria")}
             >
               <img src="/logo.png" alt="Better Memory" className="size-8 object-contain" />
               <span className="font-serif text-lg font-semibold tracking-tight">Better Memory</span>
             </Link>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/">Back to home</Link>
-            </Button>
+            <div className="flex items-center gap-2">
+              <LocaleToggleButton />
+              <Button asChild variant="outline" size="sm">
+                <Link to="/">{t("auth.page.backToHome")}</Link>
+              </Button>
+            </div>
           </>
         )}
       </header>
@@ -514,12 +526,12 @@ export function AuthPage() {
                   {!nativeShell && (
                     <div className="relative z-10 px-2 text-center animate-in fade-in slide-in-from-bottom-2 duration-320 ease-out sm:px-0 lg:pointer-events-none">
                       <h1 className="mx-auto text-balance font-serif text-4xl font-normal leading-tight tracking-tight text-foreground sm:text-5xl lg:text-display">
-                        Think deeper,
+                        {t("auth.page.headlineLine1")}
                         <br />
-                        learn faster.
+                        {t("auth.page.headlineLine2")}
                       </h1>
                       <p className="mx-auto mt-3 max-w-md font-sans text-base text-muted-foreground sm:mt-4 sm:text-lg">
-                        Ground your research in real sources.
+                        {t("auth.page.subheadline")}
                       </p>
                     </div>
                   )}

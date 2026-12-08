@@ -59,7 +59,7 @@ export const getPreferencesByUserId = internalQuery({
       .query("userPreferences")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
       .unique();
-    return prefs ? { outputLanguage: prefs.outputLanguage } : null;
+    return prefs ? { outputLanguage: prefs.outputLanguage ?? prefs.uiLocale } : null;
   },
 });
 

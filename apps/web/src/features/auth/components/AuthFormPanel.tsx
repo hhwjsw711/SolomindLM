@@ -114,7 +114,7 @@ function AuthFormPanelContent({
   signInPassword,
 }: AuthFormPanelContentProps) {
   const id = useId();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { signInWithGoogle, signInWithApple } = useAuth();
   // Sign in with Apple appears only once it's configured on the backend.
   const appleEnabled = useQuery(api.auth.getSignInOptions)?.apple ?? false;
@@ -518,18 +518,21 @@ function AuthFormPanelContent({
         <>
           <Separator />
           <p className="text-center font-sans text-sm text-muted-foreground">
-            {t("auth.legalPrefix")}{" "}
+            {t("auth.legalPrefix")}
+            {locale === "zh-CN" ? "" : " "}
             <Link to="/terms" className="underline-offset-2 hover:text-foreground hover:underline">
               {t("auth.termsOfService")}
-            </Link>{" "}
-            {t("auth.legalAnd")}{" "}
+            </Link>
+            {locale === "zh-CN" ? "" : " "}
+            {t("auth.legalAnd")}
+            {locale === "zh-CN" ? "" : " "}
             <Link
               to="/privacy"
               className="underline-offset-2 hover:text-foreground hover:underline"
             >
               {t("auth.privacyPolicy")}
             </Link>
-            .
+            {locale === "zh-CN" ? "。" : "."}
           </p>
         </>
       ) : null}

@@ -56,7 +56,7 @@ describe("I18nProvider live language switching", () => {
     expect(screen.getByRole("button", { name: "闪卡" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "免费开始" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Switch interface language to English" }));
+    await user.click(screen.getByRole("button", { name: "切换界面语言为英文" }));
 
     expect(document.documentElement.lang).toBe("en");
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("en");
@@ -71,7 +71,7 @@ describe("I18nProvider live language switching", () => {
       </I18nProvider>
     );
 
-    const btn = screen.getByRole("button", { name: "Switch interface language to English" });
+    const btn = screen.getByRole("button", { name: "切换界面语言为英文" });
     expect(btn).toHaveTextContent("EN");
     await user.click(btn);
     expect(screen.getByRole("button", { name: "Switch language to 简体中文" })).toHaveTextContent(
