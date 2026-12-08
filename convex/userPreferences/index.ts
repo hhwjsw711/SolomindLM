@@ -7,6 +7,8 @@ import { toConvexError } from "../_lib/serviceErrors";
 import { getAuthUserId } from "../auth";
 import { mutation } from "../functions";
 
+const uiLocaleValidator = v.union(v.literal("en"), v.literal("zh-CN"));
+
 type PreferenceFields = Partial<
   Omit<Doc<"userPreferences">, "_id" | "_creationTime" | "userId" | "updatedAt">
 >;
@@ -31,7 +33,13 @@ async function upsertPreferences(
 
 export const getMyPreferences = query({
   args: {},
-  returns: v.union(v.object({ outputLanguage: v.optional(v.string()) }), v.null()),
+  returns: v.union(
+    v.object({
+      outputLanguage: v.optional(v.string()),
+      uiLocale: v.optional(uiLocaleValidator),
+    }),
+    v.null()
+  ),
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
@@ -39,7 +47,7 @@ export const getMyPreferences = query({
       .query("userPreferences")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .unique();
-    return prefs ? { outputLanguage: prefs.outputLanguage } : null;
+    return prefs ? { outputLanguage: prefs.outputLanguage, uiLocale: prefs.uiLocale } : null;
   },
 });
 
@@ -65,6 +73,17 @@ export const setOutputLanguage = mutation({
       throw new ConvexError("Unsupported language code");
     }
     await upsertPreferences(ctx, userId, { outputLanguage: args.outputLanguage });
+    return null;
+  },
+});
+
+export const setUiLocale = mutation({
+  args: { uiLocale: uiLocaleValidator },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new ConvexError("Unauthenticated");
+    await upsertPreferences(ctx, userId, { uiLocale: args.uiLocale });
     return null;
   },
 });

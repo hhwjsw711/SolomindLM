@@ -1,10 +1,22 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { LegalPageShell } from "./LegalPageShell";
+import { TermsOfServiceZh } from "./TermsOfServiceZh";
 
 export const TermsOfService: React.FC = () => {
+  const { locale } = useI18n();
+
+  if (locale === "zh-CN") {
+    return (
+      <LegalPageShell canonical="/terms">
+        <TermsOfServiceZh />
+      </LegalPageShell>
+    );
+  }
+
   return (
-    <LegalPageShell title="Terms of Service" canonical="/terms">
+    <LegalPageShell canonical="/terms">
       <section className="space-y-3">
         <p className="text-muted-foreground">
           By creating an account or using Better Memory (&quot;the Service&quot;), you agree to

@@ -34,20 +34,23 @@ export function detectBrowserLocale(languages?: readonly string[]): UiLocale {
   return DEFAULT_LOCALE;
 }
 
-export function readInitialLocale(
-  storage?: Pick<Storage, "getItem">,
-  languages?: readonly string[]
-): UiLocale {
+export function readStoredLocale(storage?: Pick<Storage, "getItem">): UiLocale | null {
   try {
-    const saved = parseLocale((storage ?? globalThis.localStorage).getItem(LOCALE_STORAGE_KEY));
-    if (saved) return saved;
+    return parseLocale((storage ?? globalThis.localStorage).getItem(LOCALE_STORAGE_KEY));
   } catch (error) {
     console.warn(
       "[i18n] Could not read the saved locale; falling back to browser language.",
       error
     );
+    return null;
   }
-  return detectBrowserLocale(languages);
+}
+
+export function readInitialLocale(
+  storage?: Pick<Storage, "getItem">,
+  languages?: readonly string[]
+): UiLocale {
+  return readStoredLocale(storage) ?? detectBrowserLocale(languages);
 }
 
 export function storeLocale(locale: UiLocale, storage?: Pick<Storage, "setItem">): void {

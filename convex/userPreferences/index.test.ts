@@ -199,3 +199,60 @@ describe("declineAiConsent", () => {
     await expect(t.mutation(api.userPreferences.index.declineAiConsent, {})).rejects.toThrow();
   });
 });
+
+describe("setUiLocale", () => {
+  test("stores and updates the caller's UI locale without duplicating rows", async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t);
+    const asUser = withAuth(t, userId);
+
+    await asUser.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "zh-CN" });
+    expect(await asUser.query(api.userPreferences.index.getMyPreferences, {})).toEqual({
+      outputLanguage: undefined,
+      uiLocale: "zh-CN",
+    });
+
+    await asUser.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "en" });
+    const rows = await t.run(async (ctx) =>
+      ctx.db
+        .query("userPreferences")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
+        .collect()
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].uiLocale).toBe("en");
+  });
+
+  test("preserves outputLanguage and AI consent when updating uiLocale", async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t);
+    const asUser = withAuth(t, userId);
+
+    await asUser.mutation(api.userPreferences.index.setOutputLanguage, { outputLanguage: "ja" });
+    await asUser.mutation(api.userPreferences.index.grantAiConsent, { version: 1 });
+    await asUser.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "zh-CN" });
+
+    const row = await getRow(t, userId);
+    expect(row?.outputLanguage).toBe("ja");
+    expect(row?.aiConsentVersion).toBe(1);
+    expect(row?.uiLocale).toBe("zh-CN");
+  });
+
+  test("rejects when unauthenticated", async () => {
+    const t = convexTest(schema, modules);
+    await expect(
+      t.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "zh-CN" })
+    ).rejects.toThrow();
+  });
+
+  test("only changes the caller's row", async () => {
+    const t = convexTest(schema, modules);
+    const alice = await seedUser(t);
+    const bob = await seedUser(t);
+
+    await withAuth(t, alice).mutation(api.userPreferences.index.setUiLocale, {
+      uiLocale: "zh-CN",
+    });
+    expect(await withAuth(t, bob).query(api.userPreferences.index.getMyPreferences, {})).toBeNull();
+  });
+});

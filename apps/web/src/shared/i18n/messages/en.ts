@@ -1234,6 +1234,11 @@ export const enMessages = {
   "landing.content.relatedPagesLead": "Related",
   "landing.content.relatedPagesAccent": "pages",
   "landing.content.relatedPagesSub": "Continue with Better Memory study and research workflows.",
+  "legal.home": "Home",
+  "legal.eyebrow": "Legal",
+  "legal.privacyTitle": "Privacy Policy",
+  "legal.termsTitle": "Terms of Service",
+  "legal.lastUpdated": "Last updated: {{date}}",
 } as const;
 
 export type TranslationKey = keyof typeof enMessages;

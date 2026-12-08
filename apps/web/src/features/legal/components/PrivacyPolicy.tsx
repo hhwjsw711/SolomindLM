@@ -1,10 +1,22 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { LegalPageShell } from "./LegalPageShell";
+import { PrivacyPolicyZh } from "./PrivacyPolicyZh";
 
 export const PrivacyPolicy: React.FC = () => {
+  const { locale } = useI18n();
+
+  if (locale === "zh-CN") {
+    return (
+      <LegalPageShell canonical="/privacy">
+        <PrivacyPolicyZh />
+      </LegalPageShell>
+    );
+  }
+
   return (
-    <LegalPageShell title="Privacy Policy" canonical="/privacy">
+    <LegalPageShell canonical="/privacy">
       <section className="space-y-3">
         <p className="text-muted-foreground">
           Better Memory is operated from Canada. This Policy describes how we handle personal

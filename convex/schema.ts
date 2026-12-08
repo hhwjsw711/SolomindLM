@@ -84,6 +84,8 @@ export default defineSchema({
   userPreferences: defineTable({
     userId: v.id("users"),
     outputLanguage: v.optional(v.string()),
+    /** Preferred UI language synced across devices ("en" | "zh-CN"); absent = device default. */
+    uiLocale: v.optional(v.union(v.literal("en"), v.literal("zh-CN"))),
     /** AI data-sharing consent text version the user allowed in the mobile app; absent = not allowed. */
     aiConsentVersion: v.optional(v.number()),
     /** Time of the latest AI consent grant or decline. */

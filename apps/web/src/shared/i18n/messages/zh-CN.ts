@@ -1192,4 +1192,9 @@ export const zhCnMessages: Record<TranslationKey, string> = {
   "landing.content.relatedPagesLead": "相关",
   "landing.content.relatedPagesAccent": "页面",
   "landing.content.relatedPagesSub": "继续了解 Better Memory 的学习与科研工作流。",
+  "legal.home": "首页",
+  "legal.eyebrow": "法律条款",
+  "legal.privacyTitle": "隐私政策",
+  "legal.termsTitle": "服务条款",
+  "legal.lastUpdated": "最后更新：{{date}}",
 };

@@ -3,6 +3,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import React from "react";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./features/auth/AuthContext";
+import { UiLocaleAccountSync } from "./features/auth/components/UiLocaleAccountSync";
 import { FeedbackModal } from "./features/feedback/components/FeedbackModal";
 import { FeedbackProvider } from "./features/feedback/FeedbackContext";
 import { MotionProvider } from "./shared/components/motion";
@@ -25,6 +26,7 @@ const App: React.FC = () => {
           <I18nProvider>
             <MotionProvider>
               <AuthProvider>
+                <UiLocaleAccountSync />
                 <ToastProvider>
                   <FeedbackProvider>
                     <RouteErrorBoundary>
