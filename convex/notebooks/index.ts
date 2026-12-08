@@ -62,6 +62,7 @@ function withoutCustomInstructions(
  * Get all notebooks for the authenticated user with source counts
  */
 export const list = query({
+  args: {},
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];

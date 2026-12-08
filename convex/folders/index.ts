@@ -30,6 +30,7 @@ function toFolderDTO(
  * Get all folders for the authenticated user with notebook counts
  */
 export const list = query({
+  args: {},
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];

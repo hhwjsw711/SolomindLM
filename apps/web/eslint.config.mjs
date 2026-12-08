@@ -2,9 +2,18 @@
 import { plugin as shadcn } from "@shadcn/lint";
 import tsParser from "@typescript-eslint/parser";
 import { defineConfig } from "eslint/config";
+import noDarkVariant from "./scripts/design-lint/no-dark-variant-rule.mjs";
+import noRestrictedUiImports from "./scripts/design-lint/no-restricted-ui-imports-rule.mjs";
 import softSurfaces from "./scripts/design-lint/soft-surfaces-rule.mjs";
 
-const solomind = { meta: { name: "solomind" }, rules: { "soft-surfaces": softSurfaces } };
+const solomind = {
+  meta: { name: "solomind" },
+  rules: {
+    "soft-surfaces": softSurfaces,
+    "no-dark-variant": noDarkVariant,
+    "no-restricted-ui-imports": noRestrictedUiImports,
+  },
+};
 
 /** Migrated to the design system: violations are errors. Add a feature dir when its PR lands. */
 const MIGRATED = [
@@ -56,6 +65,8 @@ const rules = (level) => ({
   "shadcn/require-static-classes": level,
   // Soft layered look (docs/design/principles.md): warn in general, error in MIGRATED like the shadcn rules.
   "solomind/soft-surfaces": level,
+  "solomind/no-dark-variant": "error",
+  "solomind/no-restricted-ui-imports": "error",
 });
 
 export default defineConfig([
@@ -107,5 +118,8 @@ export default defineConfig([
     },
   },
   // Primitives own the look; outline exceptions there are reviewed variants (docs/design/principles.md).
-  { files: ["src/shared/components/ui/**/*.tsx"], rules: { "solomind/soft-surfaces": "off" } },
+  {
+    files: ["src/shared/components/ui/**/*.tsx"],
+    rules: { "solomind/soft-surfaces": "off", "solomind/no-dark-variant": "off" },
+  },
 ]);
