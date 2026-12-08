@@ -5,6 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { ButtonGroup } from "@/shared/components/ui/button-group";
 import { Input } from "@/shared/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Source } from "@/shared/types";
 import { hasExternalSourceUrl } from "../utils/sourceTypes";
 
@@ -42,6 +43,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
   onRenameSubmit,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const titleRef = React.useRef<HTMLButtonElement>(null);
   // Enter/Escape already settle the rename; the blur that follows the input
   // unmounting must not submit it a second time (or submit after Escape).
@@ -63,8 +65,10 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
   if (!viewingSource) {
     return (
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border/60 px-4">
-        <h2 className="font-display text-sm font-bold tracking-wide uppercase">Sources</h2>
-        <Badge variant="secondary" aria-label={`${selectedCount} selected`}>
+        <h2 className="font-display text-sm font-bold tracking-wide uppercase">
+          {t("sources.title")}
+        </h2>
+        <Badge variant="secondary" aria-label={t("sources.selectedAria", { count: selectedCount })}>
           {selectedCount}
         </Badge>
         <Button
@@ -72,7 +76,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
           variant="ghost"
           size="icon-sm"
           className="ml-auto hidden md:inline-flex"
-          aria-label="Close sources panel"
+          aria-label={t("sources.closePanel")}
           onClick={onClose}
         >
           <ChevronLeft />
@@ -120,7 +124,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label="Back to sources"
+        aria-label={t("sources.backToSources")}
         onClick={onBackToList}
       >
         <ArrowLeft />
@@ -132,7 +136,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
       ) : isRenaming ? (
         <Input
           autoFocus
-          aria-label="Rename source"
+          aria-label={t("sources.renameSource")}
           spellCheck={false}
           className="min-w-0 flex-1"
           value={renameValue}
@@ -147,7 +151,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
           variant="ghost"
           size="sm"
           className="min-w-0 flex-1 justify-start"
-          aria-label={`Rename ${viewingSource.title}`}
+          aria-label={t("sources.renameNamed", { title: viewingSource.title })}
           onClick={startRename}
         >
           <span className="truncate font-display text-sm font-bold tracking-wide">
@@ -155,7 +159,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
           </span>
         </Button>
       )}
-      <ButtonGroup variant="tray" aria-label="Source actions" className="shrink-0">
+      <ButtonGroup variant="tray" aria-label={t("sources.actions")} className="shrink-0">
         {hasExternalSourceUrl(viewingSource) && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -164,13 +168,13 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
                   href={viewingSource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open source in new tab"
+                  aria-label={t("sources.openInNewTabAria")}
                 >
                   <ExternalLink />
                 </a>
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Open in new tab</TooltipContent>
+            <TooltipContent>{t("sources.openInNewTab")}</TooltipContent>
           </Tooltip>
         )}
         <Tooltip>
@@ -180,7 +184,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Copy content as Markdown"
+                aria-label={t("sources.copyMarkdownAria")}
                 onClick={onCopy}
                 disabled={!canCopyOrDownload}
               >
@@ -188,7 +192,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
               </Button>
             </span>
           </TooltipTrigger>
-          <TooltipContent>Copy as Markdown</TooltipContent>
+          <TooltipContent>{t("sources.copyMarkdown")}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -197,7 +201,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Download as Markdown file"
+                aria-label={t("sources.downloadMarkdownAria")}
                 onClick={onDownload}
                 disabled={!canCopyOrDownload}
               >
@@ -205,7 +209,7 @@ export const SourcesPanelHeader: React.FC<SourcesPanelHeaderProps> = ({
               </Button>
             </span>
           </TooltipTrigger>
-          <TooltipContent>Download as Markdown</TooltipContent>
+          <TooltipContent>{t("sources.downloadMarkdown")}</TooltipContent>
         </Tooltip>
       </ButtonGroup>
     </div>

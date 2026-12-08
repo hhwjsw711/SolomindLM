@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { FolderItem, NotebookItem } from "@/shared/types/index";
 import { FolderCard } from "../cards/FolderCard";
 import { NotebookCard } from "../cards/NotebookCard";
@@ -23,6 +24,7 @@ interface RecentSectionProps {
 }
 
 export function RecentSection(props: RecentSectionProps) {
+  const { t } = useI18n();
   const { folders, viewMode } = props;
   // Notebooks inside a folder show in that folder, not on the home grid.
   const notebooks = props.recentNotebooks.filter((nb) => !nb.folderId);
@@ -31,7 +33,7 @@ export function RecentSection(props: RecentSectionProps) {
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <h2 id={headingId} className="font-display text-lg font-semibold text-foreground">
-        My notebooks
+        {t("home.myNotebooks")}
       </h2>
       {props.isLoading ? (
         <GridSkeleton />

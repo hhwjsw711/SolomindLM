@@ -10,6 +10,7 @@ import {
   PenTool,
 } from "lucide-react";
 import React, { useEffect, useRef } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   isFlashcardNote,
   isInfographicNote,
@@ -78,6 +79,7 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
   isMobile,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -97,7 +99,7 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 type="button"
                 onClick={onBack}
                 className="p-1.5 hover:bg-secondary rounded-md transition-colors text-foreground flex items-center justify-center shrink-0"
-                aria-label="Back to Studio"
+                aria-label={t("studio.backToStudio")}
               >
                 <ArrowLeft className="w-5 h-5 shrink-0" />
               </button>
@@ -177,8 +179,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   onClick={onCopyUserNote}
                   disabled={!canCopyOrDownloadUserNote}
                   className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Copy note"
-                  aria-label="Copy note"
+                  title={t("studio.copyNote")}
+                  aria-label={t("studio.copyNote")}
                 >
                   <Copy className="w-4 h-4" />
                 </button>
@@ -187,8 +189,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   onClick={onDownloadUserNote}
                   disabled={!canCopyOrDownloadUserNote}
                   className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Download as Markdown"
-                  aria-label="Download as Markdown"
+                  title={t("studio.downloadMarkdown")}
+                  aria-label={t("studio.downloadMarkdown")}
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -201,8 +203,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   onClick={onExportFlashcards}
                   disabled={isExporting}
                   className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Download flashcards as CSV"
-                  aria-label="Download flashcards as CSV"
+                  title={t("studio.downloadFlashcardsCsv")}
+                  aria-label={t("studio.downloadFlashcardsCsv")}
                 >
                   {isExporting ? (
                     <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden />
@@ -219,8 +221,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   onClick={onDownloadInfographic}
                   disabled={!canDownloadInfographic}
                   className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Download infographic"
-                  aria-label="Download infographic"
+                  title={t("studio.downloadInfographic")}
+                  aria-label={t("studio.downloadInfographic")}
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -228,8 +230,14 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   type="button"
                   onClick={onToggleInfographicFullscreen}
                   className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground"
-                  title={isInfographicFullscreen ? "Exit fullscreen" : "Full screen"}
-                  aria-label={isInfographicFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                  title={
+                    isInfographicFullscreen ? t("studio.exitFullscreen") : t("studio.fullScreen")
+                  }
+                  aria-label={
+                    isInfographicFullscreen
+                      ? t("studio.exitFullscreen")
+                      : t("studio.enterFullscreen")
+                  }
                 >
                   {isInfographicFullscreen ? (
                     <Minimize2 className="w-4 h-4" />
@@ -243,7 +251,9 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
         ) : (
           <div className="flex items-center gap-2 text-foreground">
             <PenTool className="w-4 h-4 shrink-0" />
-            <span className="font-display font-bold text-sm tracking-wide uppercase">Studio</span>
+            <span className="font-display font-bold text-sm tracking-wide uppercase">
+              {t("studio.title")}
+            </span>
           </div>
         )}
       </div>
@@ -260,7 +270,7 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
               type="button"
               onClick={onBack}
               className="p-1 -ml-1 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground flex items-center justify-center shrink-0"
-              aria-label="Back to Studio"
+              aria-label={t("studio.backToStudio")}
             >
               <ArrowLeft className="w-5 h-5 shrink-0" />
             </button>
@@ -360,8 +370,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 onClick={onCopyUserNote}
                 disabled={!canCopyOrDownloadUserNote}
                 className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                title="Copy note"
-                aria-label="Copy note"
+                title={t("studio.copyNote")}
+                aria-label={t("studio.copyNote")}
               >
                 <Copy className="w-4 h-4" />
               </button>
@@ -370,8 +380,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 onClick={onDownloadUserNote}
                 disabled={!canCopyOrDownloadUserNote}
                 className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                title="Download as Markdown"
-                aria-label="Download as Markdown"
+                title={t("studio.downloadMarkdown")}
+                aria-label={t("studio.downloadMarkdown")}
               >
                 <Download className="w-4 h-4" />
               </button>
@@ -384,8 +394,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 onClick={onExportFlashcards}
                 disabled={isExporting}
                 className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                title="Download flashcards as CSV"
-                aria-label="Download flashcards as CSV"
+                title={t("studio.downloadFlashcardsCsv")}
+                aria-label={t("studio.downloadFlashcardsCsv")}
               >
                 {isExporting ? (
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden />
@@ -402,8 +412,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 onClick={onDownloadInfographic}
                 disabled={!canDownloadInfographic}
                 className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                title="Download infographic"
-                aria-label="Download infographic"
+                title={t("studio.downloadInfographic")}
+                aria-label={t("studio.downloadInfographic")}
               >
                 <Download className="w-4 h-4" />
               </button>
@@ -411,8 +421,12 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 type="button"
                 onClick={onToggleInfographicFullscreen}
                 className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground"
-                title={isInfographicFullscreen ? "Exit fullscreen" : "Full screen"}
-                aria-label={isInfographicFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                title={
+                  isInfographicFullscreen ? t("studio.exitFullscreen") : t("studio.fullScreen")
+                }
+                aria-label={
+                  isInfographicFullscreen ? t("studio.exitFullscreen") : t("studio.enterFullscreen")
+                }
               >
                 {isInfographicFullscreen ? (
                   <Minimize2 className="w-4 h-4" />
@@ -428,13 +442,15 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
           <button
             onClick={onClose}
             className="hidden md:flex p-1 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground items-center justify-center shrink-0"
-            aria-label="Close Studio panel"
+            aria-label={t("studio.closePanel")}
           >
             <ChevronRight className="w-5 h-5 shrink-0" />
           </button>
           <div className="flex items-center gap-2 text-sidebar-foreground">
             <PenTool className="w-4 h-4 shrink-0" />
-            <span className="font-display font-bold text-sm tracking-wide uppercase">Studio</span>
+            <span className="font-display font-bold text-sm tracking-wide uppercase">
+              {t("studio.title")}
+            </span>
           </div>
         </>
       )}

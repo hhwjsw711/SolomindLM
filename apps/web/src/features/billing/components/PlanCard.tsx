@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/shared/components/ui/card";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 
 interface PlanCardProps {
@@ -32,6 +33,7 @@ export function PlanCard({
   proChecks = highlighted,
   badge,
 }: PlanCardProps) {
+  const { t } = useI18n();
   return (
     <div className="relative h-full">
       {badge && (
@@ -49,7 +51,9 @@ export function PlanCard({
             <div className="flex items-baseline gap-2">
               <p className="font-display text-5xl font-bold text-foreground">
                 {price}
-                <span className="text-lg font-normal text-muted-foreground">/month</span>
+                <span className="text-lg font-normal text-muted-foreground">
+                  {t("billing.perMonth")}
+                </span>
               </p>
               {priceNote && <p className="text-sm text-muted-foreground">{priceNote}</p>}
             </div>

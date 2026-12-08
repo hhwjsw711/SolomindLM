@@ -9,11 +9,21 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/shared/components/ui/sheet";
+import { LocaleToggleButton } from "@/shared/i18n/LocaleToggleButton";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { NAV_ITEMS } from "./landingHomeContent";
 import { scrollToSection } from "./scrollToSection";
 
 type NavItem = (typeof NAV_ITEMS)[number];
+
+const NAV_LABEL_KEYS: Record<NavItem["target"], TranslationKey> = {
+  features: "landing.nav.features",
+  "use-cases": "landing.nav.useCases",
+  pricing: "landing.nav.pricing",
+  faq: "landing.nav.faq",
+};
 
 /** On the home page a nav item scrolls to its section; elsewhere it links to `/#section`, and the home page scrolls to the hash. */
 function NavItemButton({
@@ -32,6 +42,8 @@ function NavItemButton({
   size?: "sm";
   className?: string;
 }) {
+  const { t } = useI18n();
+  const label = t(NAV_LABEL_KEYS[item.target]);
   if (onHome) {
     return (
       <Button
@@ -40,14 +52,14 @@ function NavItemButton({
         className={className}
         onClick={() => onNavigate(item.target)}
       >
-        {item.label}
+        {label}
       </Button>
     );
   }
   return (
     <Button asChild variant="ghost" size={size} className={className}>
       <Link to={`/#${item.target}`} onClick={onLinkClick}>
-        {item.label}
+        {label}
       </Link>
     </Button>
   );
@@ -59,6 +71,7 @@ interface LandingNavProps {
 }
 
 export function LandingNav({ onGetStarted, onLogin }: LandingNavProps) {
+  const { t } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const onHome = useLocation().pathname === "/";
@@ -90,7 +103,7 @@ export function LandingNav({ onGetStarted, onLogin }: LandingNavProps) {
           <span className="max-sm:sr-only">Better Memory</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t("landing.nav.mainAria")} className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => (
             <NavItemButton
               key={item.target}
@@ -103,21 +116,27 @@ export function LandingNav({ onGetStarted, onLogin }: LandingNavProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LocaleToggleButton className="hidden md:inline-flex" />
           <Button variant="ghost" className="hidden md:inline-flex" onClick={onLogin}>
-            Log in
+            {t("landing.nav.login")}
           </Button>
-          <Button onClick={onGetStarted}>Get started</Button>
+          <Button onClick={onGetStarted}>{t("landing.nav.getStarted")}</Button>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label={t("landing.nav.openMenu")}
+              >
                 <Menu />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" theme="light" aria-describedby={undefined}>
               <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
+                <SheetTitle>{t("landing.nav.menu")}</SheetTitle>
               </SheetHeader>
-              <nav aria-label="Mobile" className="flex flex-col gap-1 px-4">
+              <nav aria-label={t("landing.nav.mobileAria")} className="flex flex-col gap-1 px-4">
                 {NAV_ITEMS.map((item) => (
                   <NavItemButton
                     key={item.target}
@@ -128,6 +147,7 @@ export function LandingNav({ onGetStarted, onLogin }: LandingNavProps) {
                     className="justify-start"
                   />
                 ))}
+                <LocaleToggleButton className="justify-start" />
                 <Button
                   variant="outline"
                   className="mt-3"
@@ -136,7 +156,7 @@ export function LandingNav({ onGetStarted, onLogin }: LandingNavProps) {
                     onLogin();
                   }}
                 >
-                  Log in
+                  {t("landing.nav.login")}
                 </Button>
               </nav>
             </SheetContent>

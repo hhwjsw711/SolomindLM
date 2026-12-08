@@ -3,16 +3,17 @@ import React, { useMemo } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Separator } from "@/shared/components/ui/separator";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { COVER_ICON_CLASS, coverFillClass } from "@/shared/notebook/coverColor";
 import { notebookIcon as resolveNotebookIcon } from "@/shared/notebook/notebookIcons";
 import { cn } from "@/shared/utils/cn";
 
-const STARTER_PROMPTS = [
-  "Summarize the key concepts",
-  "What are the main arguments?",
-  "Quiz me on this material",
-  "Explain the most important topic simply",
-];
+const STARTER_PROMPT_KEYS = [
+  "chat.starter.summarize",
+  "chat.starter.arguments",
+  "chat.starter.quiz",
+  "chat.starter.explain",
+] as const;
 
 interface ChatEmptyStateProps {
   onSendMessage: (text: string) => void;
@@ -39,9 +40,11 @@ export const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({
   notebookCoverColor,
   notebookTitle,
 }) => {
+  const { t } = useI18n();
   const hasSources = sourceCount > 0;
   const displaySuggestions = useMemo(() => {
-    const raw = hasSources && suggestions?.length ? suggestions : STARTER_PROMPTS;
+    const raw =
+      hasSources && suggestions?.length ? suggestions : STARTER_PROMPT_KEYS.map((key) => t(key));
     const seen = new Set<string>();
     return raw.filter((text) => {
       const trimmed = text.trim();
@@ -49,12 +52,12 @@ export const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({
       seen.add(trimmed);
       return true;
     });
-  }, [hasSources, suggestions]);
+  }, [hasSources, suggestions, t]);
   const notebookGlyph = resolveNotebookIcon(notebookIcon);
   const iconBgClass = coverFillClass(notebookCoverColor);
   const heading =
     notebookTitle?.trim() ||
-    (hasSources ? "What would you like to know?" : "Ask anything about your sources");
+    (hasSources ? t("chat.emptyHeadingWithSources") : t("chat.emptyHeadingNoSources"));
 
   return (
     <div className="box-border min-h-full w-full px-6 pt-6 pb-composer-safe sm:pt-10">
@@ -87,7 +90,7 @@ export const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({
             </p>
           ) : !hasSources ? (
             <p className="font-serif text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg max-w-sm">
-              Upload documents or add URLs, then ask questions — I'll answer with citations.
+              {t("chat.emptyNoSourcesSubcopy")}
             </p>
           ) : null}
         </div>
@@ -96,7 +99,7 @@ export const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({
         <div className="flex w-full items-center gap-3">
           <Separator className="flex-1" />
           <span className="shrink-0 font-sans text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            Try asking
+            {t("chat.tryAsking")}
           </span>
           <Separator className="flex-1" />
         </div>

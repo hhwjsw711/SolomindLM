@@ -1,6 +1,7 @@
 import { PenTool, Search } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Note, StudioTool } from "@/shared/types/index";
 import { NoteItem } from "./NoteItem";
 import { ToolGrid } from "./ToolGrid";
@@ -43,6 +44,7 @@ export const NoteListView: React.FC<NoteListViewProps> = ({
   onEditKeyDown,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredNotes = useMemo(() => {
@@ -58,7 +60,7 @@ export const NoteListView: React.FC<NoteListViewProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest font-sans">
-            Saved
+            {t("studio.savedHeading")}
           </h3>
         </div>
         <InputGroup>
@@ -67,8 +69,8 @@ export const NoteListView: React.FC<NoteListViewProps> = ({
           </InputGroupAddon>
           <InputGroupInput
             type="search"
-            aria-label="Search notes"
-            placeholder="Search notes..."
+            aria-label={t("studio.searchNotesAria")}
+            placeholder={t("studio.searchNotesPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -76,7 +78,12 @@ export const NoteListView: React.FC<NoteListViewProps> = ({
         <div className="flex flex-col gap-2">
           {notes.length > 0 && (
             <div className="text-xs text-muted-foreground px-1 mb-1 font-sans">
-              {filteredNotes.length} {searchQuery.trim() ? `of ${notes.length}` : ""} items
+              {searchQuery.trim()
+                ? t("studio.filteredItemsCount", {
+                    filtered: filteredNotes.length,
+                    total: notes.length,
+                  })
+                : t("studio.itemsCount", { count: filteredNotes.length })}
             </div>
           )}
           <div className="space-y-3">
@@ -101,10 +108,10 @@ export const NoteListView: React.FC<NoteListViewProps> = ({
                 <PenTool className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
                 <p className="text-sm text-muted-foreground">
                   {searchQuery.trim()
-                    ? "No notes match your search."
+                    ? t("studio.noSearchMatch")
                     : readOnly
-                      ? "No Studio items in this notebook."
-                      : "No saved notes yet. Create one to get started!"}
+                      ? t("studio.emptyReadOnly")
+                      : t("studio.empty")}
                 </p>
               </div>
             )}

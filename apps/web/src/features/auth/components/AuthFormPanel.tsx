@@ -20,6 +20,7 @@ import {
 } from "@/shared/components/ui/input-group";
 import { Separator } from "@/shared/components/ui/separator";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { isNativeShell } from "@/utils/platformDetection";
 import { AppleIcon } from "./AppleIcon";
@@ -113,6 +114,7 @@ function AuthFormPanelContent({
   signInPassword,
 }: AuthFormPanelContentProps) {
   const id = useId();
+  const { t } = useI18n();
   const { signInWithGoogle, signInWithApple } = useAuth();
   // Sign in with Apple appears only once it's configured on the backend.
   const appleEnabled = useQuery(api.auth.getSignInOptions)?.apple ?? false;
@@ -139,7 +141,7 @@ function AuthFormPanelContent({
       setError(
         getConvexAuthUserMessage(
           err,
-          provider === "apple" ? "Apple sign-in failed" : "Google sign-in failed"
+          provider === "apple" ? t("auth.error.appleFailed") : t("auth.error.googleFailed")
         )
       );
     } finally {
@@ -171,7 +173,7 @@ function AuthFormPanelContent({
       });
     })
       .catch((err) => {
-        setError(getConvexAuthUserMessage(err, "Sign-in failed"));
+        setError(getConvexAuthUserMessage(err, t("auth.error.signInFailed")));
       })
       .finally(() => setPasswordLoading(false));
   };
@@ -185,7 +187,7 @@ function AuthFormPanelContent({
       if (authenticated) onAuthenticated();
     })
       .catch((err) => {
-        setError(getConvexAuthUserMessage(err, "Verification failed"));
+        setError(getConvexAuthUserMessage(err, t("auth.error.verificationFailed")));
       })
       .finally(() => setPasswordLoading(false));
   };
@@ -206,7 +208,7 @@ function AuthFormPanelContent({
       });
     })
       .catch((err) => {
-        setError(getConvexAuthUserMessage(err, "Could not send reset code"));
+        setError(getConvexAuthUserMessage(err, t("auth.error.sendResetFailed")));
       })
       .finally(() => setPasswordLoading(false));
   };
@@ -220,17 +222,19 @@ function AuthFormPanelContent({
       if (authenticated) onAuthenticated();
     })
       .catch((err) => {
-        setError(getConvexAuthUserMessage(err, "Could not reset password"));
+        setError(getConvexAuthUserMessage(err, t("auth.error.resetFailed")));
       })
       .finally(() => setPasswordLoading(false));
   };
 
   const modalTitle = (() => {
-    if (step === "forgot") return "Reset password";
-    if (typeof step === "object" && step.kind === "resetVerification") return "Enter reset code";
-    if (typeof step === "object" && step.kind === "emailVerification") return "Check your email";
-    if (step === "signUp") return "Create account";
-    return "Sign in";
+    if (step === "forgot") return t("auth.title.forgot");
+    if (typeof step === "object" && step.kind === "resetVerification")
+      return t("auth.title.resetVerification");
+    if (typeof step === "object" && step.kind === "emailVerification")
+      return t("auth.title.emailVerification");
+    if (step === "signUp") return t("auth.title.signUp");
+    return t("auth.title.signIn");
   })();
 
   const disableAll = oauthLoading !== null || passwordLoading;
@@ -262,7 +266,7 @@ function AuthFormPanelContent({
             ) : (
               <GoogleIcon className="size-5" />
             )}
-            {oauthLoading === "google" ? "Connecting…" : "Continue with Google"}
+            {oauthLoading === "google" ? t("auth.connecting") : t("auth.continueGoogle")}
           </Button>
           {appleEnabled ? (
             <Button
@@ -277,14 +281,14 @@ function AuthFormPanelContent({
               ) : (
                 <AppleIcon className="size-5" />
               )}
-              {oauthLoading === "apple" ? "Connecting…" : "Continue with Apple"}
+              {oauthLoading === "apple" ? t("auth.connecting") : t("auth.continueApple")}
             </Button>
           ) : null}
 
           <div className="flex items-center gap-3">
             <Separator className="flex-1" />
             <span className="font-sans text-sm font-medium tracking-wide text-muted-foreground">
-              Or continue with email
+              {t("auth.orContinueEmail")}
             </span>
             <Separator className="flex-1" />
           </div>
@@ -292,7 +296,7 @@ function AuthFormPanelContent({
           <form className="flex flex-col gap-3" onSubmit={handleEmailPasswordSubmit}>
             <Field>
               <FieldLabel htmlFor={`${id}-email`} className="sr-only">
-                Email
+                {t("auth.emailLabel")}
               </FieldLabel>
               <Input
                 size="lg"
@@ -301,26 +305,28 @@ function AuthFormPanelContent({
                 type="email"
                 autoComplete="email"
                 required
-                placeholder="Enter your email"
+                placeholder={t("auth.emailPlaceholder")}
               />
             </Field>
             <PasswordField
               id={`${id}-password`}
               name="password"
-              label="Password"
-              placeholder="Password"
+              label={t("auth.passwordLabel")}
+              placeholder={t("auth.passwordPlaceholder")}
               autoComplete={step === "signUp" ? "new-password" : "current-password"}
               shown={showAuthPassword}
               onToggle={() => setShowAuthPassword((v) => !v)}
-              showLabel="Show password"
-              hideLabel="Hide password"
+              showLabel={t("auth.showPassword")}
+              hideLabel={t("auth.hidePassword")}
             />
             <input name="flow" type="hidden" value={step === "signUp" ? "signUp" : "signIn"} />
             <SubmitButton
               loading={passwordLoading}
               disabled={disableAll}
-              loadingLabel="Please wait…"
-              label={step === "signUp" ? "Create account" : "Continue with email"}
+              loadingLabel={t("auth.pleaseWait")}
+              label={
+                step === "signUp" ? t("auth.createAccountButton") : t("auth.continueEmailButton")
+              }
             />
           </form>
 
@@ -335,7 +341,7 @@ function AuthFormPanelContent({
                     setStep("signUp");
                   }}
                 >
-                  Create an account
+                  {t("auth.createAnAccountLink")}
                 </Button>
                 <Button
                   type="button"
@@ -345,7 +351,7 @@ function AuthFormPanelContent({
                     setStep("forgot");
                   }}
                 >
-                  Forgot password?
+                  {t("auth.forgotPasswordLink")}
                 </Button>
               </>
             ) : (
@@ -357,7 +363,7 @@ function AuthFormPanelContent({
                   setStep("signIn");
                 }}
               >
-                Already have an account? Sign in
+                {t("auth.alreadyHaveAccountLink")}
               </Button>
             )}
           </div>
@@ -367,16 +373,16 @@ function AuthFormPanelContent({
       {typeof step === "object" && step.kind === "emailVerification" ? (
         <div className="flex flex-col gap-5">
           <p className="font-sans text-sm leading-relaxed text-muted-foreground">
-            We sent an 8-digit code to{" "}
-            <span className="font-medium text-foreground">{step.email}</span>. Enter it below to
-            continue.
+            {t("auth.verificationSentPrefix")}{" "}
+            <span className="font-medium text-foreground">{step.email}</span>
+            {t("auth.verificationSentSuffix")}
           </p>
           <form className="flex flex-col gap-3" onSubmit={handleEmailVerificationSubmit}>
             <input name="email" type="hidden" value={step.email} />
             <input name="flow" type="hidden" value="email-verification" />
             <Field>
               <FieldLabel htmlFor={`${id}-code`} className="sr-only">
-                Verification code
+                {t("auth.verificationCode")}
               </FieldLabel>
               <Input
                 size="lg"
@@ -386,14 +392,14 @@ function AuthFormPanelContent({
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 required
-                placeholder="Verification code"
+                placeholder={t("auth.verificationCode")}
               />
             </Field>
             <SubmitButton
               loading={passwordLoading}
               disabled={disableAll}
-              loadingLabel="Verifying…"
-              label="Verify and continue"
+              loadingLabel={t("auth.verifying")}
+              label={t("auth.verifyAndContinue")}
             />
           </form>
           <Button
@@ -405,7 +411,7 @@ function AuthFormPanelContent({
               setStep("signIn");
             }}
           >
-            Back to sign in
+            {t("auth.backToSignIn")}
           </Button>
         </div>
       ) : null}
@@ -413,12 +419,12 @@ function AuthFormPanelContent({
       {step === "forgot" ? (
         <div className="flex flex-col gap-5">
           <p className="font-sans text-sm leading-relaxed text-muted-foreground">
-            Enter your email and we will send you a code to reset your password.
+            {t("auth.forgotDescription")}
           </p>
           <form className="flex flex-col gap-3" onSubmit={handleForgotSubmit}>
             <Field>
               <FieldLabel htmlFor={`${id}-reset-email`} className="sr-only">
-                Email
+                {t("auth.emailLabel")}
               </FieldLabel>
               <Input
                 size="lg"
@@ -427,15 +433,15 @@ function AuthFormPanelContent({
                 type="email"
                 autoComplete="email"
                 required
-                placeholder="Email"
+                placeholder={t("auth.emailLabel")}
               />
             </Field>
             <input name="flow" type="hidden" value="reset" />
             <SubmitButton
               loading={passwordLoading}
               disabled={disableAll}
-              loadingLabel="Sending…"
-              label="Send code"
+              loadingLabel={t("auth.sending")}
+              label={t("auth.sendCode")}
             />
           </form>
           <Button
@@ -447,7 +453,7 @@ function AuthFormPanelContent({
               setStep("signIn");
             }}
           >
-            Back to sign in
+            {t("auth.backToSignIn")}
           </Button>
         </div>
       ) : null}
@@ -455,16 +461,16 @@ function AuthFormPanelContent({
       {typeof step === "object" && step.kind === "resetVerification" ? (
         <div className="flex flex-col gap-5">
           <p className="font-sans text-sm leading-relaxed text-muted-foreground">
-            Enter the code we sent to{" "}
-            <span className="font-medium text-foreground">{step.email}</span> and choose a new
-            password.
+            {t("auth.resetSentPrefix")}{" "}
+            <span className="font-medium text-foreground">{step.email}</span>{" "}
+            {t("auth.resetSentSuffix")}
           </p>
           <form className="flex flex-col gap-3" onSubmit={handleResetVerificationSubmit}>
             <input name="email" type="hidden" value={step.email} />
             <input name="flow" type="hidden" value="reset-verification" />
             <Field>
               <FieldLabel htmlFor={`${id}-reset-code`} className="sr-only">
-                Reset code
+                {t("auth.resetCode")}
               </FieldLabel>
               <Input
                 size="lg"
@@ -473,25 +479,25 @@ function AuthFormPanelContent({
                 type="text"
                 inputMode="numeric"
                 required
-                placeholder="Reset code"
+                placeholder={t("auth.resetCode")}
               />
             </Field>
             <PasswordField
               id={`${id}-new-password`}
               name="newPassword"
-              label="New password"
-              placeholder="New password"
+              label={t("auth.newPassword")}
+              placeholder={t("auth.newPassword")}
               autoComplete="new-password"
               shown={showNewPassword}
               onToggle={() => setShowNewPassword((v) => !v)}
-              showLabel="Show new password"
-              hideLabel="Hide new password"
+              showLabel={t("auth.showNewPassword")}
+              hideLabel={t("auth.hideNewPassword")}
             />
             <SubmitButton
               loading={passwordLoading}
               disabled={disableAll}
-              loadingLabel="Updating…"
-              label="Update password"
+              loadingLabel={t("auth.updating")}
+              label={t("auth.updatePassword")}
             />
           </form>
           <Button
@@ -503,7 +509,7 @@ function AuthFormPanelContent({
               setStep("forgot");
             }}
           >
-            Resend code
+            {t("auth.resendCode")}
           </Button>
         </div>
       ) : null}
@@ -512,16 +518,16 @@ function AuthFormPanelContent({
         <>
           <Separator />
           <p className="text-center font-sans text-sm text-muted-foreground">
-            By continuing, you agree to our{" "}
+            {t("auth.legalPrefix")}{" "}
             <Link to="/terms" className="underline-offset-2 hover:text-foreground hover:underline">
-              Terms of Service
+              {t("auth.termsOfService")}
             </Link>{" "}
-            and{" "}
+            {t("auth.legalAnd")}{" "}
             <Link
               to="/privacy"
               className="underline-offset-2 hover:text-foreground hover:underline"
             >
-              Privacy Policy
+              {t("auth.privacyPolicy")}
             </Link>
             .
           </p>

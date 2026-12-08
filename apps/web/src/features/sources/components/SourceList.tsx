@@ -14,6 +14,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/component
 import { ItemGroup } from "@/shared/components/ui/item";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Source } from "@/shared/types";
 import { SourceListItem } from "./SourceListItem";
 
@@ -79,6 +80,7 @@ export const SourceList: React.FC<SourceListProps> = ({
   isRefreshing,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const handleRenameSubmit = (id: string, newTitle: string) => {
     if (newTitle.trim()) {
       onRenameSource(id, newTitle.trim());
@@ -94,25 +96,25 @@ export const SourceList: React.FC<SourceListProps> = ({
               <Button
                 className="flex-1"
                 onClick={onAddSource}
-                title="Add Source"
+                title={t("sources.addSourceTitle")}
                 data-onboarding="add-source-button"
               >
                 <Plus />
-                Add source
+                {t("sources.addSource")}
               </Button>
-              <ButtonGroup variant="tray" aria-label="Source actions">
+              <ButtonGroup variant="tray" aria-label={t("sources.actions")}>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label="Discover sources"
+                      aria-label={t("sources.discover")}
                       onClick={onDiscoverClick}
                     >
                       <Search />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Discover sources</TooltipContent>
+                  <TooltipContent>{t("sources.discover")}</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -120,7 +122,7 @@ export const SourceList: React.FC<SourceListProps> = ({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Refresh all"
+                        aria-label={t("sources.refreshAll")}
                         onClick={onRefreshAll}
                         disabled={!canRefreshAll || isRefreshing}
                       >
@@ -128,7 +130,7 @@ export const SourceList: React.FC<SourceListProps> = ({
                       </Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Re-fetch web pages and Google Drive imports</TooltipContent>
+                  <TooltipContent>{t("sources.refreshTooltip")}</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -136,7 +138,7 @@ export const SourceList: React.FC<SourceListProps> = ({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Delete selected"
+                        aria-label={t("sources.deleteSelected")}
                         onClick={onDeleteSelected}
                         disabled={selectedCount === 0}
                       >
@@ -144,7 +146,7 @@ export const SourceList: React.FC<SourceListProps> = ({
                       </Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>Delete selected</TooltipContent>
+                  <TooltipContent>{t("sources.deleteSelected")}</TooltipContent>
                 </Tooltip>
               </ButtonGroup>
             </div>
@@ -156,8 +158,8 @@ export const SourceList: React.FC<SourceListProps> = ({
             </InputGroupAddon>
             <InputGroupInput
               type="search"
-              aria-label="Search sources"
-              placeholder="Search sources..."
+              aria-label={t("sources.searchAria")}
+              placeholder={t("sources.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -168,11 +170,11 @@ export const SourceList: React.FC<SourceListProps> = ({
       {sources.length > 0 && (
         <div className="flex items-center justify-between font-sans text-xs text-muted-foreground">
           <span>
-            {selectedCount} of {sources.length} selected
+            {t("sources.selectedCount", { selected: selectedCount, total: sources.length })}
           </span>
           {filteredSources.length > 0 && (
             <Button variant="ghost" size="xs" onClick={onToggleAll}>
-              {allSelected ? "Deselect all" : "Select all"}
+              {allSelected ? t("sources.deselectAll") : t("sources.selectAll")}
             </Button>
           )}
         </div>
@@ -184,25 +186,29 @@ export const SourceList: React.FC<SourceListProps> = ({
             <EmptyMedia variant="icon">
               <FileText />
             </EmptyMedia>
-            <EmptyTitle>{readOnly ? "No sources" : "Add your first source"}</EmptyTitle>
+            <EmptyTitle>
+              {readOnly ? t("sources.emptyReadOnlyTitle") : t("sources.emptyTitle")}
+            </EmptyTitle>
             <EmptyDescription>
-              {readOnly
-                ? "This notebook has no sources yet."
-                : "Upload files, paste links or import papers to ground your notebook."}
+              {readOnly ? t("sources.emptyReadOnlyDescription") : t("sources.emptyDescription")}
             </EmptyDescription>
           </EmptyHeader>
           {!readOnly && (
             <EmptyContent>
-              <Button onClick={onAddSource} title="Add Source" data-onboarding="add-source-button">
+              <Button
+                onClick={onAddSource}
+                title={t("sources.addSourceTitle")}
+                data-onboarding="add-source-button"
+              >
                 <Plus />
-                Add source
+                {t("sources.addSource")}
               </Button>
             </EmptyContent>
           )}
         </Empty>
       ) : filteredSources.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          No sources match your search.
+          {t("sources.noSearchMatch")}
         </p>
       ) : (
         <ItemGroup variant="grouped">

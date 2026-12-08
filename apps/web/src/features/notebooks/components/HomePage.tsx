@@ -4,6 +4,7 @@ import { useClaimPendingDeck } from "@/features/tools/hooks/useClaimPendingDeck"
 import { Tabs, TabsContent } from "@/shared/components/ui/tabs";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { NotebookItem } from "@/shared/types/index";
 import { isUnauthenticatedError } from "@/shared/utils/errorParser";
 import { useFolderHandlers, useNotebookHandlers, useNotebookSorting } from "../hooks";
@@ -53,6 +54,8 @@ export const HomePage: React.FC = () => {
   const [tab, setTab] = useState<HomeTab>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
 
+  const { t } = useI18n();
+
   // Limit error handling
   const { handleLimitError } = useLimitErrorToast();
 
@@ -70,19 +73,19 @@ export const HomePage: React.FC = () => {
 
   const handleCreateNotebookClick = useCallback(() => {
     if (!isAuthenticated) {
-      onRequireAuth("Sign in to create a notebook.");
+      onRequireAuth(t("home.signInToCreateNotebook"));
       return;
     }
     notebookHandlers.openCreateNotebook();
-  }, [isAuthenticated, onRequireAuth, notebookHandlers.openCreateNotebook]);
+  }, [isAuthenticated, onRequireAuth, notebookHandlers.openCreateNotebook, t]);
 
   const handleCreateFolderClick = useCallback(() => {
     if (!isAuthenticated) {
-      onRequireAuth("Sign in to create a folder.");
+      onRequireAuth(t("home.signInToCreateFolder"));
       return;
     }
     folderHandlers.openCreateFolder();
-  }, [isAuthenticated, onRequireAuth, folderHandlers.openCreateFolder]);
+  }, [isAuthenticated, onRequireAuth, folderHandlers.openCreateFolder, t]);
 
   // Convex hooks for mutations
   const createNotebookHook = useCreateNotebook();
@@ -105,7 +108,7 @@ export const HomePage: React.FC = () => {
       if (!handled.isLimitError) {
         if (isUnauthenticatedError(error)) {
           notebookHandlers.closeCustomize();
-          onRequireAuth("You need to sign in to create a notebook.");
+          onRequireAuth(t("home.needSignInNotebook"));
           return;
         }
         // Anything else is reported by the dialog.
@@ -133,7 +136,7 @@ export const HomePage: React.FC = () => {
       console.error("Failed to create folder:", error);
       if (isUnauthenticatedError(error)) {
         folderHandlers.closeFolderCustomize();
-        onRequireAuth("You need to sign in to create a folder.");
+        onRequireAuth(t("home.needSignInFolder"));
         return;
       }
       // Anything else is reported by the dialog.

@@ -13,6 +13,8 @@ import type React from "react";
 import { useShowProBadges } from "@/features/billing/hooks/useShowProBadges";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card } from "@/shared/components/ui/card";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { StudioTool } from "@/shared/types/index";
 import { cn } from "@/shared/utils/cn";
 
@@ -37,10 +39,22 @@ const IconMap: Record<string, LucideIcon> = {
 /** Studio tools that Free users can't run (see FREE_FEATURE_LIMITS in convex/_lib/errors.ts). */
 const PRO_ONLY_TOOL_IDS = new Set(["infographic"]);
 
+const TOOL_LABEL_KEYS: Record<string, TranslationKey> = {
+  audio: "studio.tool.audio",
+  mindmap: "studio.tool.mindmap",
+  reports: "studio.tool.reports",
+  flashcards: "studio.tool.flashcards",
+  quiz: "studio.tool.quiz",
+  infographic: "studio.tool.infographic",
+  writtenQuestions: "studio.tool.writtenQuestions",
+  spreadsheets: "studio.tool.spreadsheets",
+};
+
 /**
  * ToolGrid component displays creation tool cards in a responsive grid.
  */
 export const ToolGrid: React.FC<ToolGridProps> = ({ tools, onToolClick, activeToolId }) => {
+  const { t } = useI18n();
   const showProBadges = useShowProBadges();
   return (
     <div
@@ -49,18 +63,20 @@ export const ToolGrid: React.FC<ToolGridProps> = ({ tools, onToolClick, activeTo
       data-testid="studio-tool-grid"
     >
       <h3 className="px-1 font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
-        Create
+        {t("studio.createHeading")}
       </h3>
       <div className="grid grid-cols-2 gap-3 @min-[450px]:grid-cols-3">
         {tools.map((tool) => {
           const Icon = IconMap[tool.iconName] ?? FileText;
           const isActive = activeToolId != null && activeToolId === tool.id;
           const proOnly = showProBadges && PRO_ONLY_TOOL_IDS.has(tool.id);
+          const labelKey = TOOL_LABEL_KEYS[tool.id];
+          const label = labelKey ? t(labelKey) : tool.label;
           return (
             <Card key={tool.id} variant="interactive" data-selected={isActive || undefined}>
               <button
                 type="button"
-                aria-label={proOnly ? `${tool.label} (Pro)` : tool.label}
+                aria-label={proOnly ? `${label} (Pro)` : label}
                 onClick={() => onToolClick(tool.id)}
                 className="group flex h-22 flex-col justify-between rounded-2xl p-3 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
@@ -79,7 +95,7 @@ export const ToolGrid: React.FC<ToolGridProps> = ({ tools, onToolClick, activeTo
                   ) : null}
                 </span>
                 <span className="line-clamp-2 font-display text-xs font-medium leading-tight tracking-tight text-foreground">
-                  {tool.label}
+                  {label}
                 </span>
               </button>
             </Card>

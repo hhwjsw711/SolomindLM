@@ -24,6 +24,7 @@ import { STUDIO_TOOLS } from "@/shared/constants";
 import { useToast } from "@/shared/contexts/useToast";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { useStableCallback } from "@/shared/hooks/useStableCallback";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { SourceFocusTarget } from "@/shared/types";
 import { NotebookPanelSeparator } from "./NotebookPanelSeparator";
 
@@ -61,6 +62,7 @@ function NotebookViewContent() {
     remoteGenerationBlocksSend,
   } = useChatSessionContext();
 
+  const { t } = useI18n();
   const { error: toastError } = useToast();
 
   const sourcesPanelRef = usePanelRef();
@@ -178,7 +180,7 @@ function NotebookViewContent() {
       const choice = resolveAskSources(sources, documentIds);
 
       if (choice.kind === "none") {
-        toastError("Please select at least one source before asking a question");
+        toastError(t("notebook.selectSourceBeforeAsking"));
 
         return;
       }
@@ -192,7 +194,15 @@ function NotebookViewContent() {
         choice.kind === "override" ? { documentIdsOverride: choice.documentIds } : undefined
       );
     },
-    [isChatStreaming, onSendMessage, remoteGenerationBlocksSend, sources, toastError, urlNotebookId]
+    [
+      isChatStreaming,
+      onSendMessage,
+      remoteGenerationBlocksSend,
+      sources,
+      t,
+      toastError,
+      urlNotebookId,
+    ]
   );
 
   // Stable: it reads stream status and sources at call time, so starting or finishing a reply
@@ -293,7 +303,7 @@ function NotebookViewContent() {
       );
 
       if (selectedCompletedSources.length === 0) {
-        toastError("Please select at least one source before asking a question");
+        toastError(t("notebook.selectSourceBeforeAsking"));
 
         return;
       }
@@ -302,7 +312,15 @@ function NotebookViewContent() {
 
       onSendMessage(`Discuss ${trimmed.toLowerCase()}`, undefined, { channels: ["notebook"] });
     },
-    [isChatStreaming, onSendMessage, remoteGenerationBlocksSend, sources, toastError, urlNotebookId]
+    [
+      isChatStreaming,
+      onSendMessage,
+      remoteGenerationBlocksSend,
+      sources,
+      t,
+      toastError,
+      urlNotebookId,
+    ]
   );
 
   // Stable for the same reason as handleAskInChat (memoized Sources panel).
@@ -461,7 +479,7 @@ function NotebookViewContent() {
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                Sources
+                {t("notebook.tab.sources")}
               </button>
 
               <div className="w-px h-6 bg-border"></div>
@@ -474,7 +492,7 @@ function NotebookViewContent() {
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                Chat
+                {t("notebook.tab.chat")}
               </button>
 
               <div className="w-px h-6 bg-border"></div>
@@ -488,7 +506,7 @@ function NotebookViewContent() {
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                Studio
+                {t("notebook.tab.studio")}
               </button>
             </div>
 

@@ -10,6 +10,7 @@ import { Button } from "../components/ui/button";
 import { Spinner } from "../components/ui/spinner";
 import { useTheme } from "../contexts/useTheme";
 import { useServiceErrorToast } from "../hooks/useServiceErrorToast";
+import { useI18n } from "../i18n/useI18n";
 
 interface HeaderProps {
   title: string;
@@ -47,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
   const authLocation = useLocation();
   const { user, isAuthenticated, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { t } = useI18n();
 
   const onboardingState = useQuery(api.onboarding.state.getOnboardingState, {});
   const showChecklistMutation = useMutation(api.onboarding.mutations.showChecklist);
@@ -135,8 +137,8 @@ export const Header: React.FC<HeaderProps> = ({
           type="button"
           onClick={onLogoClick}
           className="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-          title="Go to Home"
-          aria-label="Go to Home"
+          title={t("header.goHome")}
+          aria-label={t("header.goHome")}
         >
           <img
             src="/logo.png"
@@ -171,13 +173,13 @@ export const Header: React.FC<HeaderProps> = ({
                 onBlur={handleSave}
                 style={{ "--title-width": `${Math.max(100, inputWidth)}px` } as React.CSSProperties}
                 className="w-(--title-width) min-w-0 border-b border-border bg-transparent p-0 font-display text-lg font-bold tracking-tight text-foreground outline-none focus:border-primary"
-                aria-label="Notebook name"
+                aria-label={t("header.notebookName")}
               />
             ) : notebookRenamable ? (
               <h1
                 onClick={() => setIsEditing(true)}
                 className="text-lg font-display font-bold text-foreground tracking-tight cursor-text hover:text-foreground/80 hover:decoration-dotted hover:underline underline-offset-4 transition-all truncate min-w-0"
-                title="Click to rename notebook"
+                title={t("header.clickToRename")}
               >
                 {title}
               </h1>
@@ -206,12 +208,12 @@ export const Header: React.FC<HeaderProps> = ({
             size="sm"
             onClick={onFork}
             disabled={forkPending}
-            aria-label="Fork notebook"
-            title="Copy this notebook to your account"
+            aria-label={t("header.forkNotebook")}
+            title={t("header.forkNotebookTitle")}
             className="shrink-0"
           >
             {forkPending ? <Spinner aria-hidden /> : <GitFork aria-hidden />}
-            <span className="hidden sm:inline">Fork</span>
+            <span className="hidden sm:inline">{t("header.fork")}</span>
           </Button>
         )}
         {onShare && (
@@ -220,12 +222,12 @@ export const Header: React.FC<HeaderProps> = ({
             variant="outline"
             size="sm"
             onClick={onShare}
-            aria-label="Share notebook"
-            title="Share notebook"
+            aria-label={t("header.shareNotebook")}
+            title={t("header.shareNotebook")}
             className="shrink-0"
           >
             <Share2 aria-hidden />
-            <span className="hidden sm:inline">Share</span>
+            <span className="hidden sm:inline">{t("header.share")}</span>
           </Button>
         )}
         {onBillingClick && !hasSubscription && canOfferPurchases() && (
@@ -233,7 +235,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onBillingClick}
             className="px-3 py-1.5 text-sm font-medium bg-primary/10 hover:bg-primary/20 text-primary rounded-md transition-colors"
           >
-            Upgrade to Pro
+            {t("header.upgradeToPro")}
           </button>
         )}
         {onBillingClick && hasSubscription && (
@@ -241,7 +243,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onBillingClick}
             className="px-3 py-1.5 text-sm font-medium bg-success/10 hover:bg-success/20 text-success rounded-md transition-colors"
           >
-            Pro
+            {t("header.pro")}
           </button>
         )}
         <AvatarDropdown

@@ -7,6 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 /** Primary create action; folders are secondary, so they live in the attached menu. */
 export function CreateMenuButton({
@@ -16,29 +17,30 @@ export function CreateMenuButton({
   onCreateNotebook: () => void;
   onCreateFolder: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <ButtonGroup>
       <Button
         data-onboarding="create-notebook-button"
-        aria-label="New notebook"
+        aria-label={t("home.newNotebook")}
         onClick={onCreateNotebook}
       >
         <Plus />
-        <span className="sm:hidden">New</span>
-        <span className="hidden sm:inline">New notebook</span>
+        <span className="sm:hidden">{t("home.newShort")}</span>
+        <span className="hidden sm:inline">{t("home.newNotebook")}</span>
       </Button>
       <ButtonGroupSeparator tone="primary" />
       {/* modal={false}: the item opens a dialog (see CardActionsMenu). */}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button size="icon" aria-label="More create options" className="h-auto">
+          <Button size="icon" aria-label={t("home.moreCreateOptions")} className="h-auto">
             <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={onCreateFolder}>
             <FolderPlus />
-            New folder
+            {t("home.newFolder")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

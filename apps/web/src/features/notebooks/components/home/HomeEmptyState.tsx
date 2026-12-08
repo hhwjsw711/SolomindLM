@@ -8,24 +8,23 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/shared/components/ui/empty";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 export function HomeEmptyState({ onCreateNotebook }: { onCreateNotebook: () => void }) {
+  const { t } = useI18n();
   return (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <BookOpen />
         </EmptyMedia>
-        <EmptyTitle>Create your first notebook</EmptyTitle>
-        <EmptyDescription>
-          Add PDFs, links or notes, then chat with them and turn them into flashcards, quizzes and
-          reports.
-        </EmptyDescription>
+        <EmptyTitle>{t("home.emptyTitle")}</EmptyTitle>
+        <EmptyDescription>{t("home.emptyDescription")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button onClick={onCreateNotebook}>
           <Plus />
-          New notebook
+          {t("home.newNotebook")}
         </Button>
       </EmptyContent>
     </Empty>

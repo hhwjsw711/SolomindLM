@@ -7,6 +7,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SUPPORTED_LANGUAGES } from "../constants/languages";
 import { useOutputLanguage } from "../hooks/useOutputLanguage";
 
@@ -16,6 +17,7 @@ interface LanguageSelectorProps {
 
 /** Output-language submenu; must render inside a DropdownMenuContent. */
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isAuthenticated }) => {
+  const { t } = useI18n();
   const { language, isLoading, setLanguage } = useOutputLanguage(isAuthenticated);
   if (!isAuthenticated) return null;
 
@@ -23,7 +25,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isAuthentica
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
         <Globe />
-        Output language
+        {t("account.outputLanguage")}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
         <DropdownMenuRadioGroup value={language} onValueChange={setLanguage}>

@@ -8,6 +8,7 @@ import {
   InputGroupAddon,
   InputGroupTextarea,
 } from "@/shared/components/ui/input-group";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ChatSettings } from "@/shared/types";
 import { useChatVoiceTranscription } from "../hooks/useChatVoiceTranscription";
 import {
@@ -55,11 +56,13 @@ interface ChatInputProps {
   onModelChange?: (modelId: string) => void;
 }
 
-const PLACEHOLDERS: Record<ChatComposerMode, string> = {
-  chat: "Ask a question about your sources...",
-  deepResearch: "Ask a complex research question with multi-step investigation...",
-  literatureReview:
-    "Describe the topic, research question, and requirements to generate a literature review...",
+const PLACEHOLDER_KEYS: Record<
+  ChatComposerMode,
+  "chat.placeholder.chat" | "chat.placeholder.deepResearch" | "chat.placeholder.literatureReview"
+> = {
+  chat: "chat.placeholder.chat",
+  deepResearch: "chat.placeholder.deepResearch",
+  literatureReview: "chat.placeholder.literatureReview",
 };
 
 /** keyCode 229 marks keys handled by an IME (older Safari doesn't set `isComposing`). */
@@ -102,13 +105,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   chatSettings,
   onModelChange,
 }) => {
+  const { t } = useI18n();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isDisabled = Boolean(disabled);
 
   const activeFilters: readonly SourceFilterId[] =
     sourceFilters ??
     (mode === "deepResearch" ? DEEP_RESEARCH_DEFAULT_SOURCE_FILTERS : CHAT_DEFAULT_SOURCE_FILTERS);
-  const placeholder = PLACEHOLDERS[mode];
+  const placeholder = t(PLACEHOLDER_KEYS[mode]);
 
   const voice = useChatVoiceTranscription({
     notebookId: (notebookId ?? null) as Id<"notebooks"> | null,

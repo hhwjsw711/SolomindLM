@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { NotebookItem } from "@/shared/types/index";
 import { NotebookCard } from "../cards/NotebookCard";
 import { CardGrid, CardGridItem, type ViewMode } from "../home/CardGrid";
@@ -67,11 +68,12 @@ function Shelf({
 
 /** Public notebooks: the admin-curated Featured shelf, then the Community grid. */
 export function PublicSection(props: PublicSectionProps) {
+  const { t } = useI18n();
   const { featured, featuredLoading, community, communityStatus, featuredOnly } = props;
 
   if (featuredOnly) {
     return !featuredLoading && featured.length > 0 ? (
-      <Shelf heading="Featured" notebooks={featured} props={props} />
+      <Shelf heading={t("home.featured")} notebooks={featured} props={props} />
     ) : null;
   }
 
@@ -81,15 +83,19 @@ export function PublicSection(props: PublicSectionProps) {
   if (featured.length === 0 && community.length === 0) {
     return (
       <p className="py-12 text-center font-sans text-sm text-muted-foreground">
-        No public notebooks yet.
+        {t("home.noPublicNotebooks")}
       </p>
     );
   }
 
   return (
     <div className="flex flex-col gap-8">
-      {featured.length > 0 && <Shelf heading="Featured" notebooks={featured} props={props} />}
-      {community.length > 0 && <Shelf heading="Community" notebooks={community} props={props} />}
+      {featured.length > 0 && (
+        <Shelf heading={t("home.featured")} notebooks={featured} props={props} />
+      )}
+      {community.length > 0 && (
+        <Shelf heading={t("home.community")} notebooks={community} props={props} />
+      )}
       {(communityStatus === "CanLoadMore" || communityStatus === "LoadingMore") && (
         <Button
           variant="outline"
@@ -97,7 +103,7 @@ export function PublicSection(props: PublicSectionProps) {
           disabled={communityStatus === "LoadingMore"}
           onClick={props.onLoadMore}
         >
-          Load more
+          {t("home.loadMore")}
         </Button>
       )}
     </div>

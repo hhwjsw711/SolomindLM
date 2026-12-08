@@ -25,6 +25,8 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { InterfaceLanguageSubmenu } from "@/shared/i18n/InterfaceLanguageSubmenu";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { importOrReloadOnce } from "@/shared/utils/importOrReloadOnce";
 import { isNativeShell } from "@/utils/platformDetection";
 import { useFeedback } from "../../feedback/FeedbackContext";
@@ -75,7 +77,9 @@ export const AvatarDropdown: React.FC<AvatarDropdownProps> = ({
   // Only the "Feedback triage" item needs this, and it's staff-only — don't open
   // the subscription for signed-out menus.
   const isFeedbackAdmin = useIsFeedbackAdmin(isAuthenticated);
-  const displayLabel = user?.email ?? user?.name ?? (isAuthenticated ? "Signed in" : null);
+  const { t } = useI18n();
+  const displayLabel =
+    user?.email ?? user?.name ?? (isAuthenticated ? t("account.signedIn") : null);
   const initial = isAuthenticated ? userInitial(user) : null;
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
   const [aiSharingOpen, setAiSharingOpen] = useState(false);
@@ -85,7 +89,7 @@ export const AvatarDropdown: React.FC<AvatarDropdownProps> = ({
       {/* modal={false}: "Delete account" and "AI data sharing" open dialogs; a modal menu would leave pointer-events stuck on body. */}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="avatar" aria-label="Account menu">
+          <Button variant="ghost" size="avatar" aria-label={t("account.menu")}>
             <Avatar>
               {isAuthenticated && user?.image ? (
                 // Google photo URLs can 403 when a referrer is sent.
@@ -107,31 +111,32 @@ export const AvatarDropdown: React.FC<AvatarDropdownProps> = ({
           <DropdownMenuGroup>
             <DropdownMenuItem onSelect={toggleTheme}>
               {theme === "dark" ? <Sun /> : <Moon />}
-              {theme === "light" ? "Dark mode" : "Light mode"}
+              {theme === "light" ? t("account.darkMode") : t("account.lightMode")}
             </DropdownMenuItem>
+            <InterfaceLanguageSubmenu />
             <LanguageSelector isAuthenticated={isAuthenticated} />
             {isAuthenticated && isNativeShell() ? (
               <DropdownMenuItem onSelect={() => setAiSharingOpen(true)}>
                 <ShieldCheck />
-                AI data sharing
+                {t("account.aiDataSharing")}
               </DropdownMenuItem>
             ) : null}
             {isAuthenticated && showChecklistDismissed && onShowChecklist ? (
               <DropdownMenuItem onSelect={onShowChecklist}>
                 <ListChecks />
-                Show getting-started checklist
+                {t("account.showChecklist")}
               </DropdownMenuItem>
             ) : null}
             {isAuthenticated ? (
               <DropdownMenuItem onSelect={() => openFeedback("bug")}>
                 <MessageSquarePlus />
-                Send feedback
+                {t("account.sendFeedback")}
               </DropdownMenuItem>
             ) : null}
             {isAuthenticated && isFeedbackAdmin ? (
               <DropdownMenuItem onSelect={() => navigate("/admin/feedback")}>
                 <Wrench />
-                Feedback triage
+                {t("account.feedbackTriage")}
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuGroup>
@@ -147,12 +152,12 @@ export const AvatarDropdown: React.FC<AvatarDropdownProps> = ({
             }}
           >
             {isAuthenticated ? <LogOut /> : <LogIn />}
-            {isAuthenticated ? "Logout" : "Login"}
+            {isAuthenticated ? t("account.logout") : t("account.login")}
           </DropdownMenuItem>
           {isAuthenticated ? (
             <DropdownMenuItem variant="destructive" onSelect={() => setDeleteAccountOpen(true)}>
               <Trash2 />
-              Delete account
+              {t("account.deleteAccount")}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuContent>

@@ -35,6 +35,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
 import { useStableCallback } from "@/shared/hooks/useStableCallback";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   ChatSettings,
   Message,
@@ -784,48 +785,54 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
   const isInputDisabled =
     chatInputDisabled || isLiteratureReviewActive || isStartingLiteratureReview;
 
+  const { t } = useI18n();
   const newChatLabel = isCreatingConversation
-    ? "Creating…"
+    ? t("chat.creating")
     : messages.length === 0
-      ? "Already in a new chat"
-      : "New chat";
+      ? t("chat.alreadyNewChat")
+      : t("chat.newChat");
 
   const chatHeaderToolbar = (
     <div className="flex shrink-0 items-center gap-2">
       <div className="hidden items-center gap-2 md:flex">
         {!isLeftOpen && (
-          <ControlTooltip label="Open Sources">
+          <ControlTooltip label={t("chat.openSources")}>
             <Button
               type="button"
               variant="outline"
               size="icon-sm"
               onClick={toggleLeft}
-              aria-label="Open Sources"
+              aria-label={t("chat.openSources")}
             >
               <PanelLeftOpen />
             </Button>
           </ControlTooltip>
         )}
         {!isRightOpen && (
-          <ControlTooltip label="Open Studio">
+          <ControlTooltip label={t("chat.openStudio")}>
             <Button
               type="button"
               variant="outline"
               size="icon-sm"
               data-onboarding="studio-panel-toggle"
               onClick={toggleRight}
-              aria-label="Open Studio"
+              aria-label={t("chat.openStudio")}
             >
               <PanelRightOpen />
             </Button>
           </ControlTooltip>
         )}
       </div>
-      <ButtonGroup variant="tray" aria-label="Chat actions">
+      <ButtonGroup variant="tray" aria-label={t("chat.actions")}>
         <Popover open={historyOpen} onOpenChange={setHistoryOpen}>
-          <ControlTooltip label="Thread history">
+          <ControlTooltip label={t("chat.threadHistory")}>
             <PopoverTrigger asChild>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Thread history">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("chat.threadHistory")}
+              >
                 <History />
               </Button>
             </PopoverTrigger>
@@ -833,7 +840,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           <PopoverContent
             align="end"
             collisionPadding={16}
-            aria-label="Thread history"
+            aria-label={t("chat.threadHistory")}
             onEscapeKeyDown={keepHistoryOpenOnRenameEscape}
             padding="none"
             className="flex max-h-(--radix-popover-content-available-height) w-80 max-w-(--radix-popover-content-available-width) flex-col"
@@ -868,9 +875,9 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           </Button>
         </ControlTooltip>
         <DropdownMenu modal={false}>
-          <ControlTooltip label="Chat options">
+          <ControlTooltip label={t("chat.options")}>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Chat options">
+              <Button type="button" variant="ghost" size="icon-sm" aria-label={t("chat.options")}>
                 <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
@@ -881,21 +888,21 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
                 <DropdownMenuItemIcon>
                   <Settings2 />
                 </DropdownMenuItemIcon>
-                Configure chat
+                {t("chat.configure")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onSelect={handleExportChat}>
               <DropdownMenuItemIcon>
                 <Download />
               </DropdownMenuItemIcon>
-              Export chat
+              {t("chat.export")}
             </DropdownMenuItem>
             {!readOnly && (
               <DropdownMenuItem onSelect={() => void handleSaveToNote()}>
                 <DropdownMenuItemIcon>
                   <FileText />
                 </DropdownMenuItemIcon>
-                Save to note
+                {t("chat.saveToNote")}
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
@@ -904,8 +911,8 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
                 <Pin />
               </DropdownMenuItemIcon>
               {activeConversationId && pinnedIds.has(activeConversationId)
-                ? "Unpin chat"
-                : "Pin chat"}
+                ? t("chat.unpin")
+                : t("chat.pin")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -921,7 +928,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           <div className="flex min-w-0 items-center gap-2 text-foreground">
             <MessageCircle className="h-4 w-4 shrink-0" />
             <span className="truncate font-display font-bold text-sm tracking-wide uppercase">
-              Chat
+              {t("chat.title")}
             </span>
           </div>
           {chatHeaderToolbar}

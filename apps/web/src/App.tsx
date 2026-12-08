@@ -10,6 +10,7 @@ import { ScrollToTop } from "./shared/components/ScrollToTop";
 import { Toaster } from "./shared/components/ui/sonner";
 import { ThemeProvider } from "./shared/contexts/ThemeContext";
 import { ToastProvider } from "./shared/contexts/ToastContext";
+import { I18nProvider } from "./shared/i18n/I18nContext";
 import { RootRoutes } from "./shell/RootRoutes";
 import { RouteErrorBoundary } from "./shell/RouteErrorBoundary";
 
@@ -21,19 +22,21 @@ const App: React.FC = () => {
       <BrowserRouter>
         <ScrollToTop />
         <ThemeProvider>
-          <MotionProvider>
-            <AuthProvider>
-              <ToastProvider>
-                <FeedbackProvider>
-                  <RouteErrorBoundary>
-                    <RootRoutes />
-                  </RouteErrorBoundary>
-                  <FeedbackModal />
-                </FeedbackProvider>
-                <Toaster position="bottom-right" />
-              </ToastProvider>
-            </AuthProvider>
-          </MotionProvider>
+          <I18nProvider>
+            <MotionProvider>
+              <AuthProvider>
+                <ToastProvider>
+                  <FeedbackProvider>
+                    <RouteErrorBoundary>
+                      <RootRoutes />
+                    </RouteErrorBoundary>
+                    <FeedbackModal />
+                  </FeedbackProvider>
+                  <Toaster position="bottom-right" />
+                </ToastProvider>
+              </AuthProvider>
+            </MotionProvider>
+          </I18nProvider>
         </ThemeProvider>
       </BrowserRouter>
     </>
