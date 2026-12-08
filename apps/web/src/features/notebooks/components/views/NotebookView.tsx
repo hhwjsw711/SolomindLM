@@ -473,7 +473,7 @@ function NotebookViewContent() {
             <div className="sticky top-0 z-60 flex h-12 items-center justify-around gap-1 border-b border-border bg-background px-2">
               <button
                 onClick={() => setMobileActiveTab("sources")}
-                className={`flex-1 rounded-lg py-2 px-4 text-sm font-semibold transition-colors ${
+                className={`min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-4 ${
                   mobileActiveTab === "sources"
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -486,7 +486,7 @@ function NotebookViewContent() {
 
               <button
                 onClick={() => setMobileActiveTab("chat")}
-                className={`flex-1 rounded-lg py-2 px-4 text-sm font-semibold transition-colors ${
+                className={`min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-4 ${
                   mobileActiveTab === "chat"
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -500,7 +500,7 @@ function NotebookViewContent() {
               <button
                 data-onboarding="studio-panel-toggle"
                 onClick={() => setMobileActiveTab("studio")}
-                className={`flex-1 rounded-lg py-2 px-4 text-sm font-semibold transition-colors ${
+                className={`min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold transition-colors sm:px-4 ${
                   mobileActiveTab === "studio"
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"

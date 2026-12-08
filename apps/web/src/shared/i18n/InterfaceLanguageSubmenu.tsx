@@ -20,7 +20,7 @@ export const InterfaceLanguageSubmenu: React.FC = () => {
         <Languages />
         {t("account.interfaceLanguage")}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent>
+      <DropdownMenuSubContent collisionPadding={8}>
         <DropdownMenuRadioGroup
           value={locale}
           onValueChange={(value) => {

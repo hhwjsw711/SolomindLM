@@ -43,7 +43,7 @@ export function ViewControls({
         </ToggleGroupItem>
       </ToggleGroup>
       <Select value={sortOption} onValueChange={(value) => onSortChange(value as SortOption)}>
-        <SelectTrigger size="sm" aria-label={t("home.sortNotebooks")} className="w-36">
+        <SelectTrigger size="sm" aria-label={t("home.sortNotebooks")} className="w-32 sm:w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper" align="end">

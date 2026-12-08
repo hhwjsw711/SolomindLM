@@ -88,7 +88,7 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
   const [thrown, setThrown] = useState<ThrownCard | null>(null);
   const { streak, record, reset: resetStreak } = useStreak();
   const toast = useToast();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const revealRef = useRef<HTMLButtonElement>(null);
@@ -149,7 +149,7 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
         await onRateCard(currentCardEntry.index, rating);
       } catch (err) {
         toast.error(
-          getUserFacingErrorMessage(err, "Couldn't save your rating. Try again.", {
+          getUserFacingErrorMessage(err, t("studio.flashcard.saveRatingError"), {
             fallbackOnRawError: true,
           })
         );
@@ -275,9 +275,14 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
           <CheckCircle2 className="size-8" />
         </div>
         <div className="space-y-1">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Session complete</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-tight">
+            {t("studio.flashcard.sessionComplete")}
+          </h2>
           <p className="font-sans text-sm text-muted-foreground">
-            {reviewedCards.length} cards reviewed · best streak {longestStreak}
+            {t("studio.flashcard.sessionSummary", {
+              reviewed: reviewedCards.length,
+              streak: longestStreak,
+            })}
           </p>
         </div>
         <div className="grid w-full grid-cols-4 gap-2">
@@ -390,7 +395,7 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
             )}
           >
             <span className="mb-2 shrink-0 font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Answer
+              {t("studio.flashcard.answer")}
             </span>
             <div className="min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden">
               <div className="flex min-h-full w-full flex-col items-center justify-center py-1 text-base font-medium text-foreground sm:text-lg">
@@ -409,19 +414,19 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Previous card"
+          aria-label={t("tools.deck.prevCard")}
           onClick={handlePrevious}
           disabled={previousIndex === -1 || isSubmittingRating}
         >
           <ChevronLeft />
         </Button>
         <span className="font-sans text-sm tabular-nums text-muted-foreground">
-          Card {currentIndex + 1} of {total}
+          {t("tools.deck.cardOf", { current: currentIndex + 1, total })}
         </span>
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Next card"
+          aria-label={t("tools.deck.nextCard")}
           onClick={handleNext}
           disabled={nextIndex === -1 || isSubmittingRating}
         >
@@ -437,12 +442,12 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
             className="w-full sm:w-auto sm:min-w-50"
             onClick={handleShowAnswer}
           >
-            Reveal answer
+            {t("studio.flashcard.revealAnswer")}
           </Button>
         ) : (
           <>
             <p className="text-center font-sans text-sm text-muted-foreground">
-              How well did you know this?
+              {t("studio.flashcard.howWell")}
             </p>
             <div className="grid w-full grid-cols-2 gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300 sm:grid-cols-4">
               {RATINGS.map((r) => (
@@ -450,7 +455,7 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
                   key={r.rating}
                   ref={r.rating === "good" ? goodRef : undefined}
                   config={r}
-                  subtext={srsSubtextForRating(currentCard.proficiency, r.rating)}
+                  subtext={srsSubtextForRating(currentCard.proficiency, r.rating, locale)}
                   onRate={handleRating}
                   disabled={isSubmittingRating}
                 />

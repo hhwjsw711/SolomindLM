@@ -2,6 +2,7 @@ import { Loader2 } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MiniAudioPlayer } from "@/features/audio/components/MiniAudioPlayer";
 import { useAudioPlayerContext } from "@/features/audio/useAudioPlayer";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   isAudioNote,
   isAudioOverviewNote,
@@ -69,6 +70,7 @@ const StudioPanelContent: React.FC<StudioPanelProps> = ({
 
   // State
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
+  const { t } = useI18n();
   const [isMobile, setIsMobile] = useState(false);
   const [isEditingReportContent, setIsEditingReportContent] = useState(false);
   const [isInfographicFullscreen, setIsInfographicFullscreen] = useState(false);
@@ -328,7 +330,7 @@ const StudioPanelContent: React.FC<StudioPanelProps> = ({
             isLoadingFullNote || !activeNote ? (
               <div className="flex h-full items-center justify-center text-muted-foreground">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
-                <span className="sr-only">Loading note…</span>
+                <span className="sr-only">{t("studio.header.loadingNote")}</span>
               </div>
             ) : (
               <ActiveNoteView

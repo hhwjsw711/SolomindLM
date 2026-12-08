@@ -99,7 +99,7 @@ export const AvatarDropdown: React.FC<AvatarDropdownProps> = ({
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuContent align="end" collisionPadding={8} className="w-60 sm:w-64">
           {isAuthenticated && displayLabel ? (
             <>
               <DropdownMenuLabel title={displayLabel}>

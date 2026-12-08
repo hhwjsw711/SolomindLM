@@ -5,13 +5,13 @@ import { useColorScheme } from "@/components/useColorScheme";
 
 export default function NotFoundScreen() {
   const dark = useColorScheme() === "dark";
-  const textColor = dark ? "#fff" : "#000";
+  const textColor = dark ? "#F5F1E6" : "#161311";
   const { locale, toggleLocale, t } = useMobileI18n();
 
   return (
     <>
       <Stack.Screen options={{ title: t("notFound.headerTitle") }} />
-      <View style={[styles.container, { backgroundColor: dark ? "#000" : "#fff" }]}>
+      <View style={[styles.container, { backgroundColor: dark ? "#161311" : "#F5F1E6" }]}>
         <Text style={[styles.title, { color: textColor }]}>{t("notFound.title")}</Text>
 
         <Link href="/" style={styles.link}>
@@ -44,6 +44,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
+    lineHeight: 28,
+    textAlign: "center",
     fontWeight: "bold",
   },
   link: {

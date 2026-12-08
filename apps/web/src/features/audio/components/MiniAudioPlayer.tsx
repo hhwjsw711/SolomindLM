@@ -2,6 +2,7 @@ import { ChevronUp, Download, X } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { useResolvedAudioPlaybackUrl } from "../hooks/useResolvedAudioPlaybackUrl";
 import { PlayButton } from "./controls/PlayButton";
@@ -25,12 +26,14 @@ interface MiniAudioPlayerProps {
 export const MiniAudioPlayer: React.FC<MiniAudioPlayerProps> = ({
   audioUrl,
   audioOverviewId,
-  title = "Audio Overview",
+  title,
   transcript: _transcript,
   isVisible,
   onClose,
   onExpand,
 }) => {
+  const { t } = useI18n();
+  const resolvedTitle = title ?? t("audio.defaultTitle");
   const resolvedPlayback = useResolvedAudioPlaybackUrl(audioUrl, audioOverviewId);
   const audioSource = typeof resolvedPlayback === "string" ? resolvedPlayback : null;
   const {
@@ -76,14 +79,14 @@ export const MiniAudioPlayer: React.FC<MiniAudioPlayerProps> = ({
             <span className="mb-1 inline-flex text-primary">
               <Spinner className="size-6" aria-hidden />
             </span>
-            <p className="text-xs text-muted-foreground">Loading audio...</p>
+            <p className="text-xs text-muted-foreground">{t("audio.loading")}</p>
           </div>
         </div>
       )}
 
       {isUnavailable && (
         <div className="px-4 py-2 text-center text-xs text-destructive">
-          Could not resolve audio URL. Try regenerating the audio overview or check your connection.
+          {t("audio.resolveErrorMini")}
         </div>
       )}
 
@@ -95,17 +98,22 @@ export const MiniAudioPlayer: React.FC<MiniAudioPlayerProps> = ({
       <div className="w-full space-y-2 px-4 py-3">
         <div className="flex items-center gap-2">
           <h3 className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-foreground">
-            {title}
+            {resolvedTitle}
           </h3>
           <SpeedPill rate={playbackRate} onCycle={cyclePlaybackRate} disabled={!canPlay} />
           {audioSource ? (
             <Button variant="ghost" size="icon-sm" asChild>
-              <a href={audioSource} download aria-label="Download audio" title="Download audio">
+              <a
+                href={audioSource}
+                download
+                aria-label={t("audio.download")}
+                title={t("audio.download")}
+              >
                 <Download />
               </a>
             </Button>
           ) : (
-            <Button variant="ghost" size="icon-sm" disabled aria-label="Download audio">
+            <Button variant="ghost" size="icon-sm" disabled aria-label={t("audio.download")}>
               <Download />
             </Button>
           )}
@@ -113,8 +121,8 @@ export const MiniAudioPlayer: React.FC<MiniAudioPlayerProps> = ({
             variant="ghost"
             size="icon-sm"
             onClick={onExpand}
-            aria-label="Expand player"
-            title="Expand player"
+            aria-label={t("audio.expand")}
+            title={t("audio.expand")}
           >
             <ChevronUp />
           </Button>
@@ -122,8 +130,8 @@ export const MiniAudioPlayer: React.FC<MiniAudioPlayerProps> = ({
             variant="ghost"
             size="icon-sm"
             onClick={onClose}
-            aria-label="Close player"
-            title="Close player"
+            aria-label={t("audio.close")}
+            title={t("audio.close")}
           >
             <X />
           </Button>

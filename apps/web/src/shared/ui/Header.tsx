@@ -132,7 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
       </span>
 
       {/* Left Section: logo (Go to Home) separate from notebook name (rename) */}
-      <div className="flex items-center gap-4 min-w-0 flex-1">
+      <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
         <button
           type="button"
           onClick={onLogoClick}
@@ -157,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
           />
         </button>
         {isHome ? (
-          <span className="text-xl font-display font-bold text-foreground tracking-tight">
+          <span className="truncate whitespace-nowrap text-lg sm:text-xl font-display font-bold text-foreground tracking-tight">
             Better Memory
           </span>
         ) : (
@@ -233,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({
         {onBillingClick && !hasSubscription && canOfferPurchases() && (
           <button
             onClick={onBillingClick}
-            className="px-3 py-1.5 text-sm font-medium bg-primary/10 hover:bg-primary/20 text-primary rounded-md transition-colors"
+            className="shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium bg-primary/10 hover:bg-primary/20 text-primary rounded-md transition-colors"
           >
             {t("header.upgradeToPro")}
           </button>
@@ -241,7 +241,7 @@ export const Header: React.FC<HeaderProps> = ({
         {onBillingClick && hasSubscription && (
           <button
             onClick={onBillingClick}
-            className="px-3 py-1.5 text-sm font-medium bg-success/10 hover:bg-success/20 text-success rounded-md transition-colors"
+            className="shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium bg-success/10 hover:bg-success/20 text-success rounded-md transition-colors"
           >
             {t("header.pro")}
           </button>

@@ -45,7 +45,10 @@ export default function MobileShellScreen() {
   const shellBackground = webTheme === "dark" ? SHELL_BACKGROUND_DARK : SHELL_BACKGROUND_LIGHT;
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: shellBackground }]} edges={["top"]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: shellBackground }]}
+      edges={["top", "bottom"]}
+    >
       <StatusBar style={webTheme === "dark" ? "light" : "dark"} />
       <WebViewScreen
         path={path}

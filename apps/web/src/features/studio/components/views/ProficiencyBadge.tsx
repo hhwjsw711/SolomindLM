@@ -1,3 +1,4 @@
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Flashcard } from "@/shared/types";
 import { cn } from "@/shared/utils/cn";
 
@@ -9,6 +10,7 @@ interface ProficiencyBadgeProps {
  * Compact study status for the flashcard header (no pill chrome).
  */
 export function ProficiencyBadge({ card }: ProficiencyBadgeProps) {
+  const { t } = useI18n();
   const proficiency = card.proficiency;
   const interval = proficiency?.interval || 0;
   const streak = proficiency?.streak || 0;
@@ -17,25 +19,25 @@ export function ProficiencyBadge({ card }: ProficiencyBadgeProps) {
   let dotClass: string;
 
   if (interval >= 21) {
-    label = "Mastered";
+    label = t("studio.flashcard.proficiency.mastered");
     dotClass = "bg-success";
   } else if (interval >= 7) {
-    label = "Learning";
+    label = t("studio.flashcard.proficiency.learning");
     dotClass = "bg-info";
   } else if (streak >= 3) {
-    label = `${streak}-day streak`;
+    label = t("studio.flashcard.proficiency.streak", { days: streak });
     dotClass = "bg-warning";
   } else if (proficiency?.totalReviews && proficiency.totalReviews > 0) {
     const accuracy = proficiency.correctCount / proficiency.totalReviews;
     if (accuracy >= 0.7) {
-      label = "Progressing";
+      label = t("studio.flashcard.proficiency.progressing");
       dotClass = "bg-primary";
     } else {
-      label = "Learning";
+      label = t("studio.flashcard.proficiency.learning");
       dotClass = "bg-info";
     }
   } else {
-    label = "New";
+    label = t("studio.flashcard.proficiency.new");
     dotClass = "bg-muted-foreground/50";
   }
 

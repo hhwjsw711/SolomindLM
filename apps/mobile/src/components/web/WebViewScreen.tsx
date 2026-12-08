@@ -95,10 +95,14 @@ export function WebViewScreen({
     return NATIVE_SHELL_INJECT;
   }, []);
 
+  const textColor = theme === "dark" ? TEXT_DARK : TEXT_LIGHT;
+
   if (!base) {
     return (
       <View style={[styles.loading, { padding: 24 }]}>
-        <Text style={{ textAlign: "center" }}>{t("webview.missingBaseUrl")}</Text>
+        <Text style={[styles.errorMessage, { color: textColor }]}>
+          {t("webview.missingBaseUrl")}
+        </Text>
       </View>
     );
   }
@@ -107,11 +111,10 @@ export function WebViewScreen({
 
   if (loadError) {
     const copy = getLoadErrorCopy(loadError, uri, __DEV__, locale);
-    const textColor = theme === "dark" ? TEXT_DARK : TEXT_LIGHT;
     return (
       <View style={[styles.loading, { padding: 24, gap: 12 }]}>
         <Text style={[styles.errorTitle, { color: textColor }]}>{copy.title}</Text>
-        <Text style={{ textAlign: "center", color: textColor }}>{copy.message}</Text>
+        <Text style={[styles.errorMessage, { color: textColor }]}>{copy.message}</Text>
         {/* Clearing the error renders a fresh WebView, which retries the load. */}
         <View style={styles.errorActions}>
           <Pressable
@@ -239,14 +242,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  errorTitle: { textAlign: "center", fontWeight: "600", fontSize: 17 },
+  errorTitle: { textAlign: "center", fontWeight: "600", fontSize: 17, lineHeight: 24 },
+  errorMessage: { textAlign: "center", fontSize: 14, lineHeight: 22, maxWidth: 320 },
   errorActions: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     alignItems: "center",
     gap: 10,
   },
   retryButton: {
     marginTop: 4,
+    minWidth: 92,
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderWidth: 1,

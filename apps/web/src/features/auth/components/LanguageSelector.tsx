@@ -27,7 +27,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isAuthentica
         <Globe />
         {t("account.outputLanguage")}
       </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
+      <DropdownMenuSubContent collisionPadding={8} className="max-h-72 overflow-y-auto">
         <DropdownMenuRadioGroup value={language} onValueChange={setLanguage}>
           {SUPPORTED_LANGUAGES.map((supported) => (
             <DropdownMenuRadioItem key={supported.code} value={supported.code} disabled={isLoading}>

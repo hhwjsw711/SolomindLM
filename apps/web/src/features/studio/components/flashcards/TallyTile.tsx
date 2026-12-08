@@ -1,3 +1,4 @@
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { useCountUp } from "../../motion/useCountUp";
 import type { RatingConfig } from "./ratings";
@@ -15,6 +16,7 @@ export function TallyTile({
   /** Wait this long (match the tile's entrance delay) before counting. */
   delayMs?: number;
 }) {
+  const { t } = useI18n();
   const shown = useCountUp(value, 700, delayMs);
   return (
     <div
@@ -26,7 +28,9 @@ export function TallyTile({
       <span className={cn("font-display text-xl font-semibold tabular-nums", config.toneText)}>
         {shown}
       </span>
-      <span className="font-sans text-xs text-muted-foreground">{config.label}</span>
+      <span className="whitespace-nowrap font-sans text-xs text-muted-foreground">
+        {t(`studio.flashcard.rating.${config.rating}`)}
+      </span>
     </div>
   );
 }

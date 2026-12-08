@@ -128,7 +128,7 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   }}
                   onClick={(e) => e.stopPropagation()}
                   className="flex-1 min-w-0 font-display font-bold text-sm tracking-wide bg-transparent border-0 border-b border-border rounded-none px-0 py-0.5 text-foreground focus:outline-none focus:ring-0 focus:border-primary"
-                  aria-label="Rename"
+                  aria-label={t("studio.header.rename")}
                   autoFocus
                 />
               ) : (
@@ -144,8 +144,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                     type="button"
                     onClick={onEditReport}
                     className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground"
-                    title="Edit report"
-                    aria-label="Edit report"
+                    title={t("studio.header.editReport")}
+                    aria-label={t("studio.header.editReport")}
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -155,8 +155,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   onClick={onCopyReport}
                   disabled={!canCopyOrDownload}
                   className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Copy report as Markdown"
-                  aria-label="Copy report as Markdown"
+                  title={t("studio.header.copyReportMarkdown")}
+                  aria-label={t("studio.header.copyReportMarkdown")}
                 >
                   <Copy className="w-4 h-4" />
                 </button>
@@ -165,8 +165,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   onClick={onDownloadReport}
                   disabled={!canCopyOrDownload}
                   className="p-2 hover:bg-secondary rounded-md transition-colors text-foreground/70 hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Download report as Markdown file"
-                  aria-label="Download report as Markdown file"
+                  title={t("studio.header.downloadReportMarkdown")}
+                  aria-label={t("studio.header.downloadReportMarkdown")}
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -303,7 +303,7 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 }}
                 onClick={(e) => e.stopPropagation()}
                 className="flex-1 min-w-0 font-display font-bold text-sm tracking-wide bg-transparent border-0 border-b border-border rounded-none px-0 py-0.5 text-sidebar-foreground focus:outline-none focus:ring-0 focus:border-primary"
-                aria-label="Rename"
+                aria-label={t("studio.header.rename")}
                 autoFocus
               />
             ) : (
@@ -322,7 +322,7 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   }
                 }}
                 className="font-display font-bold text-sm tracking-wide truncate text-left min-w-0 flex-1 cursor-text hover:opacity-80 hover:underline hover:decoration-dotted hover:underline-offset-2 transition-opacity outline-none focus:outline-none focus:opacity-80 bg-transparent"
-                title="Click to rename"
+                title={t("studio.header.clickToRename")}
               >
                 {activeNote.title}
               </span>
@@ -335,8 +335,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                   type="button"
                   onClick={onEditReport}
                   className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground"
-                  title="Edit report"
-                  aria-label="Edit report"
+                  title={t("studio.header.editReport")}
+                  aria-label={t("studio.header.editReport")}
                 >
                   <Pencil className="w-4 h-4" />
                 </button>
@@ -346,8 +346,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 onClick={onCopyReport}
                 disabled={!canCopyOrDownload}
                 className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                title="Copy report as Markdown"
-                aria-label="Copy report as Markdown"
+                title={t("studio.header.copyReportMarkdown")}
+                aria-label={t("studio.header.copyReportMarkdown")}
               >
                 <Copy className="w-4 h-4" />
               </button>
@@ -356,8 +356,8 @@ export const StudioPanelHeader: React.FC<StudioPanelHeaderProps> = ({
                 onClick={onDownloadReport}
                 disabled={!canCopyOrDownload}
                 className="p-2 hover:bg-sidebar-accent rounded-sm transition-colors text-sidebar-foreground/70 hover:text-sidebar-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                title="Download report as Markdown file"
-                aria-label="Download report as Markdown file"
+                title={t("studio.header.downloadReportMarkdown")}
+                aria-label={t("studio.header.downloadReportMarkdown")}
               >
                 <Download className="w-4 h-4" />
               </button>

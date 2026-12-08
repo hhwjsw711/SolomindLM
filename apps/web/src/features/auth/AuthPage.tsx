@@ -46,6 +46,8 @@ type AuthStudioPreviewModal =
 
 function AuthHeroMockup() {
   const { info } = useToast();
+  const { locale } = useI18n();
+  const zh = locale === "zh-CN";
   const [mode, setMode] = useState<HeroMode>("chat");
   const [sourceId, setSourceId] = useState<string>("s1");
   const [refKey, setRefKey] = useState<1 | 2 | null>(1);
@@ -54,20 +56,29 @@ function AuthHeroMockup() {
   const [inputFlash, setInputFlash] = useState(false);
 
   const sources = useMemo(
-    () => [
-      { id: "s1", title: "CPSC 304 — notes.pdf", kind: "PDF" },
-      { id: "s2", title: "Normal forms explained", kind: "YouTube" },
-      { id: "s3", title: "ACM survey (2019)", kind: "Article" },
-    ],
-    []
+    () =>
+      zh
+        ? [
+            { id: "s1", title: "数据库课程笔记.pdf", kind: "PDF" },
+            { id: "s2", title: "数据库范式精讲", kind: "YouTube" },
+            { id: "s3", title: "ACM 综述论文 (2019)", kind: "文章" },
+          ]
+        : [
+            { id: "s1", title: "CPSC 304 — notes.pdf", kind: "PDF" },
+            { id: "s2", title: "Normal forms explained", kind: "YouTube" },
+            { id: "s3", title: "ACM survey (2019)", kind: "Article" },
+          ],
+    [zh]
   );
 
   const closeStudioModal = useCallback(() => setStudioModal(null), []);
 
   const afterPreviewAction = useCallback(() => {
     closeStudioModal();
-    info("Sign in to generate this in your notebook.");
-  }, [closeStudioModal, info]);
+    info(
+      zh ? "登录后即可在你的笔记本中生成此内容。" : "Sign in to generate this in your notebook."
+    );
+  }, [closeStudioModal, info, zh]);
 
   const handleStudioToolClick = useCallback((id: string) => {
     if (id === "mindmap") return;
@@ -85,21 +96,34 @@ function AuthHeroMockup() {
     window.setTimeout(() => setInputFlash(false), 450);
   }, []);
 
-  const refDetails = useMemo(
+  const refDetails = useMemo<Record<1 | 2, { sourceTitle: string; excerpt: string }>>(
     () =>
-      ({
-        1: {
-          sourceTitle: "CPSC 304 — notes.pdf",
-          excerpt:
-            "A relation is in BCNF when every determinant of a non-trivial FD is a superkey. Decomposition to BCNF can require splitting relations and may lose the ability to enforce certain dependencies without joins.",
-        },
-        2: {
-          sourceTitle: "ACM survey (2019)",
-          excerpt:
-            "Third normal form relaxes BCNF slightly: transitive dependencies through prime attributes may remain. Teams often accept 3NF when BCNF decomposition would fragment the schema too much for query patterns.",
-        },
-      }) as const,
-    []
+      zh
+        ? {
+            1: {
+              sourceTitle: "数据库课程笔记.pdf",
+              excerpt:
+                "当每个非平凡函数依赖的决定因素都是超键时，关系满足 BCNF。将其分解为 BCNF 可能需要拆分表，从而在不做连接查询时失去部分依赖保持能力。",
+            },
+            2: {
+              sourceTitle: "ACM 综述论文 (2019)",
+              excerpt:
+                "第三范式（3NF）比 BCNF 略宽松：允许通过主属性传递的依赖保留。当 BCNF 分解会导致表过于碎片化时，工程团队往往会选择 3NF。",
+            },
+          }
+        : {
+            1: {
+              sourceTitle: "CPSC 304 — notes.pdf",
+              excerpt:
+                "A relation is in BCNF when every determinant of a non-trivial FD is a superkey. Decomposition to BCNF can require splitting relations and may lose the ability to enforce certain dependencies without joins.",
+            },
+            2: {
+              sourceTitle: "ACM survey (2019)",
+              excerpt:
+                "Third normal form relaxes BCNF slightly: transitive dependencies through prime attributes may remain. Teams often accept 3NF when BCNF decomposition would fragment the schema too much for query patterns.",
+            },
+          },
+    [zh]
   );
 
   const citeBtnBase =
@@ -137,7 +161,7 @@ function AuthHeroMockup() {
             )}
           >
             <MessageCircle className="size-4 shrink-0 opacity-90" aria-hidden />
-            Chat
+            {zh ? "对话" : "Chat"}
           </button>
           <button
             type="button"
@@ -152,7 +176,7 @@ function AuthHeroMockup() {
             )}
           >
             <Layers className="size-4 shrink-0 opacity-90" aria-hidden />
-            Studio
+            {zh ? "工作室" : "Studio"}
           </button>
         </div>
       </div>
@@ -171,7 +195,7 @@ function AuthHeroMockup() {
                 <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/80 px-4 backdrop-blur-sm">
                   <FileStack className="size-4 shrink-0" aria-hidden />
                   <span className="font-display text-sm font-bold uppercase tracking-wide">
-                    Sources
+                    {zh ? "资料" : "Sources"}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4 sm:p-5">
@@ -204,7 +228,7 @@ function AuthHeroMockup() {
                   <div className="flex items-center gap-2 text-foreground">
                     <MessageCircle className="size-4 shrink-0" aria-hidden />
                     <span className="font-display text-sm font-bold uppercase tracking-wide">
-                      Chat
+                      {zh ? "对话" : "Chat"}
                     </span>
                   </div>
                   <div className="flex items-center gap-2" aria-hidden>
@@ -221,7 +245,9 @@ function AuthHeroMockup() {
                   <div className="relative flex flex-col gap-5 p-4 text-left sm:p-5">
                     <div className="flex flex-col items-end gap-1">
                       <div className="max-w-11/12 rounded-xl bg-primary/10 p-4 text-left font-serif text-base leading-relaxed text-foreground shadow-sm sm:text-lg">
-                        What are the tradeoffs between 3NF and BCNF for our schema sketch?
+                        {zh
+                          ? "在我们的数据库模式设计中，3NF 和 BCNF 各有哪些权衡？"
+                          : "What are the tradeoffs between 3NF and BCNF for our schema sketch?"}
                       </div>
                     </div>
 
@@ -232,7 +258,9 @@ function AuthHeroMockup() {
                         className="flex w-full items-center gap-2 rounded-lg bg-surface-raised px-3 py-2.5 text-left text-sm text-muted-foreground shadow-xs ring-1 ring-hairline transition hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Search className="size-4 shrink-0 text-primary/80" aria-hidden />
-                        <span className="font-sans">Searching your sources</span>
+                        <span className="font-sans">
+                          {zh ? "正在检索你的资料" : "Searching your sources"}
+                        </span>
                         <ChevronDown
                           className={cn(
                             "ml-auto size-4 shrink-0 transition",
@@ -245,15 +273,19 @@ function AuthHeroMockup() {
                         <ul className="flex flex-col gap-1.5 border-l border-border/60 py-1 pl-3 font-sans text-xs text-muted-foreground">
                           <li className="flex items-center gap-2">
                             <Check className="size-3.5 shrink-0 text-success" aria-hidden />
-                            HyDE + embeddings
+                            {zh ? "语义扩展与向量检索" : "HyDE + embeddings"}
                           </li>
                           <li className="flex items-center gap-2">
                             <Check className="size-3.5 shrink-0 text-success" aria-hidden />
-                            Ranked relevant passages
+                            {zh ? "已排序最相关段落" : "Ranked relevant passages"}
                           </li>
                           <li className="flex items-start gap-2 pt-0.5">
                             <Globe className="mt-0.5 size-3.5 shrink-0 opacity-70" aria-hidden />
-                            <span>Reading: CPSC 304 — notes.pdf</span>
+                            <span>
+                              {zh
+                                ? "正在阅读：数据库课程笔记.pdf"
+                                : "Reading: CPSC 304 — notes.pdf"}
+                            </span>
                           </li>
                         </ul>
                       ) : null}
@@ -263,12 +295,13 @@ function AuthHeroMockup() {
                       <div className="w-full max-w-4xl font-serif text-base leading-relaxed text-foreground sm:text-lg">
                         <div className="prose max-w-none font-serif text-base leading-relaxed text-foreground">
                           <p className="text-left text-base leading-relaxed">
-                            BCNF removes every dependency where the determinant isn&apos;t a
-                            superkey
+                            {zh
+                              ? "BCNF 会消除所有决定因素不是超键的函数依赖"
+                              : "BCNF removes every dependency where the determinant isn't a superkey"}
                             <button
                               type="button"
                               aria-pressed={refKey === 1}
-                              title="Reference 1"
+                              title={zh ? "引用 1" : "Reference 1"}
                               onClick={() => setRefKey((k) => (k === 1 ? null : 1))}
                               className={cn(
                                 citeBtnBase,
@@ -279,12 +312,13 @@ function AuthHeroMockup() {
                             >
                               1
                             </button>
-                            . Third normal form still allows some dependencies when the right-hand
-                            side is a prime attribute
+                            {zh
+                              ? "。第三范式则允许右侧为主属性的部分依赖保留"
+                              : ". Third normal form still allows some dependencies when the right-hand side is a prime attribute"}
                             <button
                               type="button"
                               aria-pressed={refKey === 2}
-                              title="Reference 2"
+                              title={zh ? "引用 2" : "Reference 2"}
                               onClick={() => setRefKey((k) => (k === 2 ? null : 2))}
                               className={cn(
                                 citeBtnBase,
@@ -295,8 +329,9 @@ function AuthHeroMockup() {
                             >
                               2
                             </button>
-                            . In practice, pushing all the way to BCNF can mean more joins, so teams
-                            weigh anomaly risk against query ergonomics.
+                            {zh
+                              ? "。实践中完全拆分到 BCNF 往往会增加连接查询，因此通常需要在冗余风险与查询复杂度之间权衡。"
+                              : ". In practice, pushing all the way to BCNF can mean more joins, so teams weigh anomaly risk against query ergonomics."}
                           </p>
                         </div>
 
@@ -307,7 +342,8 @@ function AuthHeroMockup() {
                             aria-label={`Reference ${refKey}`}
                           >
                             <p className="mb-2 font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                              Reference {refKey} • {refDetails[refKey].sourceTitle}
+                              {zh ? `引用 ${refKey}` : `Reference ${refKey}`} •{" "}
+                              {refDetails[refKey].sourceTitle}
                             </p>
                             <p className="wrap-break-word font-serif text-sm leading-relaxed text-popover-foreground">
                               {refDetails[refKey].excerpt}
@@ -353,10 +389,12 @@ function AuthHeroMockup() {
                 <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/80 px-4 backdrop-blur-sm sm:px-5">
                   <Layers className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="font-display text-sm font-bold uppercase tracking-wide text-foreground">
-                    Studio
+                    {zh ? "工作室" : "Studio"}
                   </span>
                   <span className="ml-2 min-w-0 flex-1 truncate font-sans text-xs text-muted-foreground">
-                    Create study artifacts from your sources
+                    {zh
+                      ? "基于你的资料一键生成学习材料"
+                      : "Create study artifacts from your sources"}
                   </span>
                 </div>
                 <div className="chat-panel-graph-grid relative min-h-0 flex-1 overflow-y-auto bg-background">
@@ -486,10 +524,13 @@ export function AuthPage() {
 
       <header className="relative z-1 flex shrink-0 items-center justify-between px-6 py-5 sm:px-10">
         {nativeShell ? (
-          <div className="flex items-center gap-2.5 text-foreground">
-            <img src="/logo.png" alt="Better Memory" className="size-8 object-contain" />
-            <span className="font-serif text-lg font-semibold tracking-tight">Better Memory</span>
-          </div>
+          <>
+            <div className="flex items-center gap-2.5 text-foreground">
+              <img src="/logo.png" alt="Better Memory" className="size-8 object-contain" />
+              <span className="font-serif text-lg font-semibold tracking-tight">Better Memory</span>
+            </div>
+            <LocaleToggleButton />
+          </>
         ) : (
           <>
             <Link

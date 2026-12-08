@@ -371,7 +371,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
               <div className="flex items-start gap-3 rounded-xl bg-info-muted p-5 text-info-muted-foreground animate-in fade-in slide-in-from-top-2 duration-300">
                 <Info aria-hidden className="mt-1 size-5 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-sans text-xs font-bold uppercase tracking-wide">Explanation</p>
+                  <p className="font-sans text-xs font-bold uppercase tracking-wide">
+                    {t("studio.viewer.explanation")}
+                  </p>
                   <div className="prose mt-2 max-w-none wrap-break-word text-base leading-relaxed">
                     <Suspense
                       fallback={
@@ -394,14 +396,14 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
         {announcement}
       </p>
 
-      <div className="z-10 shrink-0 border-t border-border bg-background/80 p-4 backdrop-blur-md md:px-12 md:py-6">
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
+      <div className="z-10 shrink-0 border-t border-border bg-background/80 px-3 py-3 backdrop-blur-md sm:p-4 md:px-12 md:py-6">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-2 sm:gap-3">
           {reviewMode ? (
             <span />
           ) : (
             <Popover open={showHint} onOpenChange={setShowHint}>
               <PopoverTrigger asChild>
-                <Button variant="secondary" size="sm">
+                <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap">
                   <Lightbulb />
                   {t("studio.viewer.hint")}
                 </Button>
@@ -418,18 +420,29 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
           )}
           <span
             key={score}
-            className="font-sans text-xs font-semibold tabular-nums text-muted-foreground animate-studio-pop"
+            className="shrink-0 whitespace-nowrap font-sans text-xs font-semibold tabular-nums text-muted-foreground animate-studio-pop"
           >
             {t("studio.viewer.scoreLabel", { score })}
           </span>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="whitespace-nowrap"
+              onClick={handlePrev}
+              disabled={currentIndex === 0}
+            >
               {t("common.previous")}
             </Button>
             <span
               className={cn("inline-flex", isAnswered && !reviewMode && "animate-studio-nudge")}
             >
-              <Button ref={nextButtonRef} size="sm" className="min-w-25" onClick={handleNext}>
+              <Button
+                ref={nextButtonRef}
+                size="sm"
+                className="whitespace-nowrap sm:min-w-25"
+                onClick={handleNext}
+              >
                 {currentIndex === questions.length - 1 ? t("common.finish") : t("common.next")}
               </Button>
             </span>

@@ -222,9 +222,24 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
   const activeStudyCards = mode === "study" ? studySessionCards : dueCards;
 
   const modeToggles = [
-    { value: "browse", name: "Browse Mode", tip: "Browse", icon: <BookOpen /> },
-    { value: "study", name: "Study Mode", tip: "Study", icon: <Brain /> },
-    { value: "edit", name: "Edit Mode", tip: "Edit", icon: <Edit3 /> },
+    {
+      value: "browse",
+      name: t("studio.flashcard.browseMode"),
+      tip: t("studio.flashcard.browse"),
+      icon: <BookOpen />,
+    },
+    {
+      value: "study",
+      name: t("studio.flashcard.studyMode"),
+      tip: t("studio.flashcard.study"),
+      icon: <Brain />,
+    },
+    {
+      value: "edit",
+      name: t("studio.flashcard.editMode"),
+      tip: t("studio.flashcard.edit"),
+      icon: <Edit3 />,
+    },
   ] as const;
 
   // A viewer studies the shared deck but can't edit it.
@@ -242,7 +257,12 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
       {/* Mobile Back Button */}
       {onBack && (mode === "browse" || mode === "study") && (
         <div className="absolute top-0 right-0 left-0 z-20 flex items-center gap-2 border-b border-border bg-background px-4 py-3 md:hidden">
-          <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Back to Studio">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label={t("studio.backToStudio")}
+          >
             <ArrowLeft />
           </Button>
           <span className="truncate text-sm font-medium">{note.title}</span>
@@ -252,7 +272,7 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
       {/* Header Controls */}
       <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <ButtonGroup variant="tray" aria-label="Mode">
+          <ButtonGroup variant="tray" aria-label={t("studio.flashcard.modeAria")}>
             {visibleModeToggles.map(({ value, name, tip, icon }) => (
               <Tooltip key={value}>
                 {/* The trigger overrides the toggle's data-state; the pressed look comes from the tray's aria-pressed styling. */}
@@ -279,7 +299,7 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
 
         <div className="flex shrink-0 items-center gap-2">
           {mode === "browse" && (
-            <ButtonGroup variant="tray" aria-label="Which cards to show">
+            <ButtonGroup variant="tray" aria-label={t("studio.flashcard.filterAria")}>
               <Toggle
                 size="sm"
                 pressed={!showMastered}
@@ -287,7 +307,7 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                   if (pressed) void setShowMasteredPreference(false);
                 }}
               >
-                <span className="px-1.5">Due</span>
+                <span className="whitespace-nowrap px-1.5">{t("studio.flashcard.due")}</span>
               </Toggle>
               <Toggle
                 size="sm"
@@ -296,22 +316,24 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                   if (pressed) void setShowMasteredPreference(true);
                 }}
               >
-                <span className="px-1.5">All</span>
+                <span className="whitespace-nowrap px-1.5">{t("studio.flashcard.all")}</span>
               </Toggle>
             </ButtonGroup>
           )}
 
           {mode === "study" && activeStudyCards.length > 0 && (
-            <span className="font-sans text-sm leading-none font-medium text-foreground tabular-nums">
+            <span className="whitespace-nowrap font-sans text-sm leading-none font-medium text-foreground tabular-nums">
               {activeStudyCards.length}
-              <span className="ml-1 font-normal text-muted-foreground">due</span>
+              <span className="ml-1 font-normal text-muted-foreground">
+                {t("studio.flashcard.dueLower")}
+              </span>
             </span>
           )}
 
           {mode === "edit" && (
-            <Button size="sm" onClick={handleAddCard}>
+            <Button size="sm" className="whitespace-nowrap" onClick={handleAddCard}>
               <Plus />
-              Add Card
+              {t("studio.flashcard.addCard")}
             </Button>
           )}
         </div>
@@ -335,10 +357,8 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
               <EmptyMedia variant="icon">
                 <Brain />
               </EmptyMedia>
-              <EmptyTitle>All caught up</EmptyTitle>
-              <EmptyDescription>
-                No cards are due for review right now. Check back later.
-              </EmptyDescription>
+              <EmptyTitle>{t("studio.flashcard.allCaughtUp")}</EmptyTitle>
+              <EmptyDescription>{t("studio.flashcard.allCaughtUpDesc")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button onClick={() => handleModeChange("browse")}>
@@ -428,9 +448,9 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
               label={
                 mode === "browse"
                   ? isFlipped
-                    ? "Flashcard answer. Press Enter or Space to show question."
-                    : "Flashcard question. Press Enter or Space to reveal answer."
-                  : "Edit this flashcard"
+                    ? t("studio.flashcard.flipToQuestionAria")
+                    : t("studio.flashcard.flipToAnswerAria")
+                  : t("studio.flashcard.editCardAria")
               }
               tone={mode === "edit" ? "edit" : "default"}
               className="mx-auto max-w-xl"
@@ -450,8 +470,16 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                 <Progress
                   value={((boundedBrowseIndex + 1) / filteredCards.length) * 100}
                   size="sm"
-                  aria-label={`Card ${boundedBrowseIndex + 1} of ${filteredCards.length}`}
-                  getValueLabel={() => `Card ${boundedBrowseIndex + 1} of ${filteredCards.length}`}
+                  aria-label={t("tools.deck.cardOf", {
+                    current: boundedBrowseIndex + 1,
+                    total: filteredCards.length,
+                  })}
+                  getValueLabel={() =>
+                    t("tools.deck.cardOf", {
+                      current: boundedBrowseIndex + 1,
+                      total: filteredCards.length,
+                    })
+                  }
                   className="flex-1"
                 />
                 <Button
@@ -464,7 +492,10 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                 </Button>
               </div>
               <p className="text-center font-sans text-sm text-muted-foreground tabular-nums">
-                {boundedBrowseIndex + 1} of {filteredCards.length}
+                {t("studio.flashcard.ofTotal", {
+                  current: boundedBrowseIndex + 1,
+                  total: filteredCards.length,
+                })}
               </p>
             </div>
           </div>

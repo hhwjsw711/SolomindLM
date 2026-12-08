@@ -1,25 +1,38 @@
 import { Check, FileText, Lightbulb, Sparkles } from "lucide-react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { DemoLabel, DemoSurface } from "./DemoSurface";
 
-const RATINGS = ["Again", "Hard", "Good"] as const;
+const RATINGS_EN = ["Again", "Hard", "Good"] as const;
+const RATINGS_ZH = ["重来", "困难", "良好"] as const;
 
 export function FlashcardDemo({ className }: { className?: string }) {
+  const { locale } = useI18n();
+  const zh = locale === "zh-CN";
+  const ratings = zh ? RATINGS_ZH : RATINGS_EN;
   return (
     <DemoSurface elevation="floating" className={cn("p-4.5", className)}>
       <div className="flex items-center justify-between">
-        <DemoLabel>Flashcard</DemoLabel>
+        <DemoLabel>{zh ? "闪卡" : "Flashcard"}</DemoLabel>
         <DemoLabel>7 / 24</DemoLabel>
       </div>
       <p className="mt-3 font-display text-base leading-snug font-bold">
-        Which receptor relaxes bronchial smooth muscle?
+        {zh ? "哪种受体会使支气管平滑肌舒张？" : "Which receptor relaxes bronchial smooth muscle?"}
       </p>
       <p className="mt-3 rounded-xl bg-muted p-3 font-serif text-sm leading-relaxed">
-        β<sub>2</sub>-adrenergic receptors, which is why β<sub>2</sub> agonists like salbutamol
-        relieve asthma.
+        {zh ? (
+          <>
+            β<sub>2</sub> 肾上腺素受体，因此沙丁胺醇等 β<sub>2</sub> 受体激动剂可用于缓解哮喘。
+          </>
+        ) : (
+          <>
+            β<sub>2</sub>-adrenergic receptors, which is why β<sub>2</sub> agonists like salbutamol
+            relieve asthma.
+          </>
+        )}
       </p>
       <div className="mt-3 grid grid-cols-4 gap-1.5 font-sans text-xs font-semibold">
-        {RATINGS.map((rating) => (
+        {ratings.map((rating) => (
           <span
             key={rating}
             className="rounded-lg bg-card py-1.5 text-center shadow-xs ring-1 ring-hairline"
@@ -28,31 +41,42 @@ export function FlashcardDemo({ className }: { className?: string }) {
           </span>
         ))}
         <span className="rounded-lg bg-primary py-1.5 text-center text-primary-foreground">
-          Easy
+          {zh ? "简单" : "Easy"}
         </span>
       </div>
     </DemoSurface>
   );
 }
 
-const QUIZ_OPTIONS = [
+const QUIZ_OPTIONS_EN = [
   { label: "Propranolol", correct: false },
   { label: "Bisoprolol", correct: true },
   { label: "Nadolol", correct: false },
 ] as const;
 
+const QUIZ_OPTIONS_ZH = [
+  { label: "普萘洛尔", correct: false },
+  { label: "比索洛尔", correct: true },
+  { label: "纳多洛尔", correct: false },
+] as const;
+
 export function QuizDemo({ className }: { className?: string }) {
+  const { locale } = useI18n();
+  const zh = locale === "zh-CN";
+  const options = zh ? QUIZ_OPTIONS_ZH : QUIZ_OPTIONS_EN;
   return (
     <DemoSurface elevation="floating" className={cn("p-4", className)}>
       <div className="flex items-center justify-between">
-        <DemoLabel>Quiz · 4 of 15</DemoLabel>
+        <DemoLabel>{zh ? "测验 · 第 4 / 15 题" : "Quiz · 4 of 15"}</DemoLabel>
         <span className="font-sans text-xs font-bold text-primary">4 / 4</span>
       </div>
       <p className="mt-2.5 font-display text-sm leading-snug font-bold">
-        Which beta blocker is the safer choice in asthma?
+        {zh
+          ? "哮喘患者中哪种 β 受体阻滞剂相对更安全？"
+          : "Which beta blocker is the safer choice in asthma?"}
       </p>
       <ul className="mt-2.5 space-y-1.5 font-serif text-xs">
-        {QUIZ_OPTIONS.map((option) => (
+        {options.map((option) => (
           <li
             key={option.label}
             className={cn(
@@ -70,7 +94,15 @@ export function QuizDemo({ className }: { className?: string }) {
       <p className="mt-2.5 flex items-start gap-1.5 font-sans text-xs leading-snug text-muted-foreground">
         <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-studio-report" />
         <span>
-          Cardioselective: it mostly spares β<sub>2</sub> receptors in the airways.
+          {zh ? (
+            <>
+              心脏选择性：主要作用于心脏，对气道 β<sub>2</sub> 受体影响较小。
+            </>
+          ) : (
+            <>
+              Cardioselective: it mostly spares β<sub>2</sub> receptors in the airways.
+            </>
+          )}
         </span>
       </p>
     </DemoSurface>
@@ -80,10 +112,12 @@ export function QuizDemo({ className }: { className?: string }) {
 const DUE_BARS = ["h-3", "h-5", "h-4", "h-6", "h-5"] as const;
 
 export function DueTodayDemo({ className }: { className?: string }) {
+  const { locale } = useI18n();
+  const zh = locale === "zh-CN";
   return (
     <DemoSurface className={cn("p-4", className)}>
-      <DemoLabel>Due today</DemoLabel>
-      <p className="mt-1 font-display text-2xl font-bold">12 cards</p>
+      <DemoLabel>{zh ? "今日待复习" : "Due today"}</DemoLabel>
+      <p className="mt-1 font-display text-2xl font-bold">{zh ? "12 张" : "12 cards"}</p>
       <div className="mt-2 flex h-8 items-end gap-1">
         {DUE_BARS.map((height, index) => (
           <span key={index} className={cn("flex-1 rounded-sm bg-primary/60", height)} />
@@ -96,35 +130,49 @@ export function DueTodayDemo({ className }: { className?: string }) {
 
 /** Used twice: the hero callout and the "Practise it" beat. */
 export function WrittenQuestionDemo({ className }: { className?: string }) {
+  const { locale } = useI18n();
+  const zh = locale === "zh-CN";
   return (
     <DemoSurface elevation="floating" className={cn("p-4", className)}>
       <div className="flex items-center justify-between">
-        <DemoLabel>Written question · 2 of 5</DemoLabel>
+        <DemoLabel>{zh ? "问答题 · 第 2 / 5 题" : "Written question · 2 of 5"}</DemoLabel>
         <span className="rounded-full bg-success-muted px-2 py-0.5 font-sans text-xs font-bold text-success-muted-foreground">
           4 / 5
         </span>
       </div>
       <p className="mt-2.5 font-display text-sm leading-snug font-bold">
-        Explain why a non-selective beta blocker can be dangerous for a patient with asthma.
+        {zh
+          ? "请说明为什么非选择性 β 受体阻滞剂对哮喘患者具有风险。"
+          : "Explain why a non-selective beta blocker can be dangerous for a patient with asthma."}
       </p>
       <div className="mt-3 rounded-xl bg-muted/50 p-2.5 ring-1 ring-hairline ring-inset">
-        <DemoLabel>Your answer</DemoLabel>
+        <DemoLabel>{zh ? "你的作答" : "Your answer"}</DemoLabel>
         <p className="mt-1 font-serif text-xs leading-relaxed">
-          It blocks β<sub>2</sub> receptors in the lungs, so the airways can't relax and the patient
-          may go into bronchospasm.
+          {zh ? (
+            <>
+              它会阻断肺部的 β<sub>2</sub> 受体，导致气道无法舒张，可能诱发支气管痉挛。
+            </>
+          ) : (
+            <>
+              It blocks β<sub>2</sub> receptors in the lungs, so the airways can't relax and the
+              patient may go into bronchospasm.
+            </>
+          )}
         </p>
       </div>
       <div className="mt-2 rounded-xl bg-success-muted p-2.5 text-success-muted-foreground">
         <p className="flex items-center gap-1.5 font-sans text-xs font-semibold tracking-wider uppercase">
           <Sparkles className="size-3" />
-          Feedback
+          {zh ? "批改反馈" : "Feedback"}
         </p>
         <p className="mt-1 font-serif text-xs leading-relaxed">
-          Right mechanism. For full marks, name a safer cardioselective option, such as bisoprolol.
+          {zh
+            ? "机制准确。若想得满分，建议补充一种更安全的心脏选择性药物，例如比索洛尔。"
+            : "Right mechanism. For full marks, name a safer cardioselective option, such as bisoprolol."}
         </p>
         <p className="mt-1.5 flex items-center gap-1 font-sans text-xs font-semibold">
           <FileText className="size-3" />
-          Lecture 12, slide 15
+          {zh ? "第 12 讲，第 15 页幻灯片" : "Lecture 12, slide 15"}
         </p>
       </div>
     </DemoSurface>

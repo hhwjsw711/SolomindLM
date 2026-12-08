@@ -2,6 +2,8 @@ import { ArrowLeft, Download } from "lucide-react";
 import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { usePauseAlignedLines } from "../hooks/usePauseAlignedLines";
 import { useResolvedAudioPlaybackUrl } from "../hooks/useResolvedAudioPlaybackUrl";
@@ -23,16 +25,16 @@ const IGNORED_TARGETS =
 const PRESSABLE_TARGETS =
   "button, a, summary, [role='button'], [role='slider'], [role='tab'], [role='menuitem'], [role='checkbox'], [role='switch'], [role='option']";
 
-const AUDIO_TYPE_LABELS: Record<string, string> = {
-  deep_dive: "Deep dive",
-  brief: "Brief",
-  critique: "Critique",
-  debate: "Debate",
+const AUDIO_TYPE_KEYS: Record<string, TranslationKey> = {
+  deep_dive: "audio.type.deep_dive",
+  brief: "audio.type.brief",
+  critique: "audio.type.critique",
+  debate: "audio.type.debate",
 };
 
-function audioTypeLabel(metadata: Record<string, unknown> | undefined): string {
+function audioTypeKey(metadata: Record<string, unknown> | undefined): TranslationKey {
   const audioType = metadata?.audioType;
-  return (typeof audioType === "string" && AUDIO_TYPE_LABELS[audioType]) || "Audio overview";
+  return (typeof audioType === "string" && AUDIO_TYPE_KEYS[audioType]) || "audio.type.default";
 }
 
 interface AudioPlayerProps {
@@ -60,6 +62,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
   metadata,
   onBack,
 }) => {
+  const { t } = useI18n();
   const resolvedPlayback = useResolvedAudioPlaybackUrl(audioUrl, audioOverviewId);
   const audioSource = typeof resolvedPlayback === "string" ? resolvedPlayback : null;
   const {
@@ -167,11 +170,16 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
       {/* Mobile Back Button */}
       {onBack && (
         <div className="z-20 flex shrink-0 items-center gap-2 px-4 py-3 md:hidden">
-          <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Back to Studio">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label={t("studio.backToStudio")}
+          >
             <ArrowLeft />
           </Button>
           <span className="truncate text-sm font-semibold text-foreground">
-            {title || "Audio Overview"}
+            {title || t("audio.defaultTitle")}
           </span>
         </div>
       )}
@@ -192,14 +200,10 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
               <span className="inline-flex text-primary">
                 <Spinner className="size-4" aria-hidden />
               </span>
-              <p className="text-sm text-muted-foreground">Loading audio...</p>
+              <p className="text-sm text-muted-foreground">{t("audio.loading")}</p>
             </div>
           )}
-          {isUnavailable && (
-            <p className="text-sm text-destructive">
-              Could not resolve audio URL. Try regenerating the audio overview.
-            </p>
-          )}
+          {isUnavailable && <p className="text-sm text-destructive">{t("audio.resolveError")}</p>}
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
       )}
@@ -211,19 +215,26 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-display text-sm font-semibold text-foreground">
-              {title || "Audio Overview"}
+              {title || t("audio.defaultTitle")}
             </h3>
-            <p className="text-xs text-muted-foreground">{audioTypeLabel(metadata)} · 2 hosts</p>
+            <p className="text-xs text-muted-foreground">
+              {t(audioTypeKey(metadata))} · {t("audio.twoHosts")}
+            </p>
           </div>
           <SpeedPill rate={playbackRate} onCycle={cyclePlaybackRate} disabled={!canPlay} />
           {audioSource ? (
             <Button variant="ghost" size="icon-sm" asChild>
-              <a href={audioSource} download aria-label="Download audio" title="Download audio">
+              <a
+                href={audioSource}
+                download
+                aria-label={t("audio.download")}
+                title={t("audio.download")}
+              >
                 <Download />
               </a>
             </Button>
           ) : (
-            <Button variant="ghost" size="icon-sm" disabled aria-label="Download audio">
+            <Button variant="ghost" size="icon-sm" disabled aria-label={t("audio.download")}>
               <Download />
             </Button>
           )}

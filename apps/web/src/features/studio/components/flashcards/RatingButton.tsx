@@ -1,6 +1,7 @@
 import { cva } from "class-variance-authority";
 import type React from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import type { RatingConfig, SrsRating } from "./ratings";
 
@@ -19,6 +20,8 @@ interface RatingButtonProps {
 
 /** One of the four spaced-repetition ratings, with its interval and a key hint on hover. */
 export function RatingButton({ config, subtext, onRate, disabled, ref }: RatingButtonProps) {
+  const { t } = useI18n();
+  const label = t(`studio.flashcard.rating.${config.rating}`);
   return (
     <Tooltip>
       {/* Focus must not open the hint: study mode focuses Good after Reveal. Hover still does. */}
@@ -31,11 +34,15 @@ export function RatingButton({ config, subtext, onRate, disabled, ref }: RatingB
           onClick={() => onRate(config.rating)}
           className={cn(ratingButtonVariants(), config.toneHover)}
         >
-          <span className={cn("text-sm font-semibold", config.toneText)}>{config.label}</span>{" "}
-          <span className="text-xs font-medium tabular-nums text-muted-foreground">{subtext}</span>
+          <span className={cn("whitespace-nowrap text-sm font-semibold", config.toneText)}>
+            {label}
+          </span>{" "}
+          <span className="whitespace-nowrap text-xs font-medium tabular-nums text-muted-foreground">
+            {subtext}
+          </span>
         </button>
       </TooltipTrigger>
-      <TooltipContent>Press {config.key}</TooltipContent>
+      <TooltipContent>{t("studio.flashcard.pressKey", { key: config.key })}</TooltipContent>
     </Tooltip>
   );
 }

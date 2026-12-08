@@ -837,14 +837,25 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       </p>
 
       {/* Bottom Controls */}
-      <div className="z-10 shrink-0 border-t border-border bg-background/80 p-4 backdrop-blur-md md:px-12 md:py-6">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
+      <div className="z-10 shrink-0 border-t border-border bg-background/80 px-3 py-3 backdrop-blur-md sm:p-4 md:px-12 md:py-6">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="whitespace-nowrap"
+              onClick={handlePrev}
+              disabled={currentIndex === 0}
+            >
               {t("common.previous")}
             </Button>
             <span className={cn("inline-flex", isGraded && !reviewMode && "animate-studio-nudge")}>
-              <Button ref={nextButtonRef} size="sm" className="min-w-25" onClick={handleNext}>
+              <Button
+                ref={nextButtonRef}
+                size="sm"
+                className="whitespace-nowrap sm:min-w-25"
+                onClick={handleNext}
+              >
                 {currentIndex === questions.length - 1 ? t("common.finish") : t("common.next")}
               </Button>
             </span>
@@ -854,7 +865,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
             <Button
               ref={submitButtonRef}
               size="sm"
-              className="min-w-25"
+              className="shrink-0 whitespace-nowrap sm:min-w-25"
               onClick={handleSubmitAnswer}
               disabled={!isAnswered || isSubmitting || gradePending}
             >

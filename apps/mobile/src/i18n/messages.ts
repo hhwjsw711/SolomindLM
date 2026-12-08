@@ -88,7 +88,7 @@ export const mobileZhCNMessages: Record<MobileMessageKey, string> = {
   "locale.switchToZh": "中文",
   "locale.switchToEn": "EN",
   "locale.toggleA11yToZh": "将界面语言切换为简体中文",
-  "locale.toggleA11yToEn": "Switch language to English",
+  "locale.toggleA11yToEn": "切换界面语言为英文",
 
   // WebView load errors
   "webview.missingBaseUrl":

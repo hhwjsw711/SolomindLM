@@ -1,4 +1,5 @@
 import type React from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 
 interface FlipCardProps {
@@ -34,6 +35,7 @@ export function FlipCard({
   tone = "default",
   className,
 }: FlipCardProps) {
+  const { t } = useI18n();
   const interactive = Boolean(onActivate);
   return (
     <div
@@ -64,7 +66,7 @@ export function FlipCard({
           className={cn(FACE, "bg-card", tone === "edit" && "ring-2 ring-primary/40")}
         >
           <span className="mb-2 shrink-0 font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Question
+            {t("studio.flashcard.question")}
           </span>
           <div className="min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden">
             <div className="flex min-h-full w-full flex-col items-center justify-center py-1 text-base font-medium text-foreground sm:text-lg">
@@ -83,7 +85,7 @@ export function FlipCard({
           )}
         >
           <span className="mb-2 shrink-0 font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Answer
+            {t("studio.flashcard.answer")}
           </span>
           <div className="min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden">
             <div className="flex min-h-full w-full flex-col items-center justify-center py-1 text-base font-medium text-foreground sm:text-lg">
