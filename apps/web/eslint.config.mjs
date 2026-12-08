@@ -83,7 +83,7 @@ export default defineConfig([
         ui: "@/shared/components/ui",
         mergeFunctions: ["cn"],
         variantFunctions: ["cva"],
-        note: "Design rules: .agents/skills/shadcn/SKILL.md. Pages place components (layout only); new looks are new variants in src/shared/components/ui. Use semantic tokens (bg-success-muted, text-info), never palette colors.",
+        note: "Design rules: docs/design/principles.md. Pages place components (layout only); new looks are new variants in src/shared/components/ui. Use semantic tokens (bg-success-muted, text-info), never palette colors.",
       },
     },
     rules: rules("warn"),

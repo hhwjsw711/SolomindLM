@@ -110,4 +110,53 @@ describe("repository architectural invariants", () => {
     const settings = readFileSync(path.join(REPO_ROOT, ".claude/settings.json"), "utf8");
     expect(settings).not.toMatch(/\/\/[a-z]\/Users\/|\/Users\/[^/]+\//i);
   });
+
+  it("enforces a returns validator ratchet on public Convex functions (no new unvalidated returns)", () => {
+    // Baseline locked after blinded ablation eval showed 7/9 replicates omitted `returns:`
+    // despite prose guidelines. Lower this ceiling as legacy functions add `returns:`.
+    const LEGACY_MISSING_RETURNS_CEILING = 153;
+    const convexFiles = walkFiles(
+      path.join(REPO_ROOT, "convex"),
+      (f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".d.ts")
+    );
+    const fnStart = /export\s+const\s+(\w+)\s*=\s*(?:query|mutation|action)\s*\(\s*\{/g;
+    const missing: string[] = [];
+    for (const file of convexFiles) {
+      const src = readFileSync(file, "utf8");
+      const rel = path.relative(REPO_ROOT, file);
+      for (const m of src.matchAll(fnStart)) {
+        const start = m.index ?? 0;
+        const slice = src.slice(start, start + 1200);
+        const handlerPos = slice.indexOf("handler");
+        const header = handlerPos >= 0 ? slice.slice(0, handlerPos) : slice;
+        if (!/\breturns\s*:/.test(header)) {
+          missing.push(`${rel}:${m[1]}`);
+        }
+      }
+    }
+    expect(missing.length).toBeLessThanOrEqual(LEGACY_MISSING_RETURNS_CEILING);
+  });
+
+  it("enforces a ratchet preventing new raw throw new Error() in public Convex endpoints", () => {
+    // Baseline locked after blinded ablation eval showed 9/9 replicates copied legacy
+    // `throw new Error(...)` instead of ConvexError / toConvexError(InputValidationError).
+    // Lower this ceiling as legacy endpoints migrate to structured errors.
+    const LEGACY_RAW_THROW_CEILING = 414;
+    const convexRoot = path.join(REPO_ROOT, "convex");
+    const publicFiles = walkFiles(
+      convexRoot,
+      (f) =>
+        f.endsWith(".ts") &&
+        !f.endsWith(".test.ts") &&
+        !f.endsWith(".d.ts") &&
+        !path.relative(convexRoot, f).startsWith("_")
+    );
+    let rawThrows = 0;
+    for (const file of publicFiles) {
+      const src = readFileSync(file, "utf8");
+      const matches = src.match(/\bthrow\s+new\s+Error\s*\(/g);
+      if (matches) rawThrows += matches.length;
+    }
+    expect(rawThrows).toBeLessThanOrEqual(LEGACY_RAW_THROW_CEILING);
+  });
 });

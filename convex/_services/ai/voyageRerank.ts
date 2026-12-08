@@ -1,3 +1,9 @@
+/**
+ * Best-effort reranking invariant: enforce a single `RERANK_TIMEOUT_MS` deadline and fall back
+ * to un-reranked order on timeout/failure. Chat reranks the entire candidate pool (do not
+ * reintroduce a top-N pre-cut). `CHAT_MIN_RELEVANCE_THRESHOLD` is calibrated to Voyage's score
+ * scale; changing models requires bumping the cache name in `rerankCache.ts` and re-sweeping.
+ */
 import { createExternalServiceErrorFromResponse } from "../../_lib/errors";
 import { RERANK_MODEL, RERANK_TIMEOUT_MS } from "../../_lib/rerankConfig";
 

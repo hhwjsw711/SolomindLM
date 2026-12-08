@@ -68,7 +68,7 @@ export type TogetherModelPhase = "fast" | "smart";
  * Qwen 3.5 9B is always non-reasoning; Qwen 3.8 Flash reasons only in smart
  * phase requests, which is used by the chat model picker.
  *
- * @see .agents/skills/together-chat-completions/references/reasoning-models.md
+ * Note: DeepSeek reasoning shares max_tokens; budget >= 4096 or set reasoning: { enabled: false }.
  */
 export function mergeModelKwargs(
   model: string,

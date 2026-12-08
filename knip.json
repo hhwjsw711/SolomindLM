@@ -39,8 +39,7 @@
         "e2e/**/*.ts",
         "*.{js,mjs,ts}",
         "!convex/_generated/**",
-        "!archive/**",
-        "!flowcharts/**"
+        "!archive/**"
       ],
       "convex": false,
       "ignoreBinaries": ["conda"],
