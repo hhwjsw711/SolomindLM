@@ -21,7 +21,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#F5F1E6"
+        "backgroundColor": "#3A281B"
       },
       "package": "com.bettermemory.app",
       "predictiveBackGestureEnabled": false,

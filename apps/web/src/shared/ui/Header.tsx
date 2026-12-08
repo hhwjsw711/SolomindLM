@@ -134,7 +134,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onLogoClick}
-          className="flex items-center justify-center w-8 h-8 shrink-0 rounded hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          className="flex items-center justify-center w-8 h-8 shrink-0 rounded-lg hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
           title="Go to Home"
           aria-label="Go to Home"
         >
