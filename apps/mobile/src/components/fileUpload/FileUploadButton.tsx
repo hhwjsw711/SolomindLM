@@ -1,11 +1,13 @@
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { FileUploadError, getUploadErrorCopy } from "@mobile/components/fileUpload/uploadError";
 import {
   pickDocument,
   pickFromCamera,
   pickFromLibrary,
 } from "@mobile/services/fileUpload/nativeFilePicker";
 import { uploadPickedFileToNotebook } from "@mobile/services/fileUpload/uploadService";
+import { log } from "@mobile/utils/logger";
 import { useConvexAuth, useMutation } from "convex/react";
 import { useState } from "react";
 import {
@@ -61,7 +63,14 @@ export function FileUploadButton({ notebookId, style }: { notebookId: string; st
       });
       Alert.alert("Uploaded", "Your file was added to this notebook.");
     } catch (e) {
-      Alert.alert("Upload failed", e instanceof Error ? e.message : "Unknown error");
+      const isPermissionError =
+        e instanceof FileUploadError &&
+        (e.code === "CAMERA_PERMISSION_DENIED" || e.code === "PHOTO_LIBRARY_PERMISSION_DENIED");
+      if (!isPermissionError) {
+        log.error("[FileUpload] Upload failed", e);
+      }
+      const copy = getUploadErrorCopy(e);
+      Alert.alert(copy.title, copy.message);
     } finally {
       setBusy(false);
     }

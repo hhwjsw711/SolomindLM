@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError } from "../_lib/serviceErrors";
 import {
   type CardProficiency,
   calculateNextReview,
@@ -75,7 +76,7 @@ export async function createFlashcardAndFetch(
 ): Promise<Doc<"flashcards">> {
   const id = await createFlashcard(ctx, data);
   const flashcard = await getFlashcard(ctx, id);
-  if (!flashcard) throw new Error("Failed to create flashcard set");
+  if (!flashcard) throw internalServerError("Failed to create flashcard set");
   return flashcard;
 }
 

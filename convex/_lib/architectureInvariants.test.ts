@@ -159,4 +159,21 @@ describe("repository architectural invariants", () => {
     }
     expect(rawThrows).toBeLessThanOrEqual(LEGACY_RAW_THROW_CEILING);
   });
+
+  it("forbids raw throw new Error() in convex/_model helpers (use structured ConvexError helpers)", () => {
+    const modelFiles = walkFiles(
+      path.join(REPO_ROOT, "convex/_model"),
+      (f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".d.ts")
+    );
+    const violations: string[] = [];
+    for (const file of modelFiles) {
+      const src = readFileSync(file, "utf8");
+      const rel = path.relative(REPO_ROOT, file);
+      for (const m of src.matchAll(/\bthrow\s+new\s+Error\s*\(/g)) {
+        const line = src.slice(0, m.index ?? 0).split("\n").length;
+        violations.push(`${rel}:${line}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
 });

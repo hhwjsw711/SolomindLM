@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError, notFoundError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for written questions.
@@ -72,7 +73,7 @@ export async function createWrittenQuestionAndFetch(
 ): Promise<Doc<"writtenQuestions">> {
   const id = await createWrittenQuestion(ctx, data);
   const writtenQuestion = await getWrittenQuestion(ctx, id);
-  if (!writtenQuestion) throw new Error("Failed to create written question set");
+  if (!writtenQuestion) throw internalServerError("Failed to create written question set");
   return writtenQuestion;
 }
 
@@ -162,7 +163,7 @@ export async function patchWrittenQuestionUserAnswer(
   answerData: unknown
 ): Promise<void> {
   const writtenQuestion = await getWrittenQuestion(ctx, writtenQuestionId);
-  if (!writtenQuestion) throw new Error("Written question set not found");
+  if (!writtenQuestion) throw notFoundError("Written question set not found");
 
   const existingUserAnswers =
     (writtenQuestion.metadata as { userAnswers?: Record<string, unknown> })?.userAnswers || {};

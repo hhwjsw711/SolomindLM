@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for infographics.
@@ -69,7 +70,7 @@ export async function createInfographicAndFetch(
 ): Promise<Doc<"infographics">> {
   const id = await createInfographic(ctx, data);
   const infographic = await getInfographic(ctx, id);
-  if (!infographic) throw new Error("Failed to create infographic");
+  if (!infographic) throw internalServerError("Failed to create infographic");
   return infographic;
 }
 

@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for spreadsheets.
@@ -67,7 +68,7 @@ export async function createSpreadsheetAndFetch(
 ): Promise<Doc<"spreadsheets">> {
   const id = await createSpreadsheet(ctx, data);
   const spreadsheet = await getSpreadsheet(ctx, id);
-  if (!spreadsheet) throw new Error("Failed to create spreadsheet");
+  if (!spreadsheet) throw internalServerError("Failed to create spreadsheet");
   return spreadsheet;
 }
 

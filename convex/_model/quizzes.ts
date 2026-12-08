@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError, notFoundError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for quizzes.
@@ -63,7 +64,7 @@ export async function createQuizAndFetch(
 ): Promise<Doc<"quizzes">> {
   const id = await createQuiz(ctx, data);
   const quiz = await getQuiz(ctx, id);
-  if (!quiz) throw new Error("Failed to create quiz");
+  if (!quiz) throw internalServerError("Failed to create quiz");
   return quiz;
 }
 
@@ -153,7 +154,7 @@ export async function patchQuizUserAnswer(
   selectedOption: number
 ): Promise<void> {
   const quiz = await getQuiz(ctx, quizId);
-  if (!quiz) throw new Error("Quiz not found");
+  if (!quiz) throw notFoundError("Quiz not found");
 
   const existingUserAnswers =
     (quiz.metadata as { userAnswers?: Record<number, number> })?.userAnswers || {};

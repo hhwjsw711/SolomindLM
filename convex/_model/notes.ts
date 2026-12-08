@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for notes (saved chats and manual notes).
@@ -93,7 +94,7 @@ export async function createNoteAndFetch(
 ): Promise<Doc<"notes">> {
   const id = await createNote(ctx, data);
   const note = await getNote(ctx, id);
-  if (!note) throw new Error("Failed to create note");
+  if (!note) throw internalServerError("Failed to create note");
   return note;
 }
 

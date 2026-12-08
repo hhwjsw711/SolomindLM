@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for mindmaps.
@@ -67,7 +68,7 @@ export async function createMindmapAndFetch(
 ): Promise<Doc<"mindmaps">> {
   const id = await createMindmap(ctx, data);
   const mindmap = await getMindmap(ctx, id);
-  if (!mindmap) throw new Error("Failed to create mindmap");
+  if (!mindmap) throw internalServerError("Failed to create mindmap");
   return mindmap;
 }
 

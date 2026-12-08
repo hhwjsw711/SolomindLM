@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { internalServerError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for reports.
@@ -66,7 +67,7 @@ export async function createReportAndFetch(
 ): Promise<Doc<"reports">> {
   const id = await createReport(ctx, data);
   const report = await getReport(ctx, id);
-  if (!report) throw new Error("Failed to create report");
+  if (!report) throw internalServerError("Failed to create report");
   return report;
 }
 

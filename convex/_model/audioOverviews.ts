@@ -1,6 +1,7 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { canReadNotebook } from "../_lib/notebookAccess";
+import { internalServerError } from "../_lib/serviceErrors";
 
 /**
  * Database operations for audio overviews.
@@ -175,7 +176,7 @@ export async function createAudioOverviewAndFetch(
 ): Promise<Doc<"audioOverviews">> {
   const id = await createAudioOverview(ctx, data);
   const audioOverview = await getAudioOverview(ctx, id);
-  if (!audioOverview) throw new Error("Failed to create audio overview");
+  if (!audioOverview) throw internalServerError("Failed to create audio overview");
   return audioOverview;
 }
 

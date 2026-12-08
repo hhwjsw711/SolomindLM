@@ -1,3 +1,5 @@
+import { FileUploadError } from "@mobile/components/fileUpload/uploadError";
+
 export async function uploadPickedFileToNotebook(options: {
   generateUploadUrl: () => Promise<string>;
   createDocument: (args: {
@@ -18,7 +20,7 @@ export async function uploadPickedFileToNotebook(options: {
 
   const fileRes = await fetch(options.fileUri);
   if (!fileRes.ok) {
-    throw new Error("Could not read file for upload");
+    throw new FileUploadError("FILE_READ_FAILED");
   }
   const buffer = await fileRes.arrayBuffer();
 
@@ -31,10 +33,19 @@ export async function uploadPickedFileToNotebook(options: {
   });
 
   if (!uploadResponse.ok) {
-    throw new Error("Failed to upload file to storage");
+    throw new FileUploadError("STORAGE_UPLOAD_FAILED");
   }
 
-  const { storageId } = (await uploadResponse.json()) as { storageId: string };
+  let storageId: unknown;
+  try {
+    const body = (await uploadResponse.json()) as { storageId?: unknown };
+    storageId = body?.storageId;
+  } catch {
+    throw new FileUploadError("STORAGE_INVALID_RESPONSE");
+  }
+  if (typeof storageId !== "string" || storageId.length === 0) {
+    throw new FileUploadError("STORAGE_INVALID_RESPONSE");
+  }
 
   const result = await options.createDocument({
     notebookId: options.notebookId,
