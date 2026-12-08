@@ -23,6 +23,7 @@ import { ItemGroup } from "@/shared/components/ui/item";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Source, UnifiedDiscoveryResult } from "@/shared/types/index";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useCreateDocument, useUnifiedDiscovery } from "../../services/documentsApi";
@@ -48,14 +49,6 @@ export interface DiscoverSourcesDialogProps {
   onDocumentUploaded?: (documentId: string) => void;
   /** Hands off to the add-sources dialog, the reverse of its "Discover sources" option. */
   onAddSourcesClick?: () => void;
-}
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-function overflowNote(remaining: number): string {
-  if (remaining === 0) return "No more sources fit in this notebook.";
-  if (remaining === 1) return "Only 1 more source fits in this notebook.";
-  return `Only ${remaining} more sources fit in this notebook.`;
 }
 
 const withId = (ids: Set<string>, id: string) => new Set(ids).add(id);
@@ -105,6 +98,7 @@ export function DiscoverSourcesDialog({
     // One-time clamp for session keys saved when the slider allowed 50.
   }, []);
 
+  const { t } = useI18n();
   const discover = useUnifiedDiscovery();
   const createDocument = useCreateDocument();
   const { error: showError, success } = useToast();
@@ -152,7 +146,7 @@ export function DiscoverSourcesDialog({
       if (response.sources.length === 0) setWarning(response.warnings?.[0] ?? null);
     } catch (err) {
       if (id !== requestRef.current) return;
-      setError(getUserFacingErrorMessage(err, "Search failed. Please try again."));
+      setError(getUserFacingErrorMessage(err, t("discover.searchFailed")));
     } finally {
       if (id === requestRef.current) setIsLoading(false);
     }
@@ -227,7 +221,7 @@ export function DiscoverSourcesDialog({
       await addResult(result);
       setSelectedIds((prev) => withoutIds(prev, [result.id]));
     } catch (err) {
-      showError(getUserFacingErrorMessage(err, "Failed to add source"));
+      showError(getUserFacingErrorMessage(err, t("discover.addFailed")));
     } finally {
       setAddingIds((prev) => withoutIds(prev, [result.id]));
     }
@@ -255,7 +249,7 @@ export function DiscoverSourcesDialog({
           await addResult(result);
           added.push(result.id);
         } catch (err) {
-          showError(getUserFacingErrorMessage(err, "Failed to add source"));
+          showError(getUserFacingErrorMessage(err, t("discover.addFailed")));
         }
       }
     } finally {
@@ -268,7 +262,11 @@ export function DiscoverSourcesDialog({
       );
     }
     if (added.length > 0) {
-      success(added.length === 1 ? "Added 1 source" : `Added ${added.length} sources`);
+      success(
+        added.length === 1
+          ? t("discover.addedOne")
+          : t("discover.addedMany", { count: added.length })
+      );
       // Failures stay selected so they can be retried.
       setSelectedIds((prev) => withoutIds(prev, added));
     }
@@ -292,12 +290,23 @@ export function DiscoverSourcesDialog({
   };
 
   // Text for the persistent live region; empty until the first search.
+  const resultCountLabel =
+    results.length === 1
+      ? t("discover.resultOne")
+      : t("discover.resultMany", { count: results.length });
+  const overflowNoteText =
+    remaining === 0
+      ? t("discover.overflowZero")
+      : remaining === 1
+        ? t("discover.overflowOne")
+        : t("discover.overflowMany", { count: remaining });
+
   const liveMessage = (() => {
-    if (isLoading) return "Searching…";
+    if (isLoading) return t("discover.searching");
     if (error) return error;
     if (!hasSearched) return "";
-    if (results.length === 0) return "No sources found";
-    return plural(results.length, "result");
+    if (results.length === 0) return t("discover.emptyNoResultsTitle");
+    return resultCountLabel;
   })();
 
   const renderResults = () => {
@@ -325,8 +334,8 @@ export function DiscoverSourcesDialog({
             <EmptyMedia variant="icon">
               <Search />
             </EmptyMedia>
-            <EmptyTitle>Find sources to add</EmptyTitle>
-            <EmptyDescription>Search the web, news, academic papers or finance.</EmptyDescription>
+            <EmptyTitle>{t("discover.emptyInitTitle")}</EmptyTitle>
+            <EmptyDescription>{t("discover.emptyInitDesc")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
@@ -338,15 +347,15 @@ export function DiscoverSourcesDialog({
             <EmptyMedia variant="icon">
               <Search />
             </EmptyMedia>
-            <EmptyTitle>No sources found</EmptyTitle>
-            <EmptyDescription>{warning ?? "Try different keywords or filters."}</EmptyDescription>
+            <EmptyTitle>{t("discover.emptyNoResultsTitle")}</EmptyTitle>
+            <EmptyDescription>{warning ?? t("discover.emptyNoResultsDesc")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       );
     }
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">{plural(results.length, "result")}</p>
+        <p className="text-sm text-muted-foreground">{resultCountLabel}</p>
         <ItemGroup variant="grouped">
           {results.map((result) => (
             <DiscoveryResultItem
@@ -390,11 +399,9 @@ export function DiscoverSourcesDialog({
         <div className="flex items-center gap-2 px-6 pt-6 pb-4">
           <DialogHeader className="min-w-0 flex-1 text-left">
             <DialogTitle>
-              <span className="font-display text-xl">Discover sources</span>
+              <span className="font-display text-xl">{t("discover.title")}</span>
             </DialogTitle>
-            <DialogDescription>
-              Search the web, news, papers and finance, then add what you need.
-            </DialogDescription>
+            <DialogDescription>{t("discover.desc")}</DialogDescription>
           </DialogHeader>
           {onAddSourcesClick && (
             <Button
@@ -410,11 +417,17 @@ export function DiscoverSourcesDialog({
               }}
             >
               <Plus aria-hidden />
-              Add sources
+              {t("discover.addSources")}
             </Button>
           )}
           <DialogClose asChild>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Close" disabled={busy}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("common.close")}
+              disabled={busy}
+            >
               <X />
             </Button>
           </DialogClose>
@@ -444,7 +457,7 @@ export function DiscoverSourcesDialog({
 
         <div className="flex flex-wrap items-center gap-3 bg-muted/40 px-6 py-3 font-sans text-sm">
           <span className="text-muted-foreground">
-            {selectedCount} of {selectable.length} selected
+            {t("discover.selectedOf", { selected: selectedCount, total: selectable.length })}
           </span>
           <Button
             type="button"
@@ -453,11 +466,11 @@ export function DiscoverSourcesDialog({
             disabled={selectable.length === 0 || (selectedCount === 0 && remaining === 0)}
             onClick={selectAllOrClear}
           >
-            {selectedCount > 0 ? "Clear" : "Select all"}
+            {selectedCount > 0 ? t("discover.clear") : t("discover.selectAll")}
           </Button>
           {selectedCount > remaining && (
             <span className="order-last basis-full text-xs text-muted-foreground">
-              {overflowNote(remaining)}
+              {overflowNoteText}
             </span>
           )}
           <Button
@@ -467,7 +480,11 @@ export function DiscoverSourcesDialog({
             onClick={() => void handleAddSelected()}
           >
             {bulkAdding && <Spinner aria-hidden />}
-            {addCount === 0 ? "Add selected" : `Add ${plural(addCount, "source")}`}
+            {addCount === 0
+              ? t("discover.addSelected")
+              : addCount === 1
+                ? t("discover.addOneSource")
+                : t("discover.addManySources", { count: addCount })}
           </Button>
         </div>
       </DialogContent>

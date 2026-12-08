@@ -4,6 +4,7 @@ import { Favicon } from "@/shared/components/Favicon";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ReferenceChunk } from "@/shared/types/index";
 import {
   citationMarkdownComponents,
@@ -33,6 +34,7 @@ export function CitationCard({
   onAddToNotebook,
   abstractOnly,
 }: CitationCardProps) {
+  const { t } = useI18n();
   const [isAdding, setIsAdding] = useState(false);
   const sourceHost = useMemo(() => getSourceHost(reference.sourceUrl), [reference.sourceUrl]);
   const excerpt = useMemo(
@@ -63,9 +65,9 @@ export function CitationCard({
         )}
         <div className="min-w-0 flex-1">
           <p className="font-sans text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            Reference {refId}
-            {abstractOnly ? " • Abstract only" : ""}
-            {pageNumber ? ` • p. ${pageNumber}` : ""}
+            {t("chat.citation.referenceLabel", { id: refId })}
+            {abstractOnly ? ` • ${t("chat.citation.abstractOnly")}` : ""}
+            {pageNumber ? ` • ${t("chat.citation.pageShort", { page: pageNumber })}` : ""}
             {sourceHost ? ` • ${sourceHost}` : ""}
           </p>
           {onOpenInSources ? (
@@ -114,7 +116,7 @@ export function CitationCard({
             onClick={() => void handleAdd()}
           >
             {isAdding ? <Spinner aria-hidden /> : <Plus aria-hidden />}
-            Add to notebook
+            {t("chat.citation.addToNotebook")}
           </Button>
         </div>
       )}

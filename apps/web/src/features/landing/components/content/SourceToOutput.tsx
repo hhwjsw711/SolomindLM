@@ -2,6 +2,7 @@ import { cva } from "class-variance-authority";
 import type { LucideIcon } from "lucide-react";
 import { ArrowDown, ArrowRight, FileText, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getIntentScene } from "../../intentScenes";
 import { DemoSurface } from "../home/demo/DemoSurface";
 import { toneIcon } from "../home/tone";
@@ -53,13 +54,14 @@ function StageSide({
 
 /** Tool-page stage: the files you bring → what the tool makes from them, with the page's captions. */
 export function SourceToOutput({ intentKey, caption }: SourceToOutputProps) {
+  const { t } = useI18n();
   // Without a scene the captions still render: they are the page's own words.
   const scene = getIntentScene(intentKey);
 
   return (
     <Stage>
       <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
-        <StageSide label="Your source" icon={FileText} caption={caption.source}>
+        <StageSide label={t("landing.content.yourSource")} icon={FileText} caption={caption.source}>
           {scene?.sources.map((source, index) => (
             <DemoSurface
               key={source.name}
@@ -88,7 +90,7 @@ export function SourceToOutput({ intentKey, caption }: SourceToOutputProps) {
           </span>
         </div>
 
-        <StageSide label="What you get" icon={Sparkles} caption={caption.output}>
+        <StageSide label={t("landing.content.whatYouGet")} icon={Sparkles} caption={caption.output}>
           {!scene ? null : scene.output.kind === "demo" ? (
             scene.output.render("w-full")
           ) : (

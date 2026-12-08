@@ -1,12 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { formatSeoDate } from "@/shared/seo/seoDates";
+import { useI18n } from "@/shared/i18n/useI18n";
+import { formatLocalizedSeoDate } from "../../i18n/localizeLandingPages";
 import { FinePrint } from "../home/FinePrint";
-import { FREE_PLAN_LINE } from "../home/landingHomeContent";
 import { AccentHeading } from "./accentHeading";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
-
-const HERO_FINE_PRINT = [FREE_PLAN_LINE];
 
 interface PageHeroProps {
   eyebrow?: string;
@@ -33,6 +31,7 @@ export function PageHero({
   updated,
   cta,
 }: PageHeroProps) {
+  const { t, locale } = useI18n();
   return (
     <section className="relative overflow-hidden px-6 pt-32 pb-12 lg:pt-36">
       <div aria-hidden className="landing-paper pointer-events-none absolute inset-0" />
@@ -50,7 +49,8 @@ export function PageHero({
         <p className="max-w-2xl font-serif text-lg leading-relaxed text-foreground/75">{lede}</p>
         {updated ? (
           <p className="font-sans text-xs text-muted-foreground">
-            Updated <time dateTime={updated}>{formatSeoDate(updated)}</time>
+            {t("landing.content.updatedPrefix")}{" "}
+            <time dateTime={updated}>{formatLocalizedSeoDate(updated, locale)}</time>
           </p>
         ) : null}
         {cta ? (
@@ -59,7 +59,7 @@ export function PageHero({
               {cta.label}
               <ArrowRight aria-hidden />
             </Button>
-            <FinePrint lines={HERO_FINE_PRINT} />
+            <FinePrint lines={[t("landing.content.freePlanLine")]} />
           </div>
         ) : null}
       </div>

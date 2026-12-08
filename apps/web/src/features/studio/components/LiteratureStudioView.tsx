@@ -2,6 +2,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import React, { useCallback, useState } from "react";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
@@ -70,6 +71,7 @@ function LiteratureTableStudioShell({
   onOpenSavedSpreadsheet?: (spreadsheetId: Id<"spreadsheets">) => void;
   readOnly: boolean;
 }) {
+  const { t } = useI18n();
   const table = useLiteratureTable(tableId);
   const saveAsStudioSpreadsheet = useSaveLiteratureTableAsStudioSpreadsheet();
   const { success: toastSuccess, error: toastError } = useToast();
@@ -92,21 +94,21 @@ function LiteratureTableStudioShell({
             extractionFailed: paper.extractionFailed,
           })),
         });
-        toastSuccess("Table saved to Studio");
+        toastSuccess(t("studio.lit.tableSaved"));
         onOpenSavedSpreadsheet?.(spreadsheetId);
       } catch (err) {
-        toastError(getUserFacingErrorMessage(err, "Failed to save table"));
+        toastError(getUserFacingErrorMessage(err, t("studio.lit.tableSaveFailed")));
       } finally {
         setIsSaving(false);
       }
     },
-    [onOpenSavedSpreadsheet, saveAsStudioSpreadsheet, tableId, toastError, toastSuccess]
+    [onOpenSavedSpreadsheet, saveAsStudioSpreadsheet, t, tableId, toastError, toastSuccess]
   );
 
   return (
     <PanelShell variant="table">
       {!table ? (
-        <LoadingState label="Loading table…" />
+        <LoadingState label={t("studio.lit.loadingTable")} />
       ) : (
         <LiteratureTableView
           table={{
@@ -144,6 +146,7 @@ function LiteratureReportStudioShell({
   onOpenSavedReport?: (reportId: Id<"reports">) => void;
   readOnly: boolean;
 }) {
+  const { t } = useI18n();
   const detail = useLiteratureReportDetail(reportId);
   const saveAsStudioReport = useSaveLiteratureReportAsStudioReport();
   const { success: toastSuccess, error: toastError } = useToast();
@@ -151,17 +154,17 @@ function LiteratureReportStudioShell({
   const handleSaveAndEdit = useCallback(async () => {
     try {
       const savedReportId = await saveAsStudioReport({ reportId });
-      toastSuccess("Report saved to Studio");
+      toastSuccess(t("studio.lit.reportSaved"));
       onOpenSavedReport?.(savedReportId);
     } catch (err) {
-      toastError(getUserFacingErrorMessage(err, "Failed to save report"));
+      toastError(getUserFacingErrorMessage(err, t("studio.lit.reportSaveFailed")));
     }
-  }, [onOpenSavedReport, reportId, saveAsStudioReport, toastError, toastSuccess]);
+  }, [onOpenSavedReport, reportId, saveAsStudioReport, t, toastError, toastSuccess]);
 
   return (
     <PanelShell>
       {!detail ? (
-        <LoadingState label="Loading report…" />
+        <LoadingState label={t("studio.lit.loadingReport")} />
       ) : (
         <LiteratureReportView
           report={{

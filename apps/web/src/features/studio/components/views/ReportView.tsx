@@ -4,6 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { ReportNote } from "@/shared/types/index";
 import { sanitizeMarkdown } from "@/shared/utils";
 
@@ -36,13 +37,19 @@ const reportComponents = {
 };
 
 export const ReportView: React.FC<ReportViewProps> = ({ note, onBack }) => {
+  const { t } = useI18n();
   const isFailed = note.status === "failed";
 
   return (
     <div className="flex h-full flex-col bg-background animate-in fade-in slide-in-from-right-4 duration-300 ease-out">
       {onBack && (
         <div className="sticky top-0 z-20 flex items-center gap-2 bg-background/80 px-2 py-2 backdrop-blur-sm md:hidden">
-          <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Back to Studio">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label={t("studio.lit.backToStudio")}
+          >
             <ArrowLeft />
           </Button>
           <span className="truncate text-sm font-semibold">{note.title}</span>
@@ -53,8 +60,12 @@ export const ReportView: React.FC<ReportViewProps> = ({ note, onBack }) => {
         <div className="px-4 pt-4">
           <Alert variant="destructive">
             <XCircle />
-            <AlertTitle>Report generation failed</AlertTitle>
-            <AlertDescription>{errorMessage(note.metadata?.error)}</AlertDescription>
+            <AlertTitle>{t("studio.lit.reportFailed")}</AlertTitle>
+            <AlertDescription>
+              {note.metadata?.error
+                ? errorMessage(note.metadata.error)
+                : t("studio.lit.unknownError")}
+            </AlertDescription>
           </Alert>
         </div>
       )}
@@ -85,7 +96,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ note, onBack }) => {
             <EmptyHeader>
               <EmptyMedia variant="icon">{isFailed ? <XCircle /> : <FileText />}</EmptyMedia>
               <EmptyTitle>
-                {isFailed ? "Report generation failed" : "No content available"}
+                {isFailed ? t("studio.lit.reportFailed") : t("studio.lit.noContent")}
               </EmptyTitle>
             </EmptyHeader>
           </Empty>

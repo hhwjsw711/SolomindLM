@@ -6,6 +6,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Item, ItemActions, ItemContent, ItemMedia } from "@/shared/components/ui/item";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { UnifiedDiscoveryResult } from "@/shared/types/index";
 import {
   accessInfo,
@@ -14,9 +15,6 @@ import {
   isSnippetMeaningful,
   relevanceLevel,
 } from "./discoveryFormat";
-import { SOURCE_TYPE_META } from "./sourceTypes";
-
-const RELEVANCE_LABEL = { high: "High match", medium: "Medium match", low: "Low match" } as const;
 
 interface DiscoveryResultItemProps {
   result: UnifiedDiscoveryResult;
@@ -40,6 +38,7 @@ export function DiscoveryResultItem({
   onToggle,
   onAdd,
 }: DiscoveryResultItemProps) {
+  const { t } = useI18n();
   const checkboxId = useId();
   const hostname = getHostname(result.url).replace(/^www\./, "");
   const title = result.title || hostname;
@@ -61,7 +60,11 @@ export function DiscoveryResultItem({
               checked={selected || inNotebook}
               disabled={inNotebook}
               onCheckedChange={onToggle}
-              aria-label={inNotebook ? `${title}, already in notebook` : `Include ${title}`}
+              aria-label={
+                inNotebook
+                  ? t("discover.item.alreadyInNotebook", { title })
+                  : t("discover.item.include", { title })
+              }
             />
           </ItemMedia>
           <ItemContent className="min-w-0">
@@ -80,17 +83,31 @@ export function DiscoveryResultItem({
               <p className="line-clamp-2 text-sm text-muted-foreground">{result.snippet}</p>
             )}
             <div className="flex flex-wrap gap-1.5">
-              <Badge variant="outline">{SOURCE_TYPE_META[result.sourceType].label}</Badge>
+              <Badge variant="outline">{t(`discover.sourceType.${result.sourceType}`)}</Badge>
               <Badge variant="outline">{hostname}</Badge>
-              <Badge variant="outline">{RELEVANCE_LABEL[relevanceLevel(result.score)]}</Badge>
+              <Badge variant="outline">
+                {t(`discover.item.relevance.${relevanceLevel(result.score)}`)}
+              </Badge>
               {access && (
-                <Badge variant="outline" title={access.title}>
-                  {access.label}
+                <Badge
+                  variant="outline"
+                  title={
+                    access.label === "OA PDF" ? t("discover.item.access.oaPdfTitle") : access.title
+                  }
+                >
+                  {access.label === "OA PDF"
+                    ? t("discover.item.access.oaPdf")
+                    : access.label === "Open access"
+                      ? t("discover.item.access.openAccess")
+                      : access.label === "External access"
+                        ? t("discover.item.access.external")
+                        : t("discover.item.access.metadataOnly")}
                 </Badge>
               )}
               {citations != null && (
                 <Badge variant="outline">
-                  <Quote aria-hidden /> {citations.toLocaleString()} citations
+                  <Quote aria-hidden />{" "}
+                  {t("discover.item.citations", { count: citations.toLocaleString() })}
                 </Badge>
               )}
             </div>
@@ -102,7 +119,7 @@ export function DiscoveryResultItem({
               href={result.url}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Open ${title} in new tab`}
+              aria-label={t("discover.item.openNewTab", { title })}
             >
               <ExternalLink aria-hidden />
             </a>
@@ -112,22 +129,26 @@ export function DiscoveryResultItem({
             variant="outline"
             size="sm"
             disabled={inNotebook || adding || limitReached || disabled}
-            aria-label={!inNotebook && !adding && !limitReached ? `Add ${title}` : undefined}
+            aria-label={
+              !inNotebook && !adding && !limitReached
+                ? t("discover.item.addAria", { title })
+                : undefined
+            }
             onClick={onAdd}
           >
             {inNotebook ? (
               <>
-                <Check aria-hidden /> Added
+                <Check aria-hidden /> {t("discover.item.added")}
               </>
             ) : adding ? (
               <>
-                <Spinner aria-hidden /> Adding…
+                <Spinner aria-hidden /> {t("discover.item.adding")}
               </>
             ) : limitReached ? (
-              "Limit reached"
+              t("discover.item.limitReached")
             ) : (
               <>
-                <Plus aria-hidden /> Add
+                <Plus aria-hidden /> {t("discover.item.add")}
               </>
             )}
           </Button>

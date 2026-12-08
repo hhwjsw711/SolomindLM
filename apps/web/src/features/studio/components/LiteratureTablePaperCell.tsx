@@ -16,6 +16,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { TablePaperRow } from "../utils/literatureTablePaper";
 import {
   collectStudyTypeLabels,
@@ -85,9 +86,6 @@ function WarningBadge({ label, detail }: { label: string; detail: string }) {
   );
 }
 
-const EXTRACTION_FAILED_DETAIL =
-  "We couldn't extract this paper's details, so its columns are empty. The paper may still report them.";
-
 export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> = ({
   rank,
   paper,
@@ -100,6 +98,7 @@ export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> =
   onAddToNotebook,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const title = getPaperTitle(paper, columns);
   const citation = paper.citation;
   const studyBadges = collectStudyTypeLabels(paper, columns);
@@ -121,7 +120,7 @@ export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> =
           <Checkbox
             checked={isSelected}
             onCheckedChange={() => onToggleSelect()}
-            aria-label={`Select ${title}`}
+            aria-label={t("studio.lit.selectPaperAria", { title })}
             className="mt-1.5"
           />
         )}
@@ -163,14 +162,17 @@ export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> =
             {isNotebookPaper && (
               <Badge variant="secondary">
                 <BookMarked aria-hidden />
-                Your paper
+                {t("studio.lit.yourPaper")}
               </Badge>
             )}
             {isNotebookPaper && paper.offTopicReason && (
-              <WarningBadge label="Off-topic?" detail={paper.offTopicReason} />
+              <WarningBadge label={t("studio.lit.offTopic")} detail={paper.offTopicReason} />
             )}
             {paper.extractionFailed && (
-              <WarningBadge label="Extraction failed" detail={EXTRACTION_FAILED_DETAIL} />
+              <WarningBadge
+                label={t("studio.lit.extractionFailed")}
+                detail={t("studio.lit.extractionFailedDetail")}
+              />
             )}
             {studyBadges.map((label) => (
               <StudyTypeBadge key={label} label={label} />
@@ -179,13 +181,15 @@ export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> =
         )}
 
         {!paper.isIncluded && (
-          <span className="text-xs font-medium text-destructive">Excluded from review</span>
+          <span className="text-xs font-medium text-destructive">
+            {t("studio.lit.excludedFromReview")}
+          </span>
         )}
 
         <div className="flex flex-wrap items-center gap-1 pt-1">
           <Button variant="ghost" size="xs" onClick={onCite} disabled={!citation}>
             <Quote aria-hidden />
-            Cite
+            {t("studio.lit.cite")}
           </Button>
           {!isNotebookPaper && !readOnly && (
             <Button
@@ -195,7 +199,11 @@ export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> =
               disabled={isInNotebook || isAdding || !citation}
             >
               {isAdding ? <Spinner aria-hidden /> : <CirclePlus aria-hidden />}
-              {isAdding ? "Adding…" : isInNotebook ? "In notebook" : "Add to notebook"}
+              {isAdding
+                ? t("research.external.adding")
+                : isInNotebook
+                  ? t("studio.lit.inNotebook")
+                  : t("research.sources.addToNotebook")}
             </Button>
           )}
         </div>
@@ -203,9 +211,9 @@ export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> =
 
       <div className="absolute right-0 top-1 flex flex-col items-center gap-2">
         {isOpenAccess && (
-          <span className="text-studio-literature" title="Open access">
+          <span className="text-studio-literature" title={t("discover.item.access.openAccess")}>
             <LockOpen className="size-4" aria-hidden />
-            <span className="sr-only">Open access</span>
+            <span className="sr-only">{t("discover.item.access.openAccess")}</span>
           </span>
         )}
         {pdfHref && (
@@ -214,8 +222,8 @@ export const LiteratureTablePaperCell: React.FC<LiteratureTablePaperCellProps> =
               href={pdfHref}
               target="_blank"
               rel="noopener noreferrer"
-              title="View PDF"
-              aria-label="View PDF"
+              title={t("studio.lit.viewPdf")}
+              aria-label={t("studio.lit.viewPdf")}
             >
               <FileText className="text-destructive" />
             </a>

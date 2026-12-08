@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 export interface Crumb {
   name: string;
@@ -8,8 +9,9 @@ export interface Crumb {
 
 /** Breadcrumb trail: earlier items link back, the last one is the current page. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const { t } = useI18n();
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={t("landing.content.breadcrumbAria")}>
       <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-sans text-sm text-muted-foreground">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;

@@ -1,4 +1,5 @@
 import React from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 
 export interface PrismaFlowCounts {
@@ -35,6 +36,7 @@ interface PrismaFlowDiagramProps {
  * Lightweight PRISMA-style flow diagram for literature review sessions.
  */
 export const PrismaFlowDiagram: React.FC<PrismaFlowDiagramProps> = ({ counts, className }) => {
+  const { t } = useI18n();
   const identified = counts.recordsIdentified ?? counts.recordsAfterDedupe;
   const deduped = counts.recordsAfterDedupe ?? identified;
   const screened = counts.recordsScreened ?? deduped;
@@ -51,12 +53,14 @@ export const PrismaFlowDiagram: React.FC<PrismaFlowDiagramProps> = ({ counts, cl
   if (counts.searchSkipped) {
     return (
       <div className={cn("rounded-xl bg-muted/40 p-4 text-sm", className)}>
-        <p className="mb-1 font-sans font-semibold">PRISMA flow</p>
-        <p className="mb-3 font-sans text-xs text-muted-foreground">No database search</p>
+        <p className="mb-1 font-sans font-semibold">{t("studio.prisma.title")}</p>
+        <p className="mb-3 font-sans text-xs text-muted-foreground">
+          {t("studio.prisma.noSearch")}
+        </p>
         <div className="flex flex-col items-center gap-2">
-          <FlowBox label="From your notebook" value={fromNotebook} variant="source" />
+          <FlowBox label={t("studio.prisma.fromNotebook")} value={fromNotebook} variant="source" />
           <Arrow />
-          <FlowBox label="Studies included" value={included} variant="included" />
+          <FlowBox label={t("studio.prisma.studiesIncluded")} value={included} variant="included" />
         </div>
       </div>
     );
@@ -64,21 +68,25 @@ export const PrismaFlowDiagram: React.FC<PrismaFlowDiagramProps> = ({ counts, cl
 
   return (
     <div className={cn("rounded-xl bg-muted/40 p-4 text-sm", className)}>
-      <p className="mb-3 font-sans font-semibold">PRISMA flow</p>
+      <p className="mb-3 font-sans font-semibold">{t("studio.prisma.title")}</p>
       <div className="flex flex-col items-center gap-2">
-        <FlowBox label="Records identified" value={identified} variant="source" />
+        <FlowBox label={t("studio.prisma.recordsIdentified")} value={identified} variant="source" />
         <Arrow />
-        <FlowBox label="After deduplication" value={deduped} variant="source" />
+        <FlowBox label={t("studio.prisma.afterDedupe")} value={deduped} variant="source" />
         <Arrow />
         <div className="flex w-full max-w-md flex-wrap items-start justify-center gap-4">
-          <FlowBox label="Records screened" value={screened} variant="screen" />
+          <FlowBox label={t("studio.prisma.recordsScreened")} value={screened} variant="screen" />
           <div className="flex flex-col items-center gap-1">
-            <span className="font-sans text-xs text-muted-foreground">Excluded</span>
+            <span className="font-sans text-xs text-muted-foreground">
+              {t("studio.prisma.excluded")}
+            </span>
             <FlowBox label="" value={excluded} variant="excluded" compact />
           </div>
           {notScreened > 0 ? (
             <div className="flex flex-col items-center gap-1">
-              <span className="font-sans text-xs text-muted-foreground">Not screened</span>
+              <span className="font-sans text-xs text-muted-foreground">
+                {t("studio.prisma.notScreened")}
+              </span>
               <FlowBox label="" value={notScreened} variant="excluded" compact />
             </div>
           ) : null}
@@ -87,13 +95,21 @@ export const PrismaFlowDiagram: React.FC<PrismaFlowDiagramProps> = ({ counts, cl
         {fromNotebook > 0 ? (
           <>
             <div className="flex w-full max-w-md flex-wrap items-start justify-center gap-4">
-              <FlowBox label="Included from search" value={includedFromSearch} variant="screen" />
-              <FlowBox label="From your notebook" value={fromNotebook} variant="source" />
+              <FlowBox
+                label={t("studio.prisma.includedFromSearch")}
+                value={includedFromSearch}
+                variant="screen"
+              />
+              <FlowBox
+                label={t("studio.prisma.fromNotebook")}
+                value={fromNotebook}
+                variant="source"
+              />
             </div>
             <Arrow />
           </>
         ) : null}
-        <FlowBox label="Studies included" value={included} variant="included" />
+        <FlowBox label={t("studio.prisma.studiesIncluded")} value={included} variant="included" />
       </div>
     </div>
   );

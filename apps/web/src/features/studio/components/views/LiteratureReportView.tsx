@@ -24,6 +24,7 @@ import {
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { sanitizeMarkdown } from "@/shared/utils";
 import { downloadBlob } from "@/shared/utils/downloadFile";
 import { CitationStyle, CitationStylePicker } from "../CitationStylePicker";
@@ -113,6 +114,7 @@ const ReferencesSection: React.FC<ReferencesSectionProps> = ({
   citationStyle,
   onStyleChange,
 }) => {
+  const { t } = useI18n();
   const [didCopy, setDidCopy] = useState(false);
 
   const sortedCitations = useMemo(() => {
@@ -138,14 +140,16 @@ const ReferencesSection: React.FC<ReferencesSectionProps> = ({
   return (
     <section className="mt-12 border-t border-border/50 pt-8">
       <div className="mb-6 flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-semibold">References</h2>
+        <h2 className="font-display text-xl font-semibold">{t("studio.lit.references")}</h2>
         <div className="flex shrink-0 items-center gap-2">
           <Button
             variant="outline"
             size="icon-sm"
             onClick={handleCopyReferences}
-            title={didCopy ? "Copied citations" : "Copy all citations"}
-            aria-label={didCopy ? "Copied citations" : "Copy all citations"}
+            title={didCopy ? t("studio.lit.copiedCitations") : t("studio.lit.copyAllCitations")}
+            aria-label={
+              didCopy ? t("studio.lit.copiedCitations") : t("studio.lit.copyAllCitations")
+            }
           >
             {didCopy ? <Check /> : <Copy />}
           </Button>
@@ -251,6 +255,7 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
   workflowProvenance,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const [currentStyle, setCurrentStyle] = useState<CitationStyle>(report.citationStyle);
   const [didCopyReport, setDidCopyReport] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -295,7 +300,7 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
             variant="ghost"
             size="icon-sm"
             onClick={onBack}
-            aria-label="Back to Studio"
+            aria-label={t("studio.lit.backToStudio")}
             className="-ml-2 md:hidden"
           >
             <ArrowLeft />
@@ -313,12 +318,14 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
             variant="ghost"
             size="sm-adaptive"
             onClick={handleCopyReport}
-            title={didCopyReport ? "Copied report" : "Copy with citations"}
-            aria-label={didCopyReport ? "Copied report" : "Copy with citations"}
+            title={didCopyReport ? t("studio.lit.copiedReport") : t("studio.lit.copyWithCitations")}
+            aria-label={
+              didCopyReport ? t("studio.lit.copiedReport") : t("studio.lit.copyWithCitations")
+            }
           >
             {didCopyReport ? <Check /> : <Copy />}
             <span className="hidden @lg/report-toolbar:inline">
-              {didCopyReport ? "Copied" : "Copy with citations"}
+              {didCopyReport ? t("studio.lit.copied") : t("studio.lit.copyWithCitations")}
             </span>
           </Button>
           <DropdownMenu>
@@ -326,8 +333,8 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
               <Button
                 variant="ghost"
                 size="icon-md"
-                title="Export report"
-                aria-label="Export report"
+                title={t("studio.lit.exportReport")}
+                aria-label={t("studio.lit.exportReport")}
               >
                 <Download />
               </Button>
@@ -344,11 +351,11 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
             >
               <DropdownMenuItem onSelect={handleExportPdf}>
                 <Printer />
-                Export PDF
+                {t("studio.lit.exportPdf")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={handleExportMarkdown}>
                 <FileDown />
-                Export Markdown (.md)
+                {t("studio.lit.exportMarkdown")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -358,12 +365,14 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
               size="sm-adaptive"
               onClick={handleSaveAndEdit}
               disabled={!onSaveAndEdit || isSaving}
-              title="Save & Edit Document"
-              aria-label={isSaving ? "Saving document" : "Save and edit document"}
+              title={t("studio.lit.saveAndEdit")}
+              aria-label={
+                isSaving ? t("studio.lit.savingDocAria") : t("studio.lit.saveAndEditAria")
+              }
             >
               {isSaving ? <Spinner aria-hidden /> : <Save />}
               <span className="hidden @2xl/report-toolbar:inline">
-                {isSaving ? "Saving..." : "Save & Edit Document"}
+                {isSaving ? t("studio.lit.savingEllipsis") : t("studio.lit.saveAndEdit")}
               </span>
             </Button>
           )}
@@ -373,7 +382,7 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
               size="icon-md"
               onClick={onBack}
               aria-label={`Close ${toolbarLabel.toLowerCase()}`}
-              title="Close"
+              title={t("common.close")}
               className="hidden md:inline-flex"
             >
               <X />
@@ -411,7 +420,7 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
                 <EmptyMedia variant="icon">
                   <FileText />
                 </EmptyMedia>
-                <EmptyTitle>No content available</EmptyTitle>
+                <EmptyTitle>{t("studio.lit.noContent")}</EmptyTitle>
               </EmptyHeader>
             </Empty>
           )}

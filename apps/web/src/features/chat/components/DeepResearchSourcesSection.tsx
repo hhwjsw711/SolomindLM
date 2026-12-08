@@ -20,6 +20,7 @@ import {
 } from "@/shared/components/ui/collapsible";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { SourceFocusTarget } from "@/shared/types";
 import { useAddExternalSources } from "../../sources/services/documentsApi";
 import { useResearchRunEvidence } from "../services/researchApi";
@@ -34,11 +35,6 @@ const SOURCE_TYPE_ICON: Record<string, React.ElementType> = {
   academic: GraduationCap,
   news: Newspaper,
 };
-
-const STATUS_LABEL = {
-  usedInAnswer: "Used in answer",
-  searchedOnly: "Searched only",
-} as const;
 
 const STATUS_VARIANT = {
   usedInAnswer: "default",
@@ -60,6 +56,7 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
   onOpenNotebookSource,
   notebookDocumentIds,
 }) => {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const [addingKey, setAddingKey] = useState<string | null>(null);
   const { success, error: toastError } = useToast();
@@ -79,7 +76,7 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
     return (
       <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner />
-        Loading sources…
+        {t("research.sources.loading")}
       </div>
     );
   }
@@ -104,10 +101,14 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
         ],
       });
       // The mutation skips URLs already in the notebook, so ids can be shorter than the input.
-      success(ids.length === 0 ? "Already in this notebook" : "Added to sources");
+      success(
+        ids.length === 0
+          ? t("research.sources.alreadyInNotebook")
+          : t("research.sources.addedToSources")
+      );
     } catch (e) {
       console.error("Failed to add research source:", e);
-      toastError("Couldn't add this source. Please try again.");
+      toastError(t("research.sources.addError"));
     } finally {
       setAddingKey(null);
     }
@@ -123,9 +124,9 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
                 className="text-muted-foreground transition-transform duration-200 ease-out group-data-[state=open]/trigger:rotate-90"
                 aria-hidden
               />
-              <span>Sources searched</span>
+              <span>{t("research.sources.searchedHeading")}</span>
               <span className="text-xs font-normal text-muted-foreground">
-                {sources.length} total · {usedCount} used in answer
+                {t("research.sources.summary", { total: sources.length, used: usedCount })}
               </span>
             </Button>
           </CollapsibleTrigger>
@@ -159,7 +160,9 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge variant={STATUS_VARIANT[source.status]}>
-                          {STATUS_LABEL[source.status]}
+                          {source.status === "usedInAnswer"
+                            ? t("research.sources.usedInAnswer")
+                            : t("research.sources.searchedOnly")}
                         </Badge>
                         <Badge variant="outline">{source.sourceType}</Badge>
                       </div>
@@ -177,7 +180,7 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
                             <Button asChild variant="outline" size="sm">
                               <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">
                                 <ExternalLink aria-hidden />
-                                Open
+                                {t("research.sources.open")}
                               </a>
                             </Button>
                             {notebookId ? (
@@ -189,7 +192,7 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
                                 onClick={() => void handleAddToNotebook(source)}
                               >
                                 {addingKey === source.key ? <Spinner /> : <Plus aria-hidden />}
-                                Add to notebook
+                                {t("research.sources.addToNotebook")}
                               </Button>
                             ) : null}
                           </>
@@ -202,7 +205,7 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
                             onClick={() => onOpenNotebookSource!(source.documentId!)}
                           >
                             <BookOpen aria-hidden />
-                            Open in sources
+                            {t("research.sources.openInSources")}
                           </Button>
                         ) : null}
                       </div>

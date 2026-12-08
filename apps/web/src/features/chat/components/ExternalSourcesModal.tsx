@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 
 export interface ExternalSource {
@@ -51,6 +52,7 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
   onAddSelected,
   isLoading,
 }) => {
+  const { t } = useI18n();
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
 
   const toggleIndex = useCallback((index: number) => {
@@ -77,8 +79,8 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Sources</DialogTitle>
-        <DialogDescription>Choose which sources to add to this notebook.</DialogDescription>
+        <DialogTitle>{t("research.external.title")}</DialogTitle>
+        <DialogDescription>{t("research.external.desc")}</DialogDescription>
       </DialogHeader>
 
       <div className="flex items-center justify-between gap-3">
@@ -88,10 +90,10 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
           size="sm"
           onClick={() => setSelected(allSelected ? new Set() : new Set(sources.map((_, i) => i)))}
         >
-          {allSelected ? "Deselect all" : "Select all"}
+          {allSelected ? t("research.external.deselectAll") : t("research.external.selectAll")}
         </Button>
         <span className="font-sans text-xs text-muted-foreground tabular-nums">
-          {selected.size} selected
+          {t("research.external.selectedCount", { count: selected.size })}
         </span>
       </div>
 
@@ -112,7 +114,7 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
                     className="mt-0.5"
                     checked={isChecked}
                     onCheckedChange={() => toggleIndex(index)}
-                    aria-label={`Include ${source.title}`}
+                    aria-label={t("discover.item.include", { title: source.title })}
                   />
                   {source.sourceType === "web" ? (
                     <Favicon url={source.url} size={16} className="mt-0.5 shrink-0" />
@@ -142,7 +144,7 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
                       <Badge variant="outline">{source.sourceType}</Badge>
                       {source.score !== undefined ? (
                         <span className="text-xs text-muted-foreground tabular-nums">
-                          Score {source.score.toFixed(2)}
+                          {t("research.external.score", { score: source.score.toFixed(2) })}
                         </span>
                       ) : null}
                     </div>
@@ -161,11 +163,15 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
 
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onClose} disabled={isLoading}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button type="button" onClick={handleAdd} disabled={selected.size === 0 || isLoading}>
           {isLoading ? <Spinner aria-hidden /> : <Plus aria-hidden />}
-          {isLoading ? "Adding…" : selected.size === 0 ? "Add to notebook" : `Add ${selected.size}`}
+          {isLoading
+            ? t("research.external.adding")
+            : selected.size === 0
+              ? t("research.external.addToNotebook")
+              : t("research.external.addCount", { count: selected.size })}
         </Button>
       </DialogFooter>
     </>

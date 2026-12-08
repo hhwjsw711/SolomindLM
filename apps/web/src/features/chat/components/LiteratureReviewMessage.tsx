@@ -9,6 +9,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Message } from "@/shared/types/index";
 import {
   useConfirmLiteratureReviewColumns,
@@ -105,6 +106,7 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
   onOpenRankedPapers,
   onOpenScreeningDecisions,
 }) => {
+  const { t } = useI18n();
   const lr = message.literatureReview;
   const sessionId = (lr?.sessionId ?? null) as Id<"literatureReviewSessions"> | null;
 
@@ -307,16 +309,16 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
           {tableIdResolved && notebookId && (
             <ResultCard
               icon={FileSpreadsheet}
-              title={table?.title ?? "Literature Table"}
-              description="Table"
+              title={table?.title ?? t("research.lr.tableDefault")}
+              description={t("research.plan.tableDesc")}
               onOpen={() => onOpenTable?.(tableIdResolved)}
             />
           )}
           {reportIdResolved && notebookId && (
             <ResultCard
               icon={FileText}
-              title={report?.title ?? "Literature Report"}
-              description="Document"
+              title={report?.title ?? t("research.lr.reportDefault")}
+              description={t("research.plan.documentDesc")}
               onOpen={() => onOpenReport?.(reportIdResolved)}
             />
           )}
@@ -327,12 +329,11 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
       {isComplete && table && (
         <div className="mt-8 text-base leading-relaxed text-foreground">
           <p>
-            I&apos;ve created your literature review table with{" "}
-            <strong>{includedPapersPhrase(includedPapers)}</strong> and{" "}
-            <strong>{visibleColumnCount} columns</strong>
-            {report
-              ? ". Now I'll generate a comprehensive report summarizing the key findings across all papers..."
-              : ". Open the table above to review and edit the extracted data."}
+            {t("research.lr.summaryPrefix")}
+            <strong>{includedPapersPhrase(includedPapers)}</strong>
+            {t("research.lr.summaryAnd")}
+            <strong>{t("research.lr.summaryCols", { count: visibleColumnCount })}</strong>
+            {report ? t("research.lr.summaryWithReport") : t("research.lr.summaryTableOnly")}
           </p>
           {reportPreview && (
             <p className="mt-4 text-base leading-relaxed text-foreground">{reportPreview}</p>
@@ -343,9 +344,9 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
       {/* Failed state */}
       {isFailed && (
         <Alert variant="destructive">
-          <AlertTitle>Literature Review Failed</AlertTitle>
+          <AlertTitle>{t("research.lr.failedTitle")}</AlertTitle>
           <AlertDescription>
-            <p>{error || "Something went wrong during the research process."}</p>
+            <p>{error || t("research.lr.failedFallback")}</p>
             <Button
               variant="outline"
               size="sm"
@@ -356,10 +357,10 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
               {isRetrying ? (
                 <>
                   <Spinner aria-hidden />
-                  Retrying...
+                  {t("research.lr.retrying")}
                 </>
               ) : (
-                "Retry from last step"
+                t("research.lr.retryCta")
               )}
             </Button>
           </AlertDescription>
@@ -394,6 +395,7 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
   onPatch,
   onConfirm,
 }) => {
+  const { t } = useI18n();
   const visibleCount = columns.filter((c) => c.isVisible).length;
   const canConfirm = visibleCount > 0;
 
@@ -401,14 +403,14 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
     <Card className="mb-6">
       <CardHeader>
         <h3 className="font-sans text-base font-semibold tracking-tight text-foreground">
-          Extraction columns
+          {t("research.lr.columnsTitle")}
         </h3>
         <p className="font-sans text-sm leading-relaxed text-muted-foreground">
-          Check the fields to include, rename as needed, then continue.
+          {t("research.lr.columnsDesc")}
         </p>
         {paperScopeSummary ? (
           <p className="font-sans text-sm leading-relaxed text-muted-foreground">
-            Papers: {paperScopeSummary}
+            {t("research.lr.papersPrefix", { summary: paperScopeSummary })}
           </p>
         ) : null}
       </CardHeader>
@@ -426,7 +428,7 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
                     )
                   }
                   className="mt-2.5"
-                  aria-label={`Include ${col.name}`}
+                  aria-label={t("discover.item.include", { title: col.name })}
                 />
 
                 <div className="min-w-0 flex-1">
@@ -439,7 +441,7 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
                         prev.map((c, i) => (i === idx ? { ...c, name: e.target.value } : c))
                       )
                     }
-                    aria-label={`Column name ${idx + 1}`}
+                    aria-label={t("research.lr.colNameAria", { index: idx + 1 })}
                   />
                   {col.isVisible && col.instructions?.trim() ? (
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
@@ -448,12 +450,12 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
                   ) : null}
                 </div>
 
-                <ControlTooltip label="Remove column">
+                <ControlTooltip label={t("research.lr.removeCol")}>
                   <Button
                     variant="ghost-destructive"
                     size="icon-sm"
                     onClick={() => onPatch((prev) => prev.filter((_, i) => i !== idx))}
-                    aria-label={`Remove ${col.name}`}
+                    aria-label={t("research.lr.removeColAria", { name: col.name })}
                     className="mt-0.5"
                   >
                     <X aria-hidden strokeWidth={2.25} />
@@ -473,7 +475,7 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
                 ...prev,
                 {
                   id: `custom-${crypto.randomUUID()}`,
-                  name: "New column",
+                  name: t("research.lr.newColumn"),
                   instructions: "",
                   isVisible: true,
                 },
@@ -481,7 +483,7 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
             }
           >
             <Plus aria-hidden strokeWidth={2} />
-            Add column
+            {t("research.lr.addColumn")}
           </Button>
         </div>
       </CardContent>
@@ -489,9 +491,7 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
       <CardFooter>
         <div className="flex w-full flex-col gap-3 font-sans sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            <span className="font-medium tabular-nums text-foreground">{visibleCount}</span>
-            {" of "}
-            <span className="tabular-nums">{columns.length}</span> selected
+            {t("discover.selectedOf", { selected: visibleCount, total: columns.length })}
           </p>
           <Button
             onClick={onConfirm}
@@ -501,12 +501,12 @@ const ColumnConfirmationCard: React.FC<ColumnConfirmationCardProps> = ({
             {isConfirming ? (
               <>
                 <Spinner aria-hidden />
-                Continuing…
+                {t("research.lr.continuing")}
               </>
             ) : (
               <>
                 <Check aria-hidden strokeWidth={2.5} />
-                Continue
+                {t("research.lr.continue")}
               </>
             )}
           </Button>

@@ -41,6 +41,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { downloadBlob } from "@/shared/utils/downloadFile";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
@@ -133,6 +134,7 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
   onAddPapers,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const { success: toastSuccess, error: toastError } = useToast();
   const [table, setTable] = useState<LiteratureTable>(initialTable);
   const [showColumnManager, setShowColumnManager] = useState(false);
@@ -209,7 +211,7 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
       );
       if (withCitation.length === 0) {
         if (papers.some((p) => p.citation?.sourceApi === "notebook")) {
-          toastError("Selected papers are already in this notebook");
+          toastError(t("studio.lit.papersAlreadyInNotebook"));
         }
         return;
       }
@@ -223,16 +225,16 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
         if (result.imported > 0) {
           toastSuccess(
             result.imported === 1
-              ? "Paper added to notebook"
-              : `${result.imported} papers added to notebook`
+              ? t("studio.lit.paperAddedOne")
+              : t("studio.lit.paperAddedMany", { count: result.imported })
           );
         }
         if (result.skipped > 0 && result.imported === 0) {
-          toastError("Selected papers are already in this notebook");
+          toastError(t("studio.lit.papersAlreadyInNotebook"));
         }
         setSelectedIds(new Set());
       } catch (err) {
-        toastError(getUserFacingErrorMessage(err, "Failed to add papers"));
+        toastError(getUserFacingErrorMessage(err, t("studio.lit.addPapersFailed")));
       } finally {
         setIsBulkAdding(false);
         setAddingIds(new Set());
@@ -332,7 +334,7 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
             variant="ghost"
             size="icon-sm"
             onClick={onBack}
-            aria-label="Back to Studio"
+            aria-label={t("studio.lit.backToStudio")}
             className="-ml-2 md:hidden"
           >
             <ArrowLeft />
@@ -354,11 +356,11 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
               variant="ghost"
               size="sm-adaptive"
               onClick={onAddPapers}
-              title="Add papers"
-              aria-label="Add papers"
+              title={t("studio.lit.addPapersTitle")}
+              aria-label={t("studio.lit.addPapersTitle")}
             >
               <Plus />
-              <span className="hidden @xl/table-toolbar:inline">Add Papers</span>
+              <span className="hidden @xl/table-toolbar:inline">{t("studio.lit.addPapers")}</span>
             </Button>
           )}
           {!readOnly && (
@@ -371,24 +373,28 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
                   setIsFocusMode(false);
                   setShowColumnManager((open) => !open);
                 }}
-                title="Manage columns"
-                aria-label="Manage columns"
+                title={t("studio.lit.manageColumnsTitle")}
+                aria-label={t("studio.lit.manageColumnsTitle")}
                 aria-pressed={columnManagerOpen}
               >
                 <Columns3 />
-                <span className="hidden @2xl/table-toolbar:inline">Manage Columns</span>
+                <span className="hidden @2xl/table-toolbar:inline">
+                  {t("studio.lit.manageColumns")}
+                </span>
               </Button>
               <Button
                 variant="ghost"
                 size="sm-adaptive"
                 onClick={() => void onSave?.(table)}
                 disabled={!onSave || isSaving}
-                title="Save table to Studio"
-                aria-label={isSaving ? "Saving table" : "Save table to Studio"}
+                title={t("studio.lit.saveTableToStudio")}
+                aria-label={
+                  isSaving ? t("studio.lit.savingTable") : t("studio.lit.saveTableToStudio")
+                }
               >
                 {isSaving ? <Spinner aria-hidden /> : <Save />}
                 <span className="hidden @3xl/table-toolbar:inline">
-                  {isSaving ? "Saving..." : "Save table"}
+                  {isSaving ? t("studio.lit.savingEllipsis") : t("studio.lit.saveTable")}
                 </span>
               </Button>
             </>
@@ -399,11 +405,11 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
                 variant="ghost"
                 size="sm-adaptive"
                 disabled={exportDisabled}
-                title="Export table"
-                aria-label="Export table"
+                title={t("studio.lit.exportTable")}
+                aria-label={t("studio.lit.exportTable")}
               >
                 <Download />
-                <span className="hidden @4xl/table-toolbar:inline">Export</span>
+                <span className="hidden @4xl/table-toolbar:inline">{t("studio.lit.export")}</span>
                 <ChevronDown className="hidden text-muted-foreground @4xl/table-toolbar:inline" />
               </Button>
             </DropdownMenuTrigger>
@@ -428,8 +434,10 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
                 return next;
               });
             }}
-            aria-label={isFocusMode ? "Exit full screen" : "Full screen table"}
-            title={isFocusMode ? "Exit full screen" : "Full screen"}
+            aria-label={
+              isFocusMode ? t("studio.lit.exitFullScreen") : t("studio.lit.fullScreenTable")
+            }
+            title={isFocusMode ? t("studio.lit.exitFullScreen") : t("studio.lit.fullScreen")}
           >
             {isFocusMode ? <Minimize2 /> : <Maximize2 />}
           </Button>
@@ -438,8 +446,8 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
               variant="ghost"
               size="icon-md"
               onClick={onBack}
-              aria-label="Close table"
-              title="Close"
+              aria-label={t("studio.lit.closeTable")}
+              title={t("common.close")}
               className={showMobileBack ? "hidden md:inline-flex" : undefined}
             >
               <X />
@@ -452,7 +460,7 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-muted/40 px-4 py-2">
           <Button variant="ghost" size="xs" onClick={() => setSelectedIds(new Set())}>
             <X />
-            {selectedIds.size} selected
+            {t("research.external.selectedCount", { count: selectedIds.size })}
           </Button>
           <Button
             variant="secondary"
@@ -463,10 +471,10 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
             {isBulkAdding ? (
               <>
                 <Spinner aria-hidden />
-                Adding…
+                {t("research.external.adding")}
               </>
             ) : (
-              `Add ${selectedIds.size} to notebook`
+              t("studio.lit.addNToNotebook", { count: selectedIds.size })
             )}
           </Button>
         </div>
@@ -485,11 +493,11 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
                 <EmptyMedia variant="icon">
                   <FileText />
                 </EmptyMedia>
-                <EmptyTitle>No papers in this table yet</EmptyTitle>
+                <EmptyTitle>{t("studio.lit.noPapersInTable")}</EmptyTitle>
               </EmptyHeader>
               {onAddPapers && !readOnly && (
                 <EmptyContent>
-                  <Button onClick={onAddPapers}>Add Papers</Button>
+                  <Button onClick={onAddPapers}>{t("studio.lit.addPapers")}</Button>
                 </EmptyContent>
               )}
             </Empty>
@@ -503,10 +511,10 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
                         <Checkbox
                           checked={allSelected}
                           onCheckedChange={toggleSelectAll}
-                          aria-label="Select all papers"
+                          aria-label={t("studio.lit.selectAllPapers")}
                         />
                       )}
-                      <span>Papers ({paperCount})</span>
+                      <span>{t("studio.lit.papersCount", { count: paperCount })}</span>
                     </div>
                   </TableHead>
                   {dataColumns.map((col) => (

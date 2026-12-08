@@ -12,6 +12,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel, FieldTitle } from "@/shared/components/ui/field";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { RankedPaper } from "../types/rankedPaper";
 import { rankedPaperToCitation } from "../utils/rankedPaperMappers";
 import { type CitationStyle, CitationStylePicker } from "./CitationStylePicker";
@@ -29,6 +30,7 @@ export const CitePaperModal: React.FC<CitePaperModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useI18n();
   const [style, setStyle] = useState<CitationStyle>("apa7");
   const { success: toastSuccess, error: toastError } = useToast();
   const styleId = useId();
@@ -61,9 +63,9 @@ export const CitePaperModal: React.FC<CitePaperModalProps> = ({
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toastSuccess(`${label} copied`);
+      toastSuccess(t("studio.cite.copiedToast", { label }));
     } catch {
-      toastError("Couldn't copy to the clipboard");
+      toastError(t("studio.cite.copyError"));
     }
   };
 
@@ -76,27 +78,25 @@ export const CitePaperModal: React.FC<CitePaperModalProps> = ({
     >
       <DialogContent className="max-h-9/10 overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Cite Paper</DialogTitle>
-          <DialogDescription>
-            Copy a reference or an in-text citation in the style you need.
-          </DialogDescription>
+          <DialogTitle>{t("studio.cite.title")}</DialogTitle>
+          <DialogDescription>{t("studio.cite.desc")}</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor={styleId}>Citation style</FieldLabel>
+            <FieldLabel htmlFor={styleId}>{t("studio.cite.style")}</FieldLabel>
             <CitationStylePicker id={styleId} value={style} onChange={setStyle} />
           </Field>
           <CitationOutput
-            label="Full citation"
+            label={t("studio.cite.full")}
             text={fullCitation}
-            copyLabel="Copy Citation"
-            onCopy={() => void copy(fullCitation, "Citation")}
+            copyLabel={t("studio.cite.copyFull")}
+            onCopy={() => void copy(fullCitation, t("studio.cite.labelCitation"))}
           />
           <CitationOutput
-            label="In-text citation"
+            label={t("studio.cite.inText")}
             text={inlineCitation}
-            copyLabel="Copy In-Text"
-            onCopy={() => void copy(inlineCitation, "In-text citation")}
+            copyLabel={t("studio.cite.copyInText")}
+            onCopy={() => void copy(inlineCitation, t("studio.cite.labelInText"))}
           />
         </FieldGroup>
       </DialogContent>

@@ -31,6 +31,7 @@ import {
 } from "@/shared/components/ui/empty";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useBulkUpload, useGetExistingPapers } from "../../sources/services/documentsApi";
 import { useRankedPapersForSession } from "../services/literatureTablesApi";
@@ -54,6 +55,7 @@ export const LiteraturePapersPanel: React.FC<LiteraturePapersPanelProps> = ({
   onClose,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const { success: toastSuccess, error: toastError } = useToast();
 
   const data = useRankedPapersForSession(sessionId);
@@ -107,16 +109,16 @@ export const LiteraturePapersPanel: React.FC<LiteraturePapersPanelProps> = ({
         if (result.imported > 0) {
           toastSuccess(
             result.imported === 1
-              ? "Paper added to notebook"
-              : `${result.imported} papers added to notebook`
+              ? t("studio.lit.paperAddedOne")
+              : t("studio.lit.paperAddedMany", { count: result.imported })
           );
         }
         if (result.skipped > 0 && result.imported === 0) {
-          toastError("Selected papers are already in this notebook");
+          toastError(t("studio.lit.papersAlreadyInNotebook"));
         }
         clearSelection();
       } catch (err) {
-        toastError(getUserFacingErrorMessage(err, "Failed to add papers"));
+        toastError(getUserFacingErrorMessage(err, t("studio.lit.addPapersFailed")));
       } finally {
         setIsBulkAdding(false);
         setAddingKeys(new Set());
@@ -167,7 +169,7 @@ export const LiteraturePapersPanel: React.FC<LiteraturePapersPanelProps> = ({
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-muted/40 px-4 py-2">
             <Button variant="ghost" size="xs" onClick={clearSelection}>
               <X />
-              {selectedKeys.size} selected
+              {t("research.external.selectedCount", { count: selectedKeys.size })}
             </Button>
             <Button
               variant="secondary"
@@ -178,10 +180,10 @@ export const LiteraturePapersPanel: React.FC<LiteraturePapersPanelProps> = ({
               {isBulkAdding ? (
                 <>
                   <Spinner aria-hidden />
-                  Adding…
+                  {t("research.external.adding")}
                 </>
               ) : (
-                `Add ${selectedKeys.size} to notebook`
+                t("studio.lit.addNToNotebook", { count: selectedKeys.size })
               )}
             </Button>
           </div>
@@ -224,12 +226,13 @@ function PapersPanelHeader({
   papers: RankedPaper[];
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-background px-4">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <List className="size-4 shrink-0 text-foreground" aria-hidden />
         <h2 className="truncate font-sans text-sm font-medium text-foreground">
-          Selected Papers for Detailed Review
+          {t("studio.lit.selectedPapersTitle")}
         </h2>
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -239,11 +242,11 @@ function PapersPanelHeader({
               variant="ghost"
               size="sm"
               disabled={exportDisabled}
-              title="Export papers"
-              aria-label="Export papers"
+              title={t("studio.lit.exportPapers")}
+              aria-label={t("studio.lit.exportPapers")}
             >
               <Download />
-              Export
+              {t("studio.lit.export")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -271,8 +274,8 @@ function PapersPanelHeader({
           variant="ghost"
           size="icon-md"
           onClick={onClose}
-          aria-label="Close papers panel"
-          title="Close"
+          aria-label={t("studio.lit.closePapersPanel")}
+          title={t("common.close")}
         >
           <X />
         </Button>
@@ -304,6 +307,7 @@ function PaperList({
   onAdd: (paper: RankedPaper, index: number) => void;
   readOnly: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div className="flex-1 overflow-y-auto">
       {isLoading ? (
@@ -312,7 +316,7 @@ function PaperList({
           className="flex flex-col items-center justify-center gap-3 py-16 text-sm text-muted-foreground"
         >
           <Spinner aria-hidden className="size-6" />
-          <p>Loading ranked papers…</p>
+          <p>{t("studio.lit.loadingRankedPapers")}</p>
         </div>
       ) : isEmpty ? (
         <Empty>
@@ -320,10 +324,8 @@ function PaperList({
             <EmptyMedia variant="icon">
               <BookOpen />
             </EmptyMedia>
-            <EmptyTitle>No ranked papers yet</EmptyTitle>
-            <EmptyDescription>
-              Papers appear here after the ranking step completes in your literature review.
-            </EmptyDescription>
+            <EmptyTitle>{t("studio.lit.noRankedPapersTitle")}</EmptyTitle>
+            <EmptyDescription>{t("studio.lit.noRankedPapersDesc")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -371,6 +373,7 @@ const RankedPaperCard: React.FC<RankedPaperCardProps> = ({
   onAdd,
   readOnly,
 }) => {
+  const { t } = useI18n();
   const summary =
     paper.abstract.length > 320 ? `${paper.abstract.slice(0, 320).trim()}…` : paper.abstract;
 
@@ -400,7 +403,7 @@ const RankedPaperCard: React.FC<RankedPaperCardProps> = ({
             checked={isSelected}
             onCheckedChange={() => onToggleSelect()}
             className="mt-1"
-            aria-label={`Select ${paper.title}`}
+            aria-label={t("studio.lit.selectPaperAria", { title: paper.title })}
           />
         )}
         <div className="min-w-0 flex-1">
@@ -408,7 +411,7 @@ const RankedPaperCard: React.FC<RankedPaperCardProps> = ({
             <SourceRow source={sourceLabel(paper.source)} />
             {scoreLabel ? (
               <span className="shrink-0 font-sans text-xs font-medium tabular-nums text-primary">
-                Score {scoreLabel}
+                {t("research.external.score", { score: scoreLabel })}
               </span>
             ) : null}
           </div>
@@ -432,11 +435,17 @@ const RankedPaperCard: React.FC<RankedPaperCardProps> = ({
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-1">
-        <PaperAction icon={<Quote aria-hidden />} label="Cite" onClick={onCite} />
+        <PaperAction icon={<Quote aria-hidden />} label={t("studio.lit.cite")} onClick={onCite} />
         {!readOnly && (
           <PaperAction
             icon={isAdding ? <Spinner aria-hidden /> : <CirclePlus aria-hidden />}
-            label={isAdding ? "Adding…" : isInNotebook ? "In notebook" : "Add to notebook"}
+            label={
+              isAdding
+                ? t("research.external.adding")
+                : isInNotebook
+                  ? t("studio.lit.inNotebook")
+                  : t("research.sources.addToNotebook")
+            }
             onClick={onAdd}
             disabled={isInNotebook || isAdding}
           />
@@ -446,7 +455,12 @@ const RankedPaperCard: React.FC<RankedPaperCardProps> = ({
         )}
         {paper.url && (
           <Button variant="ghost" size="icon-sm" asChild className="ml-auto">
-            <a href={paper.url} target="_blank" rel="noopener noreferrer" aria-label="Open paper">
+            <a
+              href={paper.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("studio.lit.openPaper")}
+            >
               <ExternalLink className="text-studio-literature" />
             </a>
           </Button>

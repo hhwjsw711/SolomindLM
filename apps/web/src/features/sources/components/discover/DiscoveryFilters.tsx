@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { AcademicDiscoveryFiltersSection } from "../AcademicDiscoveryFiltersSection";
 import {
   type FilterPatch,
@@ -27,6 +28,7 @@ interface DiscoveryFiltersProps {
 }
 
 export function DiscoveryFilters({ filters, onChange, onReset }: DiscoveryFiltersProps) {
+  const { t } = useI18n();
   const timeRangeId = useId();
   const sortId = useId();
   const resultsId = useId();
@@ -34,7 +36,7 @@ export function DiscoveryFilters({ filters, onChange, onReset }: DiscoveryFilter
   return (
     <FieldGroup>
       <Field>
-        <FieldLabel htmlFor={timeRangeId}>Time range</FieldLabel>
+        <FieldLabel htmlFor={timeRangeId}>{t("discover.timeRange")}</FieldLabel>
         <Select
           value={filters.timeRange ?? "any"}
           onValueChange={(value) =>
@@ -49,7 +51,7 @@ export function DiscoveryFilters({ filters, onChange, onReset }: DiscoveryFilter
           <SelectContent>
             {TIME_RANGE_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {t(`discover.time.${option.value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -57,7 +59,7 @@ export function DiscoveryFilters({ filters, onChange, onReset }: DiscoveryFilter
       </Field>
 
       <Field>
-        <FieldLabel htmlFor={sortId}>Sort by</FieldLabel>
+        <FieldLabel htmlFor={sortId}>{t("discover.sortBy")}</FieldLabel>
         <Select
           value={filters.sortBy}
           onValueChange={(value) => onChange({ sortBy: value as FilterState["sortBy"] })}
@@ -68,7 +70,7 @@ export function DiscoveryFilters({ filters, onChange, onReset }: DiscoveryFilter
           <SelectContent>
             {SORT_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {t(`discover.sort.${option.value}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -76,7 +78,7 @@ export function DiscoveryFilters({ filters, onChange, onReset }: DiscoveryFilter
       </Field>
 
       <Field>
-        <FieldLabel id={resultsId}>Results</FieldLabel>
+        <FieldLabel id={resultsId}>{t("discover.resultsCount")}</FieldLabel>
         <ToggleGroup
           type="single"
           variant="outline"
@@ -110,7 +112,7 @@ export function DiscoveryFilters({ filters, onChange, onReset }: DiscoveryFilter
         disabled={isDefaultFilters(filters)}
         onClick={onReset}
       >
-        Reset filters
+        {t("discover.resetFilters")}
       </Button>
     </FieldGroup>
   );

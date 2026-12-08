@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Popover, PopoverAnchor, PopoverContent } from "@/shared/components/ui/popover";
 import { useStableCallback } from "@/shared/hooks/useStableCallback";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ReferenceChunk } from "@/shared/types/index";
 import type { RefHandlers, RefToggleSource } from "../utils/messageRendering.utils";
 import { CitationCard } from "./CitationCard";
@@ -79,6 +80,7 @@ export function useCitationPopover({
   onAddToNotebook,
   isAbstractOnly,
 }: Options) {
+  const { t } = useI18n();
   const [target, setTarget] = useState<Target | null>(null);
   // The last opened target stays rendered while the popover animates closed.
   const [lastTarget, setLastTarget] = useState<Target | null>(null);
@@ -248,7 +250,7 @@ export function useCitationPopover({
           sideOffset={6}
           collisionPadding={16}
           padding="none"
-          aria-label={`Reference ${shown.refId}`}
+          aria-label={t("chat.citation.referenceLabel", { id: shown.refId })}
           className="flex max-h-(--radix-popover-content-available-height) w-96 max-w-(--radix-popover-content-available-width) flex-col"
           onOpenAutoFocus={(e) => {
             // Focus the card itself, not its first control: a held Enter must not activate

@@ -5,6 +5,7 @@ import { Field, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Switch } from "@/shared/components/ui/switch";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import {
   catalogColumnInTable,
@@ -37,6 +38,7 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
   className,
   focusOnMount = false,
 }) => {
+  const { t } = useI18n();
   const [customName, setCustomName] = useState("");
   const [customInstructions, setCustomInstructions] = useState("");
   const [showCustomForm, setShowCustomForm] = useState(false);
@@ -188,7 +190,7 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
         <Switch
           checked={options.checked}
           onCheckedChange={() => options.onToggle()}
-          aria-label={`Toggle ${col.name}`}
+          aria-label={t("studio.colMgr.toggleAria", { name: col.name })}
         />
         {options.draggable && (
           <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden />
@@ -207,7 +209,7 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
     >
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-border/50 px-5">
         <h3 id={headingId} className="font-sans text-sm font-semibold text-foreground">
-          Manage Columns
+          {t("studio.lit.manageColumns")}
         </h3>
         {onClose && (
           <Button
@@ -215,7 +217,7 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
             variant="ghost"
             size="icon-sm"
             onClick={onClose}
-            aria-label="Close column manager"
+            aria-label={t("studio.colMgr.closeAria")}
           >
             <X />
           </Button>
@@ -224,7 +226,9 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
 
       <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
         <section>
-          <p className="mb-3 font-sans text-sm font-medium text-foreground">Create custom column</p>
+          <p className="mb-3 font-sans text-sm font-medium text-foreground">
+            {t("studio.colMgr.createCustom")}
+          </p>
           {showCustomForm ? (
             <form
               className="rounded-xl bg-muted/40 p-4"
@@ -235,18 +239,18 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
             >
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor={nameId}>Column name</FieldLabel>
+                  <FieldLabel htmlFor={nameId}>{t("studio.colMgr.columnName")}</FieldLabel>
                   <Input
                     id={nameId}
                     autoFocus
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    placeholder="e.g. Sample size"
+                    placeholder={t("studio.colMgr.columnPlaceholder")}
                   />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor={instructionsId}>
-                    Instructions for extraction (optional)
+                    {t("studio.colMgr.instructions")}
                   </FieldLabel>
                   <Textarea
                     id={instructionsId}
@@ -259,10 +263,10 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
               </FieldGroup>
               <div className="mt-3 flex gap-2">
                 <Button size="sm" type="submit" className="flex-1" disabled={!customName.trim()}>
-                  Add column
+                  {t("research.lr.addColumn")}
                 </Button>
                 <Button size="sm" type="button" variant="ghost" onClick={cancelCustomForm}>
-                  Cancel
+                  {t("common.cancel")}
                 </Button>
               </div>
             </form>
@@ -274,7 +278,7 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
               onClick={() => setShowCustomForm(true)}
             >
               <Plus />
-              Add Column
+              {t("studio.colMgr.addColumnCta")}
             </Button>
           )}
         </section>
@@ -282,7 +286,7 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
         {visibleDataColumns.length > 0 && (
           <section>
             <h4 className="mb-2 font-sans text-sm font-semibold text-foreground">
-              Suggested Columns
+              {t("studio.colMgr.suggested")}
             </h4>
             <div className="space-y-0.5">
               {visibleDataColumns.map((col) => {
@@ -309,14 +313,16 @@ export const ColumnManager: React.FC<ColumnManagerProps> = ({
         )}
 
         <section>
-          <h4 className="mb-2 font-sans text-sm font-semibold text-foreground">Saved Columns</h4>
-          <p className="text-sm text-muted-foreground">No saved columns</p>
+          <h4 className="mb-2 font-sans text-sm font-semibold text-foreground">
+            {t("studio.colMgr.saved")}
+          </h4>
+          <p className="text-sm text-muted-foreground">{t("studio.colMgr.noSaved")}</p>
         </section>
 
         {(defaultCatalogRows.length > 0 || hiddenTableColumns.length > 0) && (
           <section>
             <h4 className="mb-2 font-sans text-sm font-semibold text-foreground">
-              Default Columns
+              {t("studio.colMgr.default")}
             </h4>
             <div className="max-h-70 space-y-0.5 overflow-y-auto pr-1">
               {hiddenTableColumns.map((col) =>

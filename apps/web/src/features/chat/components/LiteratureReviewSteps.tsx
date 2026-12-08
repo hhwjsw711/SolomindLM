@@ -14,6 +14,7 @@ import {
 import React, { useCallback, useEffect, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import {
   canOpenRankedPapersDrilldown,
@@ -209,30 +210,39 @@ function StepStatusIcon({ status }: { status: ResearchStep["status"] }) {
 // ── Step Details ───────────────────────────────────────────────────────────
 
 function PrismaCountsSummary({ counts }: { counts: LiteratureReviewStepCounts }) {
+  const { t } = useI18n();
   const items: string[] = [];
   if (counts.recordsFromNotebook != null) {
-    items.push(`${counts.recordsFromNotebook.toLocaleString()} from your notebook`);
+    items.push(
+      t("research.steps.fromNotebook", { count: counts.recordsFromNotebook.toLocaleString() })
+    );
   }
   if (counts.recordsIdentified != null) {
-    items.push(`${counts.recordsIdentified.toLocaleString()} identified`);
+    items.push(
+      t("research.steps.identified", { count: counts.recordsIdentified.toLocaleString() })
+    );
   }
   if (counts.recordsAfterDedupe != null) {
-    items.push(`${counts.recordsAfterDedupe.toLocaleString()} after dedup`);
+    items.push(
+      t("research.steps.afterDedup", { count: counts.recordsAfterDedupe.toLocaleString() })
+    );
   }
   if (counts.recordsRanked != null) {
-    items.push(`${counts.recordsRanked.toLocaleString()} ranked`);
+    items.push(t("research.steps.ranked", { count: counts.recordsRanked.toLocaleString() }));
   }
   if (counts.recordsScreened != null) {
-    items.push(`${counts.recordsScreened.toLocaleString()} screened`);
+    items.push(t("research.steps.screened", { count: counts.recordsScreened.toLocaleString() }));
   }
   if (counts.recordsIncluded != null) {
-    items.push(`${counts.recordsIncluded.toLocaleString()} included`);
+    items.push(t("research.steps.included", { count: counts.recordsIncluded.toLocaleString() }));
   }
   if (counts.recordsExcluded != null) {
-    items.push(`${counts.recordsExcluded.toLocaleString()} excluded`);
+    items.push(t("research.steps.excluded", { count: counts.recordsExcluded.toLocaleString() }));
   }
   if (counts.extractedRowCount != null) {
-    items.push(`${counts.extractedRowCount.toLocaleString()} rows extracted`);
+    items.push(
+      t("research.steps.rowsExtracted", { count: counts.extractedRowCount.toLocaleString() })
+    );
   }
   if (items.length === 0) return null;
   return <p className="text-xs leading-relaxed text-muted-foreground">{items.join(" · ")}</p>;
@@ -257,6 +267,7 @@ function StepDetails({
   onOpenRankedPapers?: (sessionId: Id<"literatureReviewSessions">) => void;
   onOpenScreeningDecisions?: (sessionId: Id<"literatureReviewSessions">) => void;
 }) {
+  const { t } = useI18n();
   const queries =
     searchQueries && searchQueries.length > 0
       ? searchQueries
@@ -275,7 +286,7 @@ function StepDetails({
         ))}
         {papersFound != null && papersFound > 0 && (
           <p className="pt-0.5 text-xs text-muted-foreground">
-            Found {papersFound.toLocaleString()} papers
+            {t("research.steps.foundPapers", { count: papersFound.toLocaleString() })}
           </p>
         )}
         {prismaCounts ? <PrismaCountsSummary counts={prismaCounts} /> : null}

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { Card } from "@/shared/components/ui/card";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { CheckRow } from "./components/content/CheckRow";
 import { ContentFaq } from "./components/content/ContentFaq";
@@ -10,6 +11,7 @@ import { PageHero } from "./components/content/PageHero";
 import { SourceToOutput } from "./components/content/SourceToOutput";
 import { Reveal } from "./components/home/Reveal";
 import { Accent, SectionHeading } from "./components/home/SectionHeading";
+import { localizeBreadcrumbs, localizeIntentLandingPage } from "./i18n/localizeLandingPages";
 import {
   getIntentBreadcrumbItems,
   getIntentLandingLastUpdated,
@@ -26,9 +28,13 @@ type IntentLandingPageProps = {
 
 /** A tool page: hero, source → output stage, proof points, FAQ, related tools, closing. */
 export function IntentLandingPage({ pagePath }: IntentLandingPageProps) {
-  const page = getIntentLandingPageByPath(pagePath);
-  if (!page) return <Navigate to="/" replace />;
-  const related = getRelatedIntentPages(page);
+  const { t, locale } = useI18n();
+  const basePage = getIntentLandingPageByPath(pagePath);
+  if (!basePage) return <Navigate to="/" replace />;
+  const page = localizeIntentLandingPage(basePage, locale);
+  const related = getRelatedIntentPages(basePage).map((relatedPage) =>
+    localizeIntentLandingPage(relatedPage, locale)
+  );
 
   return (
     <>
@@ -42,14 +48,14 @@ export function IntentLandingPage({ pagePath }: IntentLandingPageProps) {
         {(openSignup) => (
           <>
             <PageHero
-              breadcrumbs={getIntentBreadcrumbItems(page)}
+              breadcrumbs={localizeBreadcrumbs(getIntentBreadcrumbItems(page), locale)}
               title={page.h1}
               titleAccent={page.h1Accent}
               lede={page.subheadline}
               updated={getIntentLandingLastUpdated(page)}
               cta={{ label: page.ctaLabel, onClick: openSignup }}
             />
-            <section aria-label="How it works" className="px-6">
+            <section aria-label={t("landing.content.howItWorks")} className="px-6">
               <div className="mx-auto max-w-280">
                 <Reveal>
                   <SourceToOutput intentKey={page.intentKey} caption={page.sourceToOutput} />
@@ -92,11 +98,6 @@ function CrossLinkCard({ link }: { link: NonNullable<IntentLandingPageConfig["he
   );
 }
 
-const RELATED_ACCENT: Record<IntentLandingCluster, string> = {
-  students: "study tools",
-  research: "research tools",
-};
-
 function RelatedTools({
   pages,
   cluster,
@@ -104,15 +105,20 @@ function RelatedTools({
   pages: IntentLandingPageConfig[];
   cluster: IntentLandingCluster;
 }) {
+  const { t } = useI18n();
+  const accentLabel =
+    cluster === "students"
+      ? t("landing.content.relatedStudyTools")
+      : t("landing.content.relatedResearchTools");
   return (
     <section aria-labelledby="related-title" className="px-6 pb-8">
       <div className="mx-auto max-w-280">
         <SectionHeading
           id="related-title"
-          eyebrow="Related tools"
+          eyebrow={t("landing.content.relatedToolsEyebrow")}
           title={
             <>
-              Explore other <Accent>{RELATED_ACCENT[cluster]}</Accent>
+              {t("landing.content.exploreOtherLead")} <Accent>{accentLabel}</Accent>
             </>
           }
         />

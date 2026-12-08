@@ -10,14 +10,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
-import { formatSeoDate } from "@/shared/seo/seoDates";
 import { ContentFaq } from "./components/content/ContentFaq";
 import { LinkCard } from "./components/content/LinkCard";
 import { MarketingPage } from "./components/content/MarketingPage";
 import { PageHero } from "./components/content/PageHero";
 import { Stage } from "./components/content/Stage";
 import { Accent, SectionHeading } from "./components/home/SectionHeading";
+import {
+  formatLocalizedSeoDate,
+  localizeBreadcrumbs,
+  localizeSeoContentPage,
+} from "./i18n/localizeLandingPages";
 import {
   getSeoContentBreadcrumbItems,
   getSeoContentLastUpdated,
@@ -31,10 +36,12 @@ type SeoContentPageProps = {
 
 /** Comparison pages, guides and the /compare hub. */
 export function SeoContentPage({ pagePath }: SeoContentPageProps) {
-  const page = getSeoContentPageByPath(pagePath);
-  if (!page) {
+  const { locale } = useI18n();
+  const basePage = getSeoContentPageByPath(pagePath);
+  if (!basePage) {
     return <Navigate to="/" replace />;
   }
+  const page = localizeSeoContentPage(basePage, locale);
 
   return (
     <>
@@ -49,7 +56,7 @@ export function SeoContentPage({ pagePath }: SeoContentPageProps) {
         {(openSignup) => (
           <>
             <PageHero
-              breadcrumbs={getSeoContentBreadcrumbItems(page)}
+              breadcrumbs={localizeBreadcrumbs(getSeoContentBreadcrumbItems(page), locale)}
               title={page.h1}
               titleAccent={page.h1Accent}
               lede={page.intro}
@@ -69,13 +76,11 @@ export function SeoContentPage({ pagePath }: SeoContentPageProps) {
   );
 }
 
-function competitorOf(page: SeoContentPageConfig) {
-  return page.competitorName ?? "Alternative";
-}
-
 function QuickAnswer({ page, onSignup }: { page: SeoContentPageConfig; onSignup: () => void }) {
+  const { t } = useI18n();
   const answer = page.quickAnswer;
   if (!answer) return null;
+  const competitor = page.competitorName ?? t("landing.content.alternativeFallback");
 
   return (
     <section aria-labelledby="quick-answer-title" className="px-6">
@@ -85,13 +90,15 @@ function QuickAnswer({ page, onSignup }: { page: SeoContentPageConfig; onSignup:
           className="flex items-center justify-center gap-2 font-sans text-xs font-semibold tracking-wider text-muted-foreground uppercase"
         >
           <Scale aria-hidden className="size-3.5" />
-          Quick answer
+          {t("landing.content.quickAnswer")}
         </h2>
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
           {answer.chooseCompetitor ? (
             <Card variant="flush">
               <div className="p-6 md:p-7">
-                <h3 className="font-display text-lg font-bold">Choose {competitorOf(page)} if…</h3>
+                <h3 className="font-display text-lg font-bold">
+                  {t("landing.content.chooseCompetitor", { competitor })}
+                </h3>
                 <p className="mt-3 font-serif text-base leading-relaxed text-foreground/80">
                   {answer.chooseCompetitor}
                 </p>
@@ -104,7 +111,7 @@ function QuickAnswer({ page, onSignup }: { page: SeoContentPageConfig; onSignup:
           >
             <div className="p-6 md:p-7">
               <h3 className="font-display text-lg font-bold text-primary">
-                Choose Better Memory if…
+                {t("landing.content.chooseBetterMemory")}
               </h3>
               <p className="mt-3 font-serif text-base leading-relaxed text-foreground/80">
                 {answer.chooseSolomindlm}
@@ -122,14 +129,16 @@ function QuickAnswer({ page, onSignup }: { page: SeoContentPageConfig; onSignup:
 }
 
 function ComparisonTable({ page }: { page: SeoContentPageConfig }) {
+  const { t } = useI18n();
   const rows = page.comparisonTable;
   if (!rows) return null;
+  const competitor = page.competitorName ?? t("landing.content.alternativeFallback");
 
   return (
     <section aria-labelledby="table-title" className="px-6 pt-16">
       <div className="mx-auto max-w-280">
         <h2 id="table-title" className="font-display text-3xl font-bold tracking-tight">
-          Side by side
+          {t("landing.content.sideBySide")}
         </h2>
         {/* The table keeps a min width and scrolls sideways inside the card on phones. */}
         <Card variant="flush" className="mt-6">
@@ -137,12 +146,12 @@ function ComparisonTable({ page }: { page: SeoContentPageConfig }) {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col" className="w-44">
-                  Topic
+                  {t("landing.content.topicColumn")}
                 </TableHead>
                 <TableHead scope="col" highlight>
                   Better Memory
                 </TableHead>
-                <TableHead scope="col">{competitorOf(page)}</TableHead>
+                <TableHead scope="col">{competitor}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -163,16 +172,19 @@ function ComparisonTable({ page }: { page: SeoContentPageConfig }) {
 }
 
 function SeoContentSources({ page }: { page: SeoContentPageConfig }) {
+  const { t, locale } = useI18n();
   if (!page.sources || page.sources.length === 0) return null;
   const checked = getSeoContentLastUpdated(page);
+  const competitor = page.competitorName ?? t("landing.content.alternativeFallback");
 
   return (
     <p className="mt-3 font-sans text-xs leading-relaxed text-muted-foreground">
-      {page.competitorName} details checked <time dateTime={checked}>{formatSeoDate(checked)}</time>{" "}
-      against:{" "}
+      {t("landing.content.detailsCheckedPrefix", { competitor })}{" "}
+      <time dateTime={checked}>{formatLocalizedSeoDate(checked, locale)}</time>{" "}
+      {t("landing.content.detailsCheckedAgainst")}{" "}
       {page.sources.map((source, index) => (
         <span key={source.url}>
-          {index > 0 ? ", " : null}
+          {index > 0 ? (locale === "zh-CN" ? "、" : ", ") : null}
           <a
             href={source.url}
             target="_blank"
@@ -183,7 +195,7 @@ function SeoContentSources({ page }: { page: SeoContentPageConfig }) {
           </a>
         </span>
       ))}
-      . Plans and features change; check their site before you decide.
+      {t("landing.content.detailsCheckedSuffix")}
     </p>
   );
 }
@@ -224,6 +236,7 @@ function Article({ sections }: { sections: SeoContentPageConfig["sections"] }) {
 }
 
 function RelatedPages({ links }: { links: SeoContentPageConfig["relatedLinks"] }) {
+  const { t } = useI18n();
   if (links.length === 0) return null;
 
   return (
@@ -231,13 +244,14 @@ function RelatedPages({ links }: { links: SeoContentPageConfig["relatedLinks"] }
       <div className="mx-auto max-w-280">
         <SectionHeading
           id="related-title"
-          eyebrow="Keep reading"
+          eyebrow={t("landing.content.keepReading")}
           title={
             <>
-              Related <Accent>pages</Accent>
+              {t("landing.content.relatedPagesLead")}{" "}
+              <Accent>{t("landing.content.relatedPagesAccent")}</Accent>
             </>
           }
-          sub="Continue with Better Memory study and research workflows."
+          sub={t("landing.content.relatedPagesSub")}
         />
         <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {links.map((link) => (

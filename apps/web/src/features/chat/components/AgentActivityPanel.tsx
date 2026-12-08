@@ -8,6 +8,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/shared/components/ui/collapsible";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type {
   AgentGroundingCheck,
   ChatActivityPhase,
@@ -49,6 +50,7 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
     references,
     clarificationResponse,
   }) => {
+    const { t } = useI18n();
     const triggerId = useId();
     const hardGroundingChecks = useMemo(
       () => groundingChecks.filter((g) => !g.soft),
@@ -116,7 +118,7 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
       const currentPhase = (activityPhase ?? historicalPhase ?? undefined) as string | undefined;
 
       if (clarificationResponse) {
-        return { headerPrimary: "Need a bit more context", headerMeta: null as string | null };
+        return { headerPrimary: t("chat.activity.moreContext"), headerMeta: null as string | null };
       }
 
       if (useClaudeLayout) {
@@ -127,22 +129,27 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
 
         let primary: string;
         if (q) {
-          primary = `Searched sources for "${q}"`;
+          primary = t("chat.activity.searchedFor", { query: q });
         } else if (aggregatedSources.length > 0 || (references?.length ?? 0) > 0) {
-          primary = "Searched sources";
+          primary = t("chat.activity.searched");
         } else if (searching || hasSearchDocuments) {
-          primary = "Searching your materials…";
+          primary = t("chat.activity.searching");
         } else {
-          primary = "Searched sources";
+          primary = t("chat.activity.searched");
         }
 
         const n = aggregatedSources.length;
-        const meta = n > 0 ? `${n} result${n === 1 ? "" : "s"}` : null;
+        const meta =
+          n > 0
+            ? n === 1
+              ? t("discover.resultOne")
+              : t("discover.resultMany", { count: n })
+            : null;
         return { headerPrimary: primary, headerMeta: meta };
       }
 
       if (currentPhase === "completed") {
-        return { headerPrimary: "Response complete", headerMeta: null as string | null };
+        return { headerPrimary: t("chat.activity.complete"), headerMeta: null as string | null };
       }
 
       if (activityDetail?.trim()) {
@@ -153,7 +160,10 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
       }
 
       const fallback = getStatusMessage(currentPhase);
-      return { headerPrimary: fallback ?? "Working…", headerMeta: null as string | null };
+      return {
+        headerPrimary: fallback ?? t("chat.activity.working"),
+        headerMeta: null as string | null,
+      };
     }, [
       activityPhase,
       activityDetail,
@@ -166,6 +176,7 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
       aggregatedSources.length,
       references?.length,
       isStreaming,
+      t,
     ]);
 
     const hasActivity =
@@ -239,8 +250,9 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
                     </span>
                     {aggregatedSources.length > 0 ? (
                       <span className="shrink-0 tabular-nums text-muted-foreground">
-                        {aggregatedSources.length} result
-                        {aggregatedSources.length === 1 ? "" : "s"}
+                        {aggregatedSources.length === 1
+                          ? t("discover.resultOne")
+                          : t("discover.resultMany", { count: aggregatedSources.length })}
                       </span>
                     ) : null}
                   </div>
@@ -249,10 +261,10 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
                     {aggregatedSources.length === 0 ? (
                       <p className="m-0 min-w-0 leading-snug text-muted-foreground">
                         {isStreaming && !searchFullyDone
-                          ? "Searching your materials…"
+                          ? t("chat.activity.searching")
                           : searchFailed
-                            ? "Couldn't search your sources. Try sending your message again."
-                            : "No matching sections found in your sources."}
+                            ? t("chat.activity.searchFailed")
+                            : t("chat.activity.noMatchingSections")}
                       </p>
                     ) : (
                       <ul className="m-0 min-w-0 list-none divide-y divide-border/50 p-0">
@@ -267,7 +279,9 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
                             <span className="shrink-0 whitespace-nowrap text-right text-muted-foreground">
                               {src.isFullDocument
                                 ? null
-                                : `${src.sectionCount} relevant section${src.sectionCount === 1 ? "" : "s"}`}
+                                : src.sectionCount === 1
+                                  ? t("chat.activity.sectionOne")
+                                  : t("chat.activity.sectionMany", { count: src.sectionCount })}
                             </span>
                             {src.openUrl ? (
                               <Badge variant="outline" asChild>
@@ -293,7 +307,9 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
                   {showClaudeDone ? (
                     <div className="mt-2 flex items-center gap-1.5 text-muted-foreground">
                       <CircleCheck className="size-3.5 shrink-0 text-success" aria-hidden />
-                      <span className="font-medium text-foreground/70">Done</span>
+                      <span className="font-medium text-foreground/70">
+                        {t("chat.activity.done")}
+                      </span>
                     </div>
                   ) : null}
                 </div>
@@ -303,7 +319,7 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
             {showGroundingCallout && (
               <Alert variant="warning" role="status" className={useClaudeLayout ? "mt-3" : "mt-2"}>
                 <AlertTriangle aria-hidden />
-                <AlertTitle>Grounding check</AlertTitle>
+                <AlertTitle>{t("chat.activity.groundingCheck")}</AlertTitle>
                 <AlertDescription>
                   {hardGroundingChecks.map((g, gi) => (
                     <div key={gi}>

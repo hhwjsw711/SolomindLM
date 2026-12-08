@@ -12,6 +12,7 @@ import { Input } from "@/shared/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/shared/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Separator } from "@/shared/components/ui/separator";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   ACADEMIC_FIELD_GROUPS,
   type AcademicSjrWorstAllowed,
@@ -115,6 +116,7 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
   setAcademic,
   showTopDivider = true,
 }) => {
+  const { t } = useI18n();
   const id = useId();
   const [fieldsOpen, setFieldsOpen] = useState(false);
   const [fieldQuery, setFieldQuery] = useState("");
@@ -169,26 +171,26 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
   return (
     <div className="flex flex-col gap-4 font-sans">
       {showTopDivider ? <Separator /> : null}
-      <p className="text-xs font-semibold text-foreground">Academic papers</p>
+      <p className="text-xs font-semibold text-foreground">{t("discover.academic.heading")}</p>
 
       <FieldSet>
         <FieldLegend id={ids.legend} variant="label">
-          Publication year
+          {t("discover.academic.pubYear")}
         </FieldLegend>
         <RadioGroup aria-labelledby={ids.legend} value={yearMode} onValueChange={setYearMode}>
           <Field orientation="horizontal">
             <RadioGroupItem value="all" id={ids.all} />
-            <FieldLabel htmlFor={ids.all}>All years</FieldLabel>
+            <FieldLabel htmlFor={ids.all}>{t("discover.academic.allYears")}</FieldLabel>
           </Field>
 
           <div className="flex flex-col gap-2">
             <Field orientation="horizontal">
               <RadioGroupItem value="lastN" id={ids.lastN} />
-              <FieldLabel htmlFor={ids.lastN}>Last N years</FieldLabel>
+              <FieldLabel htmlFor={ids.lastN}>{t("discover.academic.lastNYears")}</FieldLabel>
             </Field>
             <div className="pl-7">
               <Field orientation="horizontal" data-disabled={yearMode !== "lastN"}>
-                <FieldLabel htmlFor={ids.years}>Years</FieldLabel>
+                <FieldLabel htmlFor={ids.years}>{t("discover.academic.years")}</FieldLabel>
                 <Input
                   id={ids.years}
                   type="number"
@@ -212,12 +214,12 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
           <div className="flex flex-col gap-2">
             <Field orientation="horizontal">
               <RadioGroupItem value="custom" id={ids.custom} />
-              <FieldLabel htmlFor={ids.custom}>Custom range</FieldLabel>
+              <FieldLabel htmlFor={ids.custom}>{t("discover.academic.customRange")}</FieldLabel>
             </Field>
             <div className="flex flex-col gap-2 pl-7">
               <div className="grid grid-cols-2 gap-2">
                 <Field data-disabled={yearMode !== "custom"} data-invalid={rangeInvalid}>
-                  <FieldLabel htmlFor={ids.from}>From</FieldLabel>
+                  <FieldLabel htmlFor={ids.from}>{t("discover.academic.from")}</FieldLabel>
                   <Input
                     id={ids.from}
                     type="number"
@@ -232,7 +234,7 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
                   />
                 </Field>
                 <Field data-disabled={yearMode !== "custom"} data-invalid={rangeInvalid}>
-                  <FieldLabel htmlFor={ids.to}>To</FieldLabel>
+                  <FieldLabel htmlFor={ids.to}>{t("discover.academic.to")}</FieldLabel>
                   <Input
                     id={ids.to}
                     type="number"
@@ -248,7 +250,7 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
                 </Field>
               </div>
               {rangeInvalid ? (
-                <FieldError id={ids.rangeError}>From must be before To</FieldError>
+                <FieldError id={ids.rangeError}>{t("discover.academic.rangeError")}</FieldError>
               ) : null}
             </div>
           </div>
@@ -262,7 +264,7 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
             checked={Boolean(academic.hasFullText)}
             onCheckedChange={(v) => setAcademic({ hasFullText: v === true || undefined })}
           />
-          <FieldLabel htmlFor={ids.pdf}>Has PDF</FieldLabel>
+          <FieldLabel htmlFor={ids.pdf}>{t("discover.academic.hasPdf")}</FieldLabel>
         </Field>
         <Field orientation="horizontal">
           <Checkbox
@@ -270,18 +272,18 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
             checked={Boolean(academic.openAccessOnly)}
             onCheckedChange={(v) => setAcademic({ openAccessOnly: v === true || undefined })}
           />
-          <FieldLabel htmlFor={ids.openAccess}>Open access</FieldLabel>
+          <FieldLabel htmlFor={ids.openAccess}>{t("discover.academic.openAccess")}</FieldLabel>
         </Field>
       </div>
 
       <Field>
-        <FieldLabel htmlFor={ids.minCitations}>Minimum citations</FieldLabel>
+        <FieldLabel htmlFor={ids.minCitations}>{t("discover.academic.minCitations")}</FieldLabel>
         <Input
           id={ids.minCitations}
           type="number"
           inputMode="numeric"
           min={0}
-          placeholder="Any"
+          placeholder={t("discover.academic.any")}
           value={academic.minCitations ?? ""}
           onChange={(e) => {
             const n = parseOptionalInt(e.target.value);
@@ -299,9 +301,11 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
             className="group/fields w-full justify-between"
           >
             <span>
-              Field of study
+              {t("discover.academic.fieldOfStudy")}
               {selectedCount > 0 ? (
-                <span className="text-muted-foreground"> · {selectedCount} selected</span>
+                <span className="text-muted-foreground">
+                  {t("discover.academic.selectedSuffix", { count: selectedCount })}
+                </span>
               ) : null}
             </span>
             <ChevronDown
@@ -317,8 +321,8 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
                 <Search aria-hidden />
               </InputGroupAddon>
               <InputGroupInput
-                aria-label="Filter fields"
-                placeholder="Search fields"
+                aria-label={t("discover.academic.filterFieldsAria")}
+                placeholder={t("discover.academic.searchFieldsPlaceholder")}
                 value={fieldQuery}
                 onChange={(e) => setFieldQuery(e.target.value)}
               />
@@ -363,7 +367,9 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
                             setMoreOpenByGroup((m) => ({ ...m, [group.id]: !moreOpen }))
                           }
                         >
-                          {moreOpen ? "Show less" : `Show ${more.length} more`}
+                          {moreOpen
+                            ? t("discover.academic.showLess")
+                            : t("discover.academic.showMore", { count: more.length })}
                         </Button>
                       </div>
                     ) : null}

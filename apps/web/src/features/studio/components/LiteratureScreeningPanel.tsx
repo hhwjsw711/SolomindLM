@@ -23,6 +23,7 @@ import {
   EmptyTitle,
 } from "@/shared/components/ui/empty";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { downloadBlob } from "@/shared/utils/downloadFile";
 import {
@@ -46,13 +47,6 @@ const SCREENING_GRID_STYLE = {
   "--screening-cols": "minmax(300px, 0.95fr) minmax(420px, 1fr)",
 } as React.CSSProperties;
 
-/** Screen-reader prefix for a criterion's icon. */
-const CRITERION_STATUS_LABEL: Record<ScreeningCriterionStatus, string> = {
-  met: "Met: ",
-  unclear: "Partly met or unclear: ",
-  not_met: "Not met: ",
-};
-
 /** Plain-text status for the CSV export. */
 const CRITERION_STATUS_TEXT: Record<ScreeningCriterionStatus, string> = {
   met: "met",
@@ -66,6 +60,7 @@ export const LiteratureScreeningPanel: React.FC<LiteratureScreeningPanelProps> =
   sessionId,
   onClose,
 }) => {
+  const { t } = useI18n();
   const [expandedDecisionKeys, setExpandedDecisionKeys] = useState<Set<number>>(new Set());
 
   const session = useLiteratureReviewSession(sessionId);
@@ -104,7 +99,7 @@ export const LiteratureScreeningPanel: React.FC<LiteratureScreeningPanelProps> =
   return (
     <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden border-l border-border/50 bg-background">
       <ScreeningPanelHeader
-        title="Screening Decisions and Outcome Summary"
+        title={t("studio.lit.screeningTitle")}
         canExport={total > 0}
         onExport={handleExport}
         onClose={onClose}
@@ -144,6 +139,7 @@ function ScreeningPanelHeader({
   onExport: () => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="@container/screening-toolbar flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-background px-4">
       <div className="min-w-0 flex-1">
@@ -155,17 +151,17 @@ function ScreeningPanelHeader({
           size="sm-adaptive"
           onClick={onExport}
           disabled={!canExport}
-          title="Export screening decisions"
+          title={t("studio.lit.exportScreening")}
         >
           <Download />
-          <span className="@max-md/screening-toolbar:sr-only">Export</span>
+          <span className="@max-md/screening-toolbar:sr-only">{t("studio.lit.export")}</span>
         </Button>
         <Button
           variant="ghost"
           size="icon-md"
           onClick={onClose}
-          aria-label="Close screening panel"
-          title="Close"
+          aria-label={t("studio.lit.closeScreeningPanel")}
+          title={t("common.close")}
         >
           <X />
         </Button>
@@ -175,28 +171,28 @@ function ScreeningPanelHeader({
 }
 
 function LoadingState() {
+  const { t } = useI18n();
   return (
     <div
       role="status"
       className="flex flex-col items-center justify-center gap-3 py-16 text-sm text-muted-foreground"
     >
       <Spinner aria-hidden className="size-6" />
-      <p>Loading screening decisions…</p>
+      <p>{t("studio.lit.loadingScreening")}</p>
     </div>
   );
 }
 
 function EmptyState() {
+  const { t } = useI18n();
   return (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <BookOpen />
         </EmptyMedia>
-        <EmptyTitle>No screening decisions yet</EmptyTitle>
-        <EmptyDescription>
-          Decisions appear here after the screening step completes in your literature review.
-        </EmptyDescription>
+        <EmptyTitle>{t("studio.lit.noScreeningTitle")}</EmptyTitle>
+        <EmptyDescription>{t("studio.lit.noScreeningDesc")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -204,13 +200,17 @@ function EmptyState() {
 
 /** The criteria every paper below was checked against, derived from the research question. */
 function EligibilityCriteriaSummary({ criteria }: { criteria: ScreeningCriterion[] }) {
+  const { t } = useI18n();
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="border-b border-border/50 px-4 py-3">
       <h3 id={headingId} className="font-sans text-xs font-medium text-muted-foreground">
-        Eligibility criteria
+        {t("studio.lit.eligibilityCriteria")}
       </h3>
-      <ol aria-label="Eligibility criteria" className="mt-2 space-y-1.5 text-xs leading-relaxed">
+      <ol
+        aria-label={t("studio.lit.eligibilityCriteria")}
+        className="mt-2 space-y-1.5 text-xs leading-relaxed"
+      >
         {criteria.map((criterion, index) => (
           <li key={criterion.label} className="flex gap-2">
             <span className="shrink-0 font-sans tabular-nums text-muted-foreground">
@@ -237,13 +237,16 @@ function ScreeningDecisionGrid({
   expandedDecisionKeys: Set<number>;
   onToggleExpanded: (paperIndex: number) => void;
 }) {
+  const { t } = useI18n();
   return (
     <div style={SCREENING_GRID_STYLE}>
       <div className="sticky top-0 z-10 grid border-b border-border/50 bg-muted font-sans text-xs font-medium text-muted-foreground @3xl/screening:grid-cols-(--screening-cols)">
         <div className="border-border/50 px-4 py-2.5 @3xl/screening:border-r">
-          Papers ({decisions.length})
+          {t("studio.lit.papersCount", { count: decisions.length })}
         </div>
-        <div className="hidden px-4 py-2.5 @3xl/screening:block">Screening Results</div>
+        <div className="hidden px-4 py-2.5 @3xl/screening:block">
+          {t("studio.lit.screeningResults")}
+        </div>
       </div>
       <ul>
         {decisions.map((decision) => (
@@ -282,6 +285,7 @@ function ScreeningDecisionRow({
 }
 
 function PaperSummaryCell({ decision }: { decision: LiteratureScreeningDecision }) {
+  const { t } = useI18n();
   const authors = formatAuthorsLine(decision.authors);
   const meta = [decision.year != null ? String(decision.year) : null, authors]
     .filter(Boolean)
@@ -303,11 +307,11 @@ function PaperSummaryCell({ decision }: { decision: LiteratureScreeningDecision 
         <div className="flex flex-wrap gap-3 pt-1 font-sans text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <Quote className="size-3" />
-            Cite
+            {t("studio.lit.cite")}
           </span>
           <span className="inline-flex items-center gap-1">
             <PlusCircle className="size-3" />
-            My References
+            {t("studio.lit.myReferences")}
           </span>
         </div>
       </div>
@@ -327,6 +331,7 @@ function ScreeningResultCell({
   isExpanded: boolean;
   onToggleExpanded: () => void;
 }) {
+  const { t } = useI18n();
   const isIncluded = decision.decision === "included";
   const criteriaId = useId();
   const hasCriteria = criteria.length > 0;
@@ -353,7 +358,7 @@ function ScreeningResultCell({
             aria-controls={isExpanded ? criteriaId : undefined}
           >
             <span className="inline-flex items-center gap-1 font-medium text-muted-foreground">
-              {isExpanded ? "Hide screening criteria" : "View screening criteria"}
+              {isExpanded ? t("studio.lit.hideCriteria") : t("studio.lit.viewCriteria")}
               <ChevronDown className={cn("transition-transform", isExpanded && "rotate-180")} />
             </span>
           </Button>
@@ -371,16 +376,18 @@ function ScreeningResultCell({
 }
 
 function CriterionChip({ criterion }: { criterion: ScreeningCriterionCheck }) {
+  const { t } = useI18n();
   return (
     <span className="inline-flex items-center gap-1.5 font-sans text-xs leading-none text-muted-foreground">
       <CriterionIcon status={criterion.status} />
-      <span className="sr-only">{CRITERION_STATUS_LABEL[criterion.status]}</span>
+      <span className="sr-only">{t(`studio.lit.criterion.${criterion.status}`)}</span>
       {criterion.label}
     </span>
   );
 }
 
 function CriterionDetail({ criterion }: { criterion: ScreeningCriterionCheck }) {
+  const { t } = useI18n();
   return (
     <div className="flex gap-2 text-xs leading-relaxed">
       <span className="shrink-0 pt-0.5">
@@ -388,7 +395,7 @@ function CriterionDetail({ criterion }: { criterion: ScreeningCriterionCheck }) 
       </span>
       <div className="min-w-0">
         <p className="font-medium text-foreground">
-          <span className="sr-only">{CRITERION_STATUS_LABEL[criterion.status]}</span>
+          <span className="sr-only">{t(`studio.lit.criterion.${criterion.status}`)}</span>
           {criterion.label}
         </p>
         <p className="text-muted-foreground">{criterion.explanation}</p>
@@ -404,11 +411,12 @@ function CriterionIcon({ status }: { status: ScreeningCriterionStatus }) {
 }
 
 function DecisionBadge({ included }: { included: boolean }) {
+  const { t } = useI18n();
   const Icon = included ? CheckCircle2 : XCircle;
   return (
     <Badge variant="outline">
       <Icon aria-hidden className={included ? "text-success" : "text-destructive"} />
-      {included ? "Included" : "Excluded"}
+      {included ? t("studio.lit.included") : t("studio.lit.excluded")}
     </Badge>
   );
 }

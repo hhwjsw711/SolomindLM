@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import { Navigate } from "react-router-dom";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import {
   type ClusterHubPageConfig,
@@ -15,6 +16,7 @@ import { MarketingPage } from "./components/content/MarketingPage";
 import { PageHero } from "./components/content/PageHero";
 import { Stage } from "./components/content/Stage";
 import { Accent, SectionHeading } from "./components/home/SectionHeading";
+import { localizeClusterHubPage, localizeIntentLandingPage } from "./i18n/localizeLandingPages";
 import type { IntentLandingPageConfig } from "./intentLandingPages";
 import { getIntentTool } from "./intentTools";
 
@@ -25,12 +27,19 @@ type ClusterHubLandingPageProps = {
 type ToolGroupData = { section: ClusterHubSection; pages: IntentLandingPageConfig[] };
 
 export function ClusterHubLandingPage({ pagePath }: ClusterHubLandingPageProps) {
-  const page = getClusterHubPageByPath(pagePath);
-  if (!page) return <Navigate to="/" replace />;
+  const { t, locale } = useI18n();
+  const basePage = getClusterHubPageByPath(pagePath);
+  if (!basePage) return <Navigate to="/" replace />;
 
+  const page = localizeClusterHubPage(basePage, locale);
   const isStudents = page.cluster === "students";
   const groups = page.sections
-    .map((section) => ({ section, pages: resolveHubSectionPages(page, section) }))
+    .map((section) => ({
+      section,
+      pages: resolveHubSectionPages(page, section).map((child) =>
+        localizeIntentLandingPage(child, locale)
+      ),
+    }))
     .filter((group) => group.pages.length > 0);
 
   return (
@@ -45,7 +54,9 @@ export function ClusterHubLandingPage({ pagePath }: ClusterHubLandingPageProps) 
         {(openSignup) => (
           <>
             <PageHero
-              eyebrow={isStudents ? "For students" : "For researchers"}
+              eyebrow={
+                isStudents ? t("landing.content.forStudents") : t("landing.content.forResearchers")
+              }
               title={page.h1}
               titleAccent={page.h1Accent}
               lede={page.subheadline}
@@ -54,7 +65,7 @@ export function ClusterHubLandingPage({ pagePath }: ClusterHubLandingPageProps) 
             />
             <section aria-labelledby="tools-title" className="px-6">
               <h2 id="tools-title" className="sr-only">
-                {isStudents ? "Study tools" : "Research tools"}
+                {isStudents ? t("landing.content.studyTools") : t("landing.content.researchTools")}
               </h2>
               <Stage className="mx-auto max-w-280">
                 <div className="flex flex-col gap-10">
@@ -87,6 +98,7 @@ const toolGrid = cva("mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2", {
 
 /** One numbered group of the tool directory: heading row, description and a grid of tool cards. */
 function ToolGroup({ number, section, pages }: ToolGroupData & { number: number }) {
+  const { t } = useI18n();
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
@@ -94,7 +106,9 @@ function ToolGroup({ number, section, pages }: ToolGroupData & { number: number 
           {number} · {section.title}
         </h3>
         <p className="shrink-0 font-sans text-sm text-muted-foreground">
-          {pages.length} {pages.length === 1 ? "tool" : "tools"}
+          {pages.length === 1
+            ? t("landing.content.toolCountOne", { count: pages.length })
+            : t("landing.content.toolCountOther", { count: pages.length })}
         </p>
       </div>
       <p className="mt-2 max-w-2xl font-serif text-base text-foreground/70">
@@ -118,22 +132,24 @@ function ToolGroup({ number, section, pages }: ToolGroupData & { number: number 
 }
 
 function Guides({ page }: { page: ClusterHubPageConfig }) {
+  const { t } = useI18n();
   return (
     <section aria-labelledby="guides-title" className="px-6 pt-20">
       <div className="mx-auto max-w-280">
         <SectionHeading
           id="guides-title"
-          eyebrow="Keep reading"
+          eyebrow={t("landing.content.keepReading")}
           title={
             <>
-              Guides and <Accent>comparisons</Accent>
+              {t("landing.content.guidesTitleLead")}{" "}
+              <Accent>{t("landing.content.guidesTitleAccent")}</Accent>
             </>
           }
-          sub={`Practical workflows and tool comparisons to help you choose the right approach for ${
+          sub={
             page.cluster === "students"
-              ? "studying from your materials"
-              : "managing your reading list"
-          }.`}
+              ? t("landing.content.guidesSubStudents")
+              : t("landing.content.guidesSubResearch")
+          }
         />
         <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {page.guideLinks.map((link) => (

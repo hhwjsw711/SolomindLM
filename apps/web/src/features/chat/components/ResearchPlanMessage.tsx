@@ -5,6 +5,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/shared/components/ui/card";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { useLiteratureReport, useLiteratureTable } from "../services/literatureReviewApi";
 import { useLatestRunForPlan, useResearchPlan, useResearchSteps } from "../services/researchApi";
 import { mapDeepResearchSteps } from "../utils/deepResearchSteps";
@@ -63,6 +64,7 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
   onOpenTable,
   onOpenReport,
 }) => {
+  const { t } = useI18n();
   const [submitting, setSubmitting] = useState(false);
 
   const plan = useResearchPlan(planId);
@@ -137,16 +139,16 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
       : null;
 
   const headerTitle = isRejected
-    ? "Plan dismissed"
+    ? t("research.plan.dismissedTitle")
     : runFailed
-      ? "Run failed"
-      : (planTitle ?? "Research plan");
+      ? t("research.plan.failedTitle")
+      : (planTitle ?? t("research.plan.defaultTitle"));
 
   const headerSubtitle = isRejected
-    ? "This plan was cancelled. You can still chat normally."
+    ? t("research.plan.dismissedSubtitle")
     : runFailed
-      ? "Something went wrong. Ask a follow-up in chat, or start a new deep research run."
-      : "Review the sub-questions below, then approve to start deep research.";
+      ? t("research.plan.failedSubtitle")
+      : t("research.plan.draftSubtitle");
 
   const StatusIcon = isRejected ? Ban : runFailed ? X : FlaskConical;
 
@@ -168,16 +170,16 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
           {tableId ? (
             <ResultCard
               icon={FileSpreadsheet}
-              title={table?.title ?? "Evidence Table"}
-              description="Table"
+              title={table?.title ?? t("research.plan.evidenceTable")}
+              description={t("research.plan.tableDesc")}
               onOpen={() => onOpenTable?.(tableId)}
             />
           ) : null}
           {reportId ? (
             <ResultCard
               icon={FileText}
-              title={report?.title ?? "Deep Research Report"}
-              description="Document"
+              title={report?.title ?? t("research.plan.deepResearchReport")}
+              description={t("research.plan.documentDesc")}
               onOpen={() => onOpenReport?.(reportId)}
             />
           ) : null}
@@ -208,11 +210,11 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
                 {loadingFromServer ? (
                   <li className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
                     <Spinner className="shrink-0" />
-                    Loading plan…
+                    {t("research.plan.loading")}
                   </li>
                 ) : missingPlan ? (
                   <li className="py-3 text-sm text-muted-foreground">
-                    Could not load this research plan. Try refreshing the page.
+                    {t("research.plan.missing")}
                   </li>
                 ) : (
                   displaySubQuestions.map((sq, index) => (
@@ -229,7 +231,12 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
                             <div className="mt-2 flex flex-wrap gap-1.5">
                               {sq.sourceChannels.map((ch) => (
                                 <Badge key={ch} variant="outline">
-                                  {channelLabel(ch)}
+                                  {ch === "notebook" ||
+                                  ch === "web" ||
+                                  ch === "academic" ||
+                                  ch === "news"
+                                    ? t(`research.channel.${ch}`)
+                                    : channelLabel(ch)}
                                 </Badge>
                               ))}
                             </div>
@@ -250,7 +257,9 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
                   <span className="font-medium tabular-nums text-foreground">
                     {displaySubQuestions.length}
                   </span>
-                  {displaySubQuestions.length === 1 ? " sub-question" : " sub-questions"}
+                  {displaySubQuestions.length === 1
+                    ? t("research.plan.subQuestionOne")
+                    : t("research.plan.subQuestionMany")}
                 </p>
                 <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                   <Button
@@ -259,7 +268,7 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
                     disabled={submitting}
                     className="w-full sm:w-auto"
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </Button>
                   <Button
                     onClick={handleApprove}
@@ -269,12 +278,12 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
                     {submitting ? (
                       <>
                         <Spinner aria-hidden />
-                        Starting…
+                        {t("research.plan.starting")}
                       </>
                     ) : (
                       <>
                         <Check aria-hidden strokeWidth={2.5} />
-                        Approve & Research
+                        {t("research.plan.approveCta")}
                       </>
                     )}
                   </Button>

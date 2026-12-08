@@ -11,6 +11,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { countActiveFilters, type FilterPatch, type FilterState } from "./filterState";
 import { SOURCE_TYPE_META, SOURCE_TYPES, type SourceType } from "./sourceTypes";
@@ -37,6 +38,7 @@ export function DiscoveryToolbar({
   onFiltersChange,
   onFiltersReset,
 }: DiscoveryToolbarProps) {
+  const { t } = useI18n();
   const searchId = useId();
   const activeCount = countActiveFilters(filters);
 
@@ -50,7 +52,7 @@ export function DiscoveryToolbar({
         }}
       >
         <label htmlFor={searchId} className="sr-only">
-          Search sources
+          {t("discover.searchLabel")}
         </label>
         <InputGroup>
           <InputGroupAddon>
@@ -61,7 +63,7 @@ export function DiscoveryToolbar({
             autoFocus
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search for articles, papers, or websites..."
+            placeholder={t("discover.searchPlaceholder")}
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton
@@ -71,7 +73,7 @@ export function DiscoveryToolbar({
               disabled={!query.trim() || isLoading || disabled}
             >
               {isLoading ? <Spinner aria-hidden /> : null}
-              Search
+              {t("discover.searchBtn")}
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
@@ -82,14 +84,15 @@ export function DiscoveryToolbar({
           type="multiple"
           variant="outline"
           size="sm"
-          aria-label="Source types"
+          aria-label={t("discover.sourceTypes")}
           value={filters.sourceTypes}
           onValueChange={(value) =>
             onFiltersChange({ sourceTypes: value.length ? (value as SourceType[]) : ["web"] })
           }
         >
           {SOURCE_TYPES.map((type) => {
-            const { label, icon: Icon } = SOURCE_TYPE_META[type];
+            const { icon: Icon } = SOURCE_TYPE_META[type];
+            const label = t(`discover.sourceType.${type}`);
             return (
               <ToggleGroupItem key={type} value={type}>
                 <Icon aria-hidden />
@@ -106,10 +109,14 @@ export function DiscoveryToolbar({
               type="button"
               variant="outline"
               size="sm"
-              aria-label={activeCount > 0 ? `Filters, ${activeCount} active` : "Filters"}
+              aria-label={
+                activeCount > 0
+                  ? t("discover.filtersActive", { count: activeCount })
+                  : t("discover.filters")
+              }
             >
               <SlidersHorizontal aria-hidden />
-              Filters
+              {t("discover.filters")}
               {activeCount > 0 && <Badge variant="secondary">{activeCount}</Badge>}
             </Button>
           </PopoverTrigger>

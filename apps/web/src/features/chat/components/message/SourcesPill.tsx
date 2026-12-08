@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Favicon } from "@/shared/components/Favicon";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ExternalSource } from "../ExternalSourcesModal";
 
 const MAX_FAVICONS = 3;
@@ -31,15 +32,21 @@ interface SourcesPillProps {
 
 /** "N sources" button with a stack of favicons; opens the panel's external-sources dialog. */
 export function SourcesPill({ sources, onOpen }: SourcesPillProps) {
+  const { t } = useI18n();
   const urls = useMemo(() => previewUrls(sources), [sources]);
   const count = sources.length;
-  const noun = count === 1 ? "source" : "sources";
+  const label =
+    count === 1 ? t("chat.sourcesPill.one", { count }) : t("chat.sourcesPill.other", { count });
+  const ariaLabel =
+    count === 1
+      ? t("chat.sourcesPill.viewOne", { count })
+      : t("chat.sourcesPill.viewOther", { count });
   return (
     <Button
       type="button"
       variant="outline"
       size="sm"
-      aria-label={`View ${count} ${noun}`}
+      aria-label={ariaLabel}
       onClick={() => onOpen?.(sources)}
     >
       <span className="flex -space-x-2" aria-hidden>
@@ -52,9 +59,7 @@ export function SourcesPill({ sources, onOpen }: SourcesPillProps) {
           </span>
         ))}
       </span>
-      <span>
-        {count} {noun}
-      </span>
+      <span>{label}</span>
     </Button>
   );
 }
