@@ -10,6 +10,9 @@ import {
   PRO_FEATURE_LIMITS,
 } from "@convex/_lib/errors";
 import { ConvexError } from "convex/values";
+import { getActiveLocale, type UiLocale } from "@/shared/i18n/locales";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { translate } from "@/shared/i18n/translate";
 
 const LIMIT_TYPES: readonly LimitType[] = [
   "notebook",
@@ -291,12 +294,6 @@ const FEATURE_NAMES: Record<DailyFeature, { one: string; many: string }> = {
   deepResearch: { one: "deep research", many: "deep research runs" },
 };
 
-const WINDOW_LABELS: Record<LimitWindow, { adjective: string; per: string; rolling: string }> = {
-  day: { adjective: "Daily", per: "day", rolling: "rolling day" },
-  week: { adjective: "Weekly", per: "week", rolling: "rolling week" },
-  month: { adjective: "30-day", per: "30 days", rolling: "rolling 30 days" },
-};
-
 function capitalize(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
@@ -304,70 +301,89 @@ function capitalize(text: string): string {
 /**
  * Get a user-friendly error message for a limit error
  */
-export function getLimitErrorMessage(parsedError: ParsedLimitError): string {
+export function getLimitErrorMessage(
+  parsedError: ParsedLimitError,
+  locale: UiLocale = getActiveLocale()
+): string {
   const { limitType, limit, current, feature } = parsedError;
 
   if (limitType === "notebook") {
-    return `You've reached your notebook limit (${current}/${limit}).`;
+    return translate(locale, "error.limit.notebook", { current, limit });
   }
 
   if (limitType === "source") {
-    return `You've reached your source limit (${current}/${limit}).`;
+    return translate(locale, "error.limit.source", { current, limit });
   }
 
   if (limitType === "plan") {
-    return feature
-      ? `${capitalize(FEATURE_NAMES[feature]?.one ?? feature)} is a Pro feature.`
-      : "This is a Pro feature.";
+    if (!feature) return translate(locale, "error.limit.proFeatureGeneric");
+    const oneKey = `error.feature.${feature}.one` as TranslationKey;
+    const localizedFeature = FEATURE_NAMES[feature] ? translate(locale, oneKey) : feature;
+    const displayFeature = locale === "en" ? capitalize(localizedFeature) : localizedFeature;
+    return translate(locale, "error.limit.proFeature", { feature: displayFeature });
   }
 
   if (limitType === "concurrent" || limitType === "retry") {
-    return parsedError.message ?? `You've reached a limit (${current}/${limit}).`;
+    if (locale === "en" && parsedError.message) return parsedError.message;
+    return translate(locale, "error.limit.generic", { current, limit });
   }
 
   if (limitType === "daily" && feature) {
-    const featureName = FEATURE_NAMES[feature]?.one ?? feature;
-    const window = WINDOW_LABELS[parsedError.window ?? "day"];
-    return `${window.adjective} ${featureName} limit reached (${current}/${limit}).`;
+    const oneKey = `error.feature.${feature}.one` as TranslationKey;
+    const featureName = FEATURE_NAMES[feature] ? translate(locale, oneKey) : feature;
+    const windowKey = parsedError.window ?? "day";
+    const windowAdj = translate(locale, `error.window.${windowKey}.adjective` as TranslationKey);
+    return translate(locale, "error.limit.daily", {
+      window: windowAdj,
+      feature: featureName,
+      current,
+      limit,
+    });
   }
 
-  return `You've reached a limit (${current}/${limit}).`;
+  return translate(locale, "error.limit.generic", { current, limit });
 }
 
 /**
  * Get the upgrade message for a limit error
  */
-export function getUpgradeMessage(parsedError: ParsedLimitError): string {
+export function getUpgradeMessage(
+  parsedError: ParsedLimitError,
+  locale: UiLocale = getActiveLocale()
+): string {
   const { limitType, feature, isPro } = parsedError;
 
   if (!isUpgradeableLimit(parsedError)) return "";
 
   if (isPro) {
     if (limitType === "daily") {
-      const window = WINDOW_LABELS[parsedError.window ?? "day"];
-      return `This limit refreshes on a ${window.rolling}—try again later, or contact support if you need a higher cap.`;
+      const windowKey = parsedError.window ?? "day";
+      const rolling = translate(locale, `error.window.${windowKey}.rolling` as TranslationKey);
+      return translate(locale, "error.upgrade.proDaily", { rolling });
     }
-    return "Contact support to increase your limits.";
+    return translate(locale, "error.upgrade.proOther");
   }
 
   if (limitType === "plan") {
-    return "Upgrade to Pro to use it.";
+    return translate(locale, "error.upgrade.plan");
   }
 
   if (limitType === "notebook") {
-    return "Upgrade for up to 200 notebooks.";
+    return translate(locale, "error.upgrade.notebook");
   }
 
   if (limitType === "source") {
-    return "Upgrade to Pro for up to 200 sources per notebook, or remove a source from this notebook to add another.";
+    return translate(locale, "error.upgrade.source");
   }
 
   if (limitType === "daily" && feature && PRO_FEATURE_LIMITS[feature]) {
     const pro = PRO_FEATURE_LIMITS[feature];
-    return `Upgrade for ${pro.rate} ${FEATURE_NAMES[feature].many}/${WINDOW_LABELS[pro.window].per}.`;
+    const many = translate(locale, `error.feature.${feature}.many` as TranslationKey);
+    const per = translate(locale, `error.window.${pro.window}.per` as TranslationKey);
+    return translate(locale, "error.upgrade.daily", { rate: pro.rate, feature: many, per });
   }
 
-  return "Upgrade to Pro for higher limits.";
+  return translate(locale, "error.upgrade.generic");
 }
 
 // --- Structured service errors (ConvexError.data.type from convex/_lib/errors.ts) ---
@@ -493,21 +509,36 @@ export function parseServiceError(error: unknown): ParsedServiceError | null {
   return null;
 }
 
-export function getServiceErrorMessage(parsed: ParsedServiceError): string {
+export function getServiceErrorMessage(
+  parsed: ParsedServiceError,
+  locale: UiLocale = getActiveLocale()
+): string {
   switch (parsed.kind) {
     case "external_service":
-      return (
-        parsed.detail ||
-        `${parsed.service} is temporarily unavailable${parsed.retryable ? ". Try again." : "."}`
+      if (locale === "en" && parsed.detail) return parsed.detail;
+      return translate(
+        locale,
+        parsed.retryable ? "error.service.externalRetry" : "error.service.externalUnavailable",
+        { service: parsed.service }
       );
     case "storage":
-      return parsed.detail || `Storage ${parsed.operation} failed.`;
+      if (locale === "en" && parsed.detail) return parsed.detail;
+      return translate(locale, "error.service.storageFailed", { operation: parsed.operation });
     case "input_validation":
-      return parsed.detail || "Invalid input.";
+      if (locale === "en" && parsed.detail) return parsed.detail;
+      return parsed.detail || translate(locale, "error.service.invalidInput");
     case "endpoint":
+      if (locale !== "en") {
+        if (parsed.code === "UNAUTHENTICATED") {
+          return translate(locale, "error.endpoint.unauthenticated");
+        }
+        if (parsed.code === "FORBIDDEN") return translate(locale, "error.endpoint.forbidden");
+        if (parsed.code === "NOT_FOUND") return translate(locale, "error.endpoint.notFound");
+        if (parsed.code === "INTERNAL_ERROR") return translate(locale, "error.endpoint.internal");
+      }
       return parsed.message;
     default:
-      return "Something went wrong.";
+      return translate(locale, "error.generic");
   }
 }
 
@@ -610,24 +641,28 @@ export function isUnauthenticatedError(error: unknown): boolean {
  */
 export function getUserFacingErrorMessage(
   error: unknown,
-  fallback = "Something went wrong.",
-  options?: { fallbackOnRawError?: boolean }
+  fallback?: string,
+  options?: { fallbackOnRawError?: boolean; locale?: UiLocale }
 ): string {
+  const locale = options?.locale ?? getActiveLocale();
+  const resolvedFallback = fallback ?? translate(locale, "error.generic");
+
   const limit = parseLimitError(error);
   if (limit) {
-    return getLimitErrorMessage(limit);
+    return getLimitErrorMessage(limit, locale);
   }
 
   const service = parseServiceError(error);
   if (service) {
-    return service.kind === "endpoint"
-      ? formatEndpointMessage(service)
-      : getServiceErrorMessage(service);
+    if (service.kind === "endpoint" && locale === "en") {
+      return formatEndpointMessage(service);
+    }
+    return getServiceErrorMessage(service, locale);
   }
 
   if (error instanceof ConvexError && typeof error.data === "string") {
     const cleaned = error.data.trim();
-    return cleaned || fallback;
+    return cleaned || resolvedFallback;
   }
   if (
     error &&
@@ -636,7 +671,7 @@ export function getUserFacingErrorMessage(
     typeof (error as { data: unknown }).data === "string"
   ) {
     const cleaned = (error as { data: string }).data.trim();
-    return cleaned || fallback;
+    return cleaned || resolvedFallback;
   }
 
   if (error instanceof Error) {
@@ -644,35 +679,36 @@ export function getUserFacingErrorMessage(
     if (embedded !== null) {
       if (typeof embedded === "string") {
         const cleaned = embedded.trim();
-        return cleaned || fallback;
+        return cleaned || resolvedFallback;
       }
       if (typeof embedded === "object") {
         const embeddedLimit = parseLimitFromObject(embedded as Record<string, unknown>);
-        if (embeddedLimit) return getLimitErrorMessage(embeddedLimit);
+        if (embeddedLimit) return getLimitErrorMessage(embeddedLimit, locale);
         const embeddedService = parseServiceError({ data: embedded });
         if (embeddedService) {
-          return embeddedService.kind === "endpoint"
-            ? formatEndpointMessage(embeddedService)
-            : getServiceErrorMessage(embeddedService);
+          if (embeddedService.kind === "endpoint" && locale === "en") {
+            return formatEndpointMessage(embeddedService);
+          }
+          return getServiceErrorMessage(embeddedService, locale);
         }
       }
     }
 
     if (options?.fallbackOnRawError) {
-      return fallback;
+      return resolvedFallback;
     }
 
     const cleaned = cleanErrorMessage(error.message);
-    return cleaned || fallback;
+    return cleaned || resolvedFallback;
   }
 
   if (typeof error === "string") {
     if (options?.fallbackOnRawError) {
-      return fallback;
+      return resolvedFallback;
     }
     const cleaned = cleanErrorMessage(error);
-    return cleaned || fallback;
+    return cleaned || resolvedFallback;
   }
 
-  return fallback;
+  return resolvedFallback;
 }

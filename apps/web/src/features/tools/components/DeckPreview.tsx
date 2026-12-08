@@ -6,6 +6,7 @@ import {
 } from "@/features/studio/components/flashcards/FlashcardContent";
 import { FlipCard } from "@/features/studio/components/flashcards/FlipCard";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { FreeDeckCard } from "../lib/freeToolClient";
 
 function FlipHint({ children }: { children: string }) {
@@ -19,6 +20,7 @@ function FlipHint({ children }: { children: string }) {
 
 /** One flip card with prev/next, then the whole deck as a list. */
 export function DeckPreview({ cards }: { cards: FreeDeckCard[] }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[index];
@@ -34,17 +36,17 @@ export function DeckPreview({ cards }: { cards: FreeDeckCard[] }) {
         className="mx-auto max-w-xl"
         flipped={flipped}
         onActivate={() => setFlipped((value) => !value)}
-        label={`Card ${index + 1} of ${cards.length}`}
+        label={t("tools.deck.cardOf", { current: index + 1, total: cards.length })}
         front={<FlashcardFront card={card} />}
         back={<FlashcardBack card={card} />}
-        frontFooter={<FlipHint>Tap or Space to flip</FlipHint>}
-        backFooter={<FlipHint>Tap or Space to flip back</FlipHint>}
+        frontFooter={<FlipHint>{t("tools.deck.tapToFlip")}</FlipHint>}
+        backFooter={<FlipHint>{t("tools.deck.tapToFlipBack")}</FlipHint>}
       />
       <div className="flex items-center justify-center gap-3">
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Previous card"
+          aria-label={t("tools.deck.prevCard")}
           onClick={() => go(index - 1)}
         >
           <ChevronLeft />
@@ -52,7 +54,12 @@ export function DeckPreview({ cards }: { cards: FreeDeckCard[] }) {
         <span className="text-sm text-muted-foreground tabular-nums">
           {index + 1} / {cards.length}
         </span>
-        <Button variant="ghost" size="icon" aria-label="Next card" onClick={() => go(index + 1)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("tools.deck.nextCard")}
+          onClick={() => go(index + 1)}
+        >
           <ChevronRight />
         </Button>
       </div>

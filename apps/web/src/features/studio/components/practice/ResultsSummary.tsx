@@ -1,5 +1,6 @@
 import type React from "react";
 import { Card } from "@/shared/components/ui/card";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { Burst } from "../../motion/Burst";
 import { useCountUp } from "../../motion/useCountUp";
@@ -51,6 +52,7 @@ export function ResultsSummary({
   children,
   actions,
 }: ResultsSummaryProps) {
+  const { t } = useI18n();
   const shown = useCountUp(value);
   const ring = useCountUp(Math.round(fraction * 1000), 1100) / 1000;
 
@@ -98,7 +100,7 @@ export function ResultsSummary({
           {questions.length > 0 ? (
             <div
               role="group"
-              aria-label="Review a question"
+              aria-label={t("studio.viewer.reviewQuestionAria")}
               className="flex flex-wrap justify-center gap-1.5"
             >
               {questions.map((question, position) => (

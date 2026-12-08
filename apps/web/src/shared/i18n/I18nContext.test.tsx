@@ -78,4 +78,32 @@ describe("I18nProvider live language switching", () => {
       "中文"
     );
   });
+
+  it("mirrors active locale to the native mobile WebView bridge", async () => {
+    const postMessage = vi.fn();
+    (
+      window as unknown as { ReactNativeWebView?: { postMessage: (msg: string) => void } }
+    ).ReactNativeWebView = { postMessage };
+    const user = userEvent.setup();
+
+    try {
+      render(
+        <I18nProvider initialLocale="en">
+          <LocaleToggleButton />
+        </I18nProvider>
+      );
+
+      expect(postMessage).toHaveBeenCalledWith(
+        JSON.stringify({ type: "shell-web:locale", locale: "en" })
+      );
+
+      await user.click(screen.getByRole("button", { name: "Switch language to 简体中文" }));
+
+      expect(postMessage).toHaveBeenCalledWith(
+        JSON.stringify({ type: "shell-web:locale", locale: "zh-CN" })
+      );
+    } finally {
+      delete (window as unknown as { ReactNativeWebView?: unknown }).ReactNativeWebView;
+    }
+  });
 });

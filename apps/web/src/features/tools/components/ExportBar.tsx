@@ -1,6 +1,7 @@
 import { Copy, Download } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   downloadTextFile,
   exportFileName,
@@ -12,13 +13,14 @@ import type { FreeDeck } from "../lib/freeToolClient";
 
 export function ExportBar({ deck }: { deck: FreeDeck }) {
   const toast = useToast();
+  const { t } = useI18n();
 
   const copyForQuizlet = async () => {
     try {
       await navigator.clipboard.writeText(toQuizletText(deck.cards));
-      toast.success("Copied. In Quizlet, choose Import and paste.");
+      toast.success(t("tools.export.copiedToast"));
     } catch {
-      toast.error("Couldn't copy. Download the CSV instead.");
+      toast.error(t("tools.export.copyFailedToast"));
     }
   };
 
@@ -30,10 +32,10 @@ export function ExportBar({ deck }: { deck: FreeDeck }) {
           downloadTextFile(exportFileName(deck.title, "txt"), toAnkiText(deck.cards), "text/plain")
         }
       >
-        <Download /> Download for Anki
+        <Download /> {t("tools.export.downloadAnki")}
       </Button>
       <Button variant="secondary" onClick={copyForQuizlet}>
-        <Copy /> Copy for Quizlet
+        <Copy /> {t("tools.export.copyQuizlet")}
       </Button>
       <Button
         variant="outline"
@@ -41,7 +43,7 @@ export function ExportBar({ deck }: { deck: FreeDeck }) {
           downloadTextFile(exportFileName(deck.title, "csv"), toCsv(deck.cards), "text/csv")
         }
       >
-        <Download /> CSV
+        <Download /> {t("tools.export.csv")}
       </Button>
     </div>
   );

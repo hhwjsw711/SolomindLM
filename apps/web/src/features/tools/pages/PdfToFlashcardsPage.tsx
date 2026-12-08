@@ -16,6 +16,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { isNativeShell } from "@/utils/platformDetection";
 import { DeckPreview } from "../components/DeckPreview";
@@ -79,6 +80,7 @@ function PendingDeckClaimer({ onSettled }: { onSettled: () => void }) {
 
 export default function PdfToFlashcardsPage() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { locale, t } = useI18n();
   const turnstileContainer = useRef<HTMLDivElement>(null);
   const { getToken } = useTurnstile(turnstileContainer);
   const [source, setSource] = useState<SourceState | null>(null);
@@ -112,14 +114,13 @@ export default function PdfToFlashcardsPage() {
           isTurnstileChallengeFailure(error)
             ? {
                 kind: "error",
-                title: "Security check failed",
-                message: "Try refreshing the page or using a different browser.",
+                title: t("tools.flashcards.securityTitle"),
+                message: t("tools.flashcards.securityMessage"),
               }
             : {
                 kind: "error",
-                title: "We couldn't verify your browser",
-                message:
-                  "Check that nothing is blocking challenges.cloudflare.com, then try again.",
+                title: t("tools.flashcards.verifyTitle"),
+                message: t("tools.flashcards.verifyMessage"),
               }
         );
         return;
@@ -143,7 +144,7 @@ export default function PdfToFlashcardsPage() {
       cards: status.deck.cards,
     });
     if (!saved) {
-      toast.error("Couldn't save this deck in your browser. Export it instead.");
+      toast.error(t("tools.flashcards.saveFailedToast"));
       return;
     }
     if (isAuthenticated) {
@@ -169,16 +170,20 @@ export default function PdfToFlashcardsPage() {
         <main className="px-4 pb-20 sm:px-6">
           <section className="mx-auto max-w-3xl space-y-4 pt-14 text-center md:pt-20">
             <h1 className="font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-              {PAGE.h1}
+              {locale === "en" ? PAGE.h1 : t("tools.flashcards.h1")}
             </h1>
-            <p className="text-lg text-muted-foreground">{PAGE.intro}</p>
+            <p className="text-lg text-muted-foreground">
+              {locale === "en" ? PAGE.intro : t("tools.flashcards.intro")}
+            </p>
           </section>
 
           <section className="mx-auto mt-10 max-w-3xl space-y-6 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-hairline sm:p-8">
             <SourceInput onChange={setSource} />
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <span className="text-sm text-muted-foreground">Cards</span>
+                <span className="text-sm text-muted-foreground">
+                  {t("tools.flashcards.cardsLabel")}
+                </span>
                 <ToggleGroup
                   type="single"
                   variant="outline"
@@ -186,7 +191,7 @@ export default function PdfToFlashcardsPage() {
                   onValueChange={(value) =>
                     value && setCardCount(Number(value) as FreeFlashcardCardCount)
                   }
-                  aria-label="Number of cards"
+                  aria-label={t("tools.flashcards.cardsAria")}
                 >
                   {FREE_FLASHCARD_CARD_COUNTS.map((count) => (
                     <ToggleGroupItem key={count} value={String(count)}>
@@ -201,7 +206,9 @@ export default function PdfToFlashcardsPage() {
                 onClick={generate}
               >
                 {status.kind === "generating" ? <Spinner /> : <Sparkles />}
-                {status.kind === "generating" ? "Making your flashcards…" : "Generate flashcards"}
+                {status.kind === "generating"
+                  ? t("tools.flashcards.generating")
+                  : t("tools.flashcards.generate")}
               </Button>
             </div>
             {/* Stays empty unless Cloudflare needs the visitor to interact. */}
@@ -218,7 +225,7 @@ export default function PdfToFlashcardsPage() {
                       className="-ml-2.5"
                       onClick={() => setAuthOpen(true)}
                     >
-                      Create a free account
+                      {t("tools.flashcards.createFreeAccount")}
                     </Button>
                   ) : null}
                 </AlertDescription>
@@ -234,7 +241,7 @@ export default function PdfToFlashcardsPage() {
                     {status.deck.title}
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    {status.deck.cards.length} cards · review them before you study
+                    {t("tools.flashcards.cardsReviewMeta", { count: status.deck.cards.length })}
                   </p>
                 </div>
                 <ExportBar deck={status.deck} />
@@ -242,14 +249,13 @@ export default function PdfToFlashcardsPage() {
               <DeckPreview cards={status.deck.cards} />
               <div className="rounded-2xl bg-card p-6 text-center shadow-xs ring-1 ring-hairline">
                 <p className="font-display text-lg text-foreground">
-                  Keep this deck and study it on a schedule
+                  {t("tools.flashcards.keepHeading")}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Save it to a free notebook: spaced repetition picks the cards you're about to
-                  forget.
+                  {t("tools.flashcards.keepBody")}
                 </p>
                 <Button variant="secondary" className="mt-4" disabled={claiming} onClick={saveDeck}>
-                  Save &amp; study with spaced repetition
+                  {t("tools.flashcards.saveCta")}
                 </Button>
               </div>
             </section>

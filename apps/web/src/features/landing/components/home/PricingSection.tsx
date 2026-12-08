@@ -5,13 +5,9 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import {
-  BILLING_LABELS,
-  type Billing,
-  PLANS,
-  type Plan,
-  PRICING_HEADLINE,
-} from "./landingHomeContent";
+import { useI18n } from "@/shared/i18n/useI18n";
+import { BILLING_LABELS, type Billing, type Plan } from "./landingHomeContent";
+import { getLocalizedPlans } from "./landingHomeContentI18n";
 import { Reveal } from "./Reveal";
 import { Accent, SectionHeading } from "./SectionHeading";
 
@@ -20,10 +16,12 @@ const BILLING_PERIODS = Object.keys(BILLING_LABELS) as Billing[];
 function PlanCard({
   plan,
   billing,
+  bestValueLabel,
   onGetStarted,
 }: {
   plan: Plan;
   billing: Billing;
+  bestValueLabel: string;
   onGetStarted: () => void;
 }) {
   return (
@@ -33,7 +31,7 @@ function PlanCard({
           <h3 className="font-sans text-xs font-semibold tracking-widest text-muted-foreground uppercase">
             {plan.name}
           </h3>
-          {plan.featured && billing === "annual" ? <Badge>Best value</Badge> : null}
+          {plan.featured && billing === "annual" ? <Badge>{bestValueLabel}</Badge> : null}
         </div>
         <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
           <span className="font-display text-5xl font-bold tracking-tight">
@@ -71,7 +69,13 @@ export function PricingSection({
   /** A small line under the cards (the /pricing page's currency note). */
   note?: string;
 }) {
+  const { locale, t } = useI18n();
   const [billing, setBilling] = useState<Billing>("annual");
+  const plans = getLocalizedPlans(locale);
+  const billingLabels: Record<Billing, string> = {
+    annual: t("landing.pricing.annual"),
+    monthly: t("landing.pricing.monthly"),
+  };
   return (
     <section
       id="pricing"
@@ -81,10 +85,10 @@ export function PricingSection({
       <div className="mx-auto max-w-280">
         <SectionHeading
           id="pricing-title"
-          eyebrow="Pricing"
+          eyebrow={t("landing.pricing.eyebrow")}
           title={
             <>
-              {PRICING_HEADLINE.lead} <Accent>{PRICING_HEADLINE.accent}</Accent>
+              {t("landing.pricing.titleLead")} <Accent>{t("landing.pricing.titleAccent")}</Accent>
             </>
           }
         />
@@ -96,23 +100,26 @@ export function PricingSection({
             className="mt-8 items-center"
           >
             <div className="flex items-center justify-center gap-3">
-              <TabsList aria-label="Billing period">
+              <TabsList aria-label={t("landing.pricing.billingPeriod")}>
                 {BILLING_PERIODS.map((period) => (
                   <TabsTrigger key={period} value={period}>
-                    {BILLING_LABELS[period]}
+                    {billingLabels[period]}
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <Badge variant="success">Save {PRO_YEARLY_SAVINGS_PERCENT}%</Badge>
+              <Badge variant="success">
+                {t("landing.pricing.savePercent", { percent: PRO_YEARLY_SAVINGS_PERCENT })}
+              </Badge>
             </div>
             {BILLING_PERIODS.map((period) => (
               <TabsContent key={period} value={period} className="mt-8 w-full">
                 <div className="mx-auto grid max-w-215 grid-cols-1 gap-6 md:grid-cols-2">
-                  {PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <PlanCard
                       key={plan.id}
                       plan={plan}
                       billing={period}
+                      bestValueLabel={t("landing.pricing.bestValue")}
                       onGetStarted={onGetStarted}
                     />
                   ))}

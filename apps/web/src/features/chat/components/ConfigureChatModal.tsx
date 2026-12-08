@@ -15,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ChatSettings } from "@/shared/types";
 
 const CUSTOM_INSTRUCTIONS_MAX_LENGTH = 10000;
@@ -95,6 +96,7 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
   saving = false,
   instructionModeLocked = false,
 }) => {
+  const { t } = useI18n();
   const [instructionMode, setInstructionMode] = useState<ChatSettings["instructionMode"]>(
     chatSettings?.instructionMode ?? "default"
   );
@@ -139,19 +141,19 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-svh overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Configure chat</DialogTitle>
-          <DialogDescription>Choose how the assistant responds in this notebook.</DialogDescription>
+          <DialogTitle>{t("chat.config.title")}</DialogTitle>
+          <DialogDescription>{t("chat.config.description")}</DialogDescription>
         </DialogHeader>
 
         <FieldSet>
-          <FieldLegend variant="label">Instruction mode</FieldLegend>
+          <FieldLegend variant="label">{t("chat.config.instructionMode")}</FieldLegend>
           {instructionModeLocked && (
             <p role="status" className="font-sans text-xs text-muted-foreground">
-              Start a new chat to use a different mode.
+              {t("chat.config.lockedHint")}
             </p>
           )}
           <RadioGroup
-            aria-label="Instruction mode"
+            aria-label={t("chat.config.instructionMode")}
             value={instructionMode}
             onValueChange={(value) => setInstructionMode(value as ChatSettings["instructionMode"])}
             disabled={instructionModeLocked}
@@ -176,10 +178,10 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
                   />
                   <span className="flex min-w-0 flex-col group-has-disabled/mode:opacity-60">
                     <span id={titleId} className="text-sm font-semibold text-foreground">
-                      {mode.label}
+                      {t(`chat.config.mode.${mode.value}`)}
                     </span>
                     <span id={descId} className="text-xs text-muted-foreground">
-                      {mode.description}
+                      {t(`chat.config.mode.${mode.value}Desc`)}
                     </span>
                   </span>
                 </label>
@@ -190,7 +192,9 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
 
         {instructionMode === "custom" && (
           <Field>
-            <FieldLabel htmlFor={customInstructionsId}>Custom instructions</FieldLabel>
+            <FieldLabel htmlFor={customInstructionsId}>
+              {t("chat.config.customInstructions")}
+            </FieldLabel>
             <Textarea
               id={customInstructionsId}
               value={customInstructions}
@@ -198,7 +202,7 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
               onChange={(e) =>
                 setCustomInstructions(e.target.value.slice(0, CUSTOM_INSTRUCTIONS_MAX_LENGTH))
               }
-              placeholder="Tell the assistant how to behave when responding in this notebook..."
+              placeholder={t("chat.config.customPlaceholder")}
               className="h-36 resize-none"
             />
             <p className="text-right font-sans text-xs text-muted-foreground">
@@ -208,11 +212,11 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
         )}
 
         <FieldSet>
-          <FieldLegend variant="label">Response length</FieldLegend>
+          <FieldLegend variant="label">{t("chat.config.responseLength")}</FieldLegend>
           <ToggleGroup
             type="single"
             variant="outline"
-            aria-label="Response length"
+            aria-label={t("chat.config.responseLength")}
             value={responseLength}
             onValueChange={(value) => {
               if (value) setResponseLength(value as ChatSettings["responseLength"]);
@@ -221,7 +225,7 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
           >
             {RESPONSE_LENGTHS.map((opt) => (
               <ToggleGroupItem key={opt.value} value={opt.value} className="flex-1">
-                {opt.label}
+                {t(`chat.config.length.${opt.value}`)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
@@ -229,11 +233,11 @@ export const ConfigureChatModal: React.FC<ConfigureChatModalProps> = ({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={handleSave} disabled={saving || !hasUnsavedChanges}>
             {saving && <Spinner aria-hidden />}
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("common.saving") : t("common.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

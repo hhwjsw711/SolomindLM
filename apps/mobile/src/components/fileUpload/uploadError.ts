@@ -1,3 +1,5 @@
+import { DEFAULT_MOBILE_LOCALE, type MobileLocale } from "@mobile/i18n/locales";
+import { translateMobile } from "@mobile/i18n/messages";
 import { ConvexError } from "convex/values";
 
 type FileUploadErrorCode =
@@ -12,43 +14,56 @@ type UploadErrorCopy = {
   message: string;
 };
 
-const FILE_UPLOAD_ERROR_COPY: Record<FileUploadErrorCode, UploadErrorCopy> = {
-  CAMERA_PERMISSION_DENIED: {
-    title: "Camera access needed",
-    message: "Allow camera access in your device settings to take a photo.",
-  },
-  PHOTO_LIBRARY_PERMISSION_DENIED: {
-    title: "Photo library access needed",
-    message: "Allow photo access in your device settings to choose an image.",
-  },
-  FILE_READ_FAILED: {
-    title: "Couldn't read file",
-    message: "We couldn't read that file from your device. Try choosing it again.",
-  },
-  STORAGE_UPLOAD_FAILED: {
-    title: "Upload failed",
-    message: "Couldn't upload your file right now. Check your internet connection and try again.",
-  },
-  STORAGE_INVALID_RESPONSE: {
-    title: "Upload failed",
-    message: "The server returned an unexpected response while uploading. Please try again.",
-  },
-};
+function getFileUploadErrorCopy(code: FileUploadErrorCode, locale: MobileLocale): UploadErrorCopy {
+  switch (code) {
+    case "CAMERA_PERMISSION_DENIED":
+      return {
+        title: translateMobile(locale, "upload.error.cameraPermissionTitle"),
+        message: translateMobile(locale, "upload.error.cameraPermissionMessage"),
+      };
+    case "PHOTO_LIBRARY_PERMISSION_DENIED":
+      return {
+        title: translateMobile(locale, "upload.error.photoPermissionTitle"),
+        message: translateMobile(locale, "upload.error.photoPermissionMessage"),
+      };
+    case "FILE_READ_FAILED":
+      return {
+        title: translateMobile(locale, "upload.error.fileReadTitle"),
+        message: translateMobile(locale, "upload.error.fileReadMessage"),
+      };
+    case "STORAGE_UPLOAD_FAILED":
+      return {
+        title: translateMobile(locale, "upload.error.storageUploadTitle"),
+        message: translateMobile(locale, "upload.error.storageUploadMessage"),
+      };
+    case "STORAGE_INVALID_RESPONSE":
+      return {
+        title: translateMobile(locale, "upload.error.storageInvalidTitle"),
+        message: translateMobile(locale, "upload.error.storageInvalidMessage"),
+      };
+  }
+}
 
-const DEFAULT_UPLOAD_ERROR: UploadErrorCopy = {
-  title: "Upload failed",
-  message: "Couldn't upload your file right now. Please try again.",
-};
+function getDefaultUploadError(locale: MobileLocale): UploadErrorCopy {
+  return {
+    title: translateMobile(locale, "upload.error.defaultTitle"),
+    message: translateMobile(locale, "upload.error.defaultMessage"),
+  };
+}
 
-const SIGN_IN_REQUIRED_ERROR: UploadErrorCopy = {
-  title: "Sign in required",
-  message: "Your session expired. Open the Home tab to sign in again, then try uploading.",
-};
+function getSignInRequiredError(locale: MobileLocale): UploadErrorCopy {
+  return {
+    title: translateMobile(locale, "upload.signInRequiredTitle"),
+    message: translateMobile(locale, "upload.error.sessionExpiredMessage"),
+  };
+}
 
-const CONNECTION_ISSUE_ERROR: UploadErrorCopy = {
-  title: "Connection issue",
-  message: "Couldn't reach Better Memory. Check your internet connection and try again.",
-};
+function getConnectionIssueError(locale: MobileLocale): UploadErrorCopy {
+  return {
+    title: translateMobile(locale, "upload.error.connectionTitle"),
+    message: translateMobile(locale, "upload.error.connectionMessage"),
+  };
+}
 
 const ENDPOINT_ERROR_CODES = new Set([
   "UNAUTHENTICATED",
@@ -72,7 +87,7 @@ export class FileUploadError extends Error {
   readonly code: FileUploadErrorCode;
 
   constructor(code: FileUploadErrorCode) {
-    super(FILE_UPLOAD_ERROR_COPY[code].message);
+    super(getFileUploadErrorCopy(code, DEFAULT_MOBILE_LOCALE).message);
     this.name = "FileUploadError";
     this.code = code;
   }
@@ -92,64 +107,74 @@ function tryExtractConvexPayloadFromMessage(message: string): unknown | null {
   }
 }
 
-function copyFromStructuredData(data: unknown): UploadErrorCopy | null {
+function copyFromStructuredData(data: unknown, locale: MobileLocale): UploadErrorCopy | null {
   if (typeof data === "string") {
     const trimmed = data.trim();
     if (!trimmed) return null;
     if (/\b(unauthenticated|not authenticated|unauthorized)\b/i.test(trimmed)) {
-      return SIGN_IN_REQUIRED_ERROR;
+      return getSignInRequiredError(locale);
     }
-    return { title: "Upload failed", message: trimmed };
+    return { title: translateMobile(locale, "upload.error.defaultTitle"), message: trimmed };
   }
 
-  if (!data || typeof data !== "object") {
-    return null;
-  }
-
+  if (!data || typeof data !== "object") return null;
   const record = data as Record<string, unknown>;
   const code = typeof record.code === "string" ? record.code : undefined;
   const message = typeof record.message === "string" ? record.message.trim() : "";
 
-  if (
-    (code && LIMIT_ERROR_CODES.has(code)) ||
-    (typeof record.limitType === "string" && message.length > 0)
-  ) {
-    if (code === "SOURCE_LIMIT_REACHED" || record.limitType === "source") {
+  if (code && LIMIT_ERROR_CODES.has(code)) {
+    if (code === "SOURCE_LIMIT_REACHED" || record.limitType === "sources") {
       return {
-        title: "Source limit reached",
-        message: message || "This notebook has reached its source limit.",
+        title: translateMobile(locale, "upload.error.sourceLimitTitle"),
+        message:
+          locale === "en" && message
+            ? message
+            : translateMobile(locale, "upload.error.sourceLimitMessage"),
       };
     }
     if (code === "FEATURE_REQUIRES_PRO" || record.limitType === "plan") {
       return {
-        title: "Pro plan required",
-        message: message || "This feature requires Better Memory Pro.",
+        title: translateMobile(locale, "upload.error.proRequiredTitle"),
+        message:
+          locale === "en" && message
+            ? message
+            : translateMobile(locale, "upload.error.proRequiredMessage"),
       };
     }
     return {
-      title: "Limit reached",
-      message: message || "You've reached your current plan limit.",
+      title: translateMobile(locale, "upload.error.limitTitle"),
+      message:
+        locale === "en" && message ? message : translateMobile(locale, "upload.error.limitMessage"),
     };
   }
 
   if (code && ENDPOINT_ERROR_CODES.has(code)) {
     switch (code) {
       case "UNAUTHENTICATED":
-        return SIGN_IN_REQUIRED_ERROR;
+        return getSignInRequiredError(locale);
       case "FORBIDDEN":
         return {
-          title: "Upload not allowed",
-          message: message || "You don't have permission to add sources to this notebook.",
+          title: translateMobile(locale, "upload.error.forbiddenTitle"),
+          message:
+            locale === "en" && message
+              ? message
+              : translateMobile(locale, "upload.error.forbiddenMessage"),
         };
       case "NOT_FOUND":
         return {
-          title: "Notebook not found",
-          message: message || "This notebook could not be found.",
+          title: translateMobile(locale, "upload.error.notFoundTitle"),
+          message:
+            locale === "en" && message
+              ? message
+              : translateMobile(locale, "upload.error.notFoundMessage"),
         };
       default:
         return {
-          title: "Upload failed",
-          message: message || DEFAULT_UPLOAD_ERROR.message,
+          title: translateMobile(locale, "upload.error.defaultTitle"),
+          message:
+            locale === "en" && message
+              ? message
+              : translateMobile(locale, "upload.error.defaultMessage"),
         };
     }
   }
@@ -159,81 +184,93 @@ function copyFromStructuredData(data: unknown): UploadErrorCopy | null {
 
   if (type === "STORAGE_ERROR") {
     return {
-      title: "Upload failed",
-      message: detail || FILE_UPLOAD_ERROR_COPY.STORAGE_UPLOAD_FAILED.message,
+      title: translateMobile(locale, "upload.error.storageUploadTitle"),
+      message:
+        locale === "en" && detail
+          ? detail
+          : translateMobile(locale, "upload.error.storageUploadMessage"),
     };
   }
   if (type === "EXTERNAL_SERVICE_ERROR") {
     return {
-      title: "Service unavailable",
-      message: detail || "Better Memory is temporarily unavailable. Try again in a moment.",
+      title: translateMobile(locale, "upload.error.serviceUnavailableTitle"),
+      message:
+        locale === "en" && detail
+          ? detail
+          : translateMobile(locale, "upload.error.serviceUnavailableMessage"),
     };
   }
   if (type === "INPUT_VALIDATION_ERROR") {
     return {
-      title: "Invalid file",
-      message: detail || "This file couldn't be accepted. Check the file and try again.",
+      title: translateMobile(locale, "upload.error.invalidFileTitle"),
+      message:
+        locale === "en" && detail
+          ? detail
+          : translateMobile(locale, "upload.error.invalidFileMessage"),
     };
   }
 
   return null;
 }
 
-function copyFromRawMessage(rawMessage: string): UploadErrorCopy | null {
+function copyFromRawMessage(rawMessage: string, locale: MobileLocale): UploadErrorCopy | null {
   const embedded = tryExtractConvexPayloadFromMessage(rawMessage);
   if (embedded !== null) {
-    const structured = copyFromStructuredData(embedded);
+    const structured = copyFromStructuredData(embedded, locale);
     if (structured) return structured;
   }
 
   if (/camera permission/i.test(rawMessage)) {
-    return FILE_UPLOAD_ERROR_COPY.CAMERA_PERMISSION_DENIED;
+    return getFileUploadErrorCopy("CAMERA_PERMISSION_DENIED", locale);
   }
   if (/(?:photo|media) library permission/i.test(rawMessage)) {
-    return FILE_UPLOAD_ERROR_COPY.PHOTO_LIBRARY_PERMISSION_DENIED;
+    return getFileUploadErrorCopy("PHOTO_LIBRARY_PERMISSION_DENIED", locale);
   }
   if (/\b(unauthenticated|not authenticated|unauthorized)\b/i.test(rawMessage)) {
-    return SIGN_IN_REQUIRED_ERROR;
+    return getSignInRequiredError(locale);
   }
   if (
     /network request failed|failed to fetch|load failed|network error|timed? ?out|econnrefused|offline/i.test(
       rawMessage
     )
   ) {
-    return CONNECTION_ISSUE_ERROR;
+    return getConnectionIssueError(locale);
   }
 
   return null;
 }
 
-export function getUploadErrorCopy(error: unknown): UploadErrorCopy {
+export function getUploadErrorCopy(
+  error: unknown,
+  locale: MobileLocale = DEFAULT_MOBILE_LOCALE
+): UploadErrorCopy {
   if (error instanceof FileUploadError) {
-    return FILE_UPLOAD_ERROR_COPY[error.code];
+    return getFileUploadErrorCopy(error.code, locale);
   }
 
   if (error instanceof ConvexError) {
-    const copy = copyFromStructuredData(error.data);
+    const copy = copyFromStructuredData(error.data, locale);
     if (copy) return copy;
   }
 
   if (error && typeof error === "object" && "data" in error) {
-    const copy = copyFromStructuredData((error as { data: unknown }).data);
+    const copy = copyFromStructuredData((error as { data: unknown }).data, locale);
     if (copy) return copy;
   }
 
   if (error instanceof Error) {
     if (error.name === "AbortError") {
-      return CONNECTION_ISSUE_ERROR;
+      return getConnectionIssueError(locale);
     }
-    const copy = copyFromRawMessage(error.message);
+    const copy = copyFromRawMessage(error.message, locale);
     if (copy) return copy;
-    return DEFAULT_UPLOAD_ERROR;
+    return getDefaultUploadError(locale);
   }
 
   if (typeof error === "string") {
-    const copy = copyFromRawMessage(error);
+    const copy = copyFromRawMessage(error, locale);
     if (copy) return copy;
   }
 
-  return DEFAULT_UPLOAD_ERROR;
+  return getDefaultUploadError(locale);
 }

@@ -1,5 +1,6 @@
 import { FileUploadButton } from "@mobile/components/fileUpload/FileUploadButton";
 import { WebViewScreen } from "@mobile/components/web/WebViewScreen";
+import { useMobileI18n } from "@mobile/i18n/useMobileI18n";
 import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
@@ -16,6 +17,7 @@ function normalizePath(p: string) {
 
 export default function MobileShellScreen() {
   const params = useLocalSearchParams<{ webPath?: string | string[] }>();
+  const { setLocale } = useMobileI18n();
   // The web app owns its theme (in-app toggle, not the OS setting); it reports it via `shell-web:theme`.
   // Start light to match the web app's own default until the first report arrives.
   const [webTheme, setWebTheme] = useState<"light" | "dark">("light");
@@ -49,6 +51,7 @@ export default function MobileShellScreen() {
         path={path}
         onThemeChange={setWebTheme}
         onAiConsentChange={setAiConsentGranted}
+        onLocaleChange={setLocale}
         theme={webTheme}
       />
       {notebookIdForUpload && aiConsentGranted ? (

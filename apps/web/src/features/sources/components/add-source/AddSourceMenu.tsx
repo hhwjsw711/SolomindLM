@@ -23,6 +23,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/shared/components/ui/item";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { isGoogleDrivePickerConfigured } from "../GoogleDrivePicker";
 import type { AddSourceStep } from "./types";
 
@@ -73,27 +74,28 @@ export function AddSourceMenu({
   onDiscover,
   onGoogleDrive,
 }: AddSourceMenuProps) {
+  const { t } = useI18n();
   const openFilePicker = () => fileInputRef?.current?.click();
 
   const linkOptions: MenuOption[] = [
     {
       key: "website",
-      label: "Website",
-      hint: "Paste one or more web page links",
+      label: t("sources.add.optWebsite"),
+      hint: t("sources.add.optWebsiteHint"),
       icon: Globe,
       onClick: () => onSelect("website"),
     },
     {
       key: "video",
-      label: "Transcripts",
-      hint: "YouTube, TikTok, Instagram or X video links",
+      label: t("sources.add.optVideo"),
+      hint: t("sources.add.optVideoHint"),
       icon: Youtube,
       onClick: () => onSelect("video"),
     },
     {
       key: "text",
-      label: "Copied text",
-      hint: "Paste notes or any text",
+      label: t("sources.add.optText"),
+      hint: t("sources.add.optTextHint"),
       icon: FileText,
       onClick: () => onSelect("text"),
     },
@@ -101,8 +103,8 @@ export function AddSourceMenu({
       ? [
           {
             key: "drive",
-            label: "Choose from Google Drive",
-            hint: "Pick files from your Drive",
+            label: t("sources.add.optDrive"),
+            hint: t("sources.add.optDriveHint"),
             icon: HardDrive,
             onClick: onGoogleDrive,
           },
@@ -113,22 +115,22 @@ export function AddSourceMenu({
   const paperOptions: MenuOption[] = [
     {
       key: "doi",
-      label: "Import from DOI",
-      hint: "Look up a paper by its DOI or arXiv ID",
+      label: t("sources.add.optDoi"),
+      hint: t("sources.add.optDoiHint"),
       icon: Fingerprint,
       onClick: () => onSelect("doi"),
     },
     {
       key: "bibtex",
-      label: "Import bibliography",
-      hint: "BibTeX or RIS, including Zotero and Mendeley exports",
+      label: t("sources.add.optBibtex"),
+      hint: t("sources.add.optBibtexHint"),
       icon: FileText,
       onClick: () => onSelect("bibtex"),
     },
     {
       key: "manual",
-      label: "Add manually",
-      hint: "Enter a paper's details yourself",
+      label: t("sources.add.optManual"),
+      hint: t("sources.add.optManualHint"),
       icon: PenLine,
       onClick: () => onSelect("manual"),
     },
@@ -137,17 +139,14 @@ export function AddSourceMenu({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
-        <p className="max-w-prose text-sm text-muted-foreground">
-          Sources let Better Memory base its responses on the information that matters most to you,
-          like course reading, research notes, meeting transcripts or plans.
-        </p>
+        <p className="max-w-prose text-sm text-muted-foreground">{t("sources.add.intro")}</p>
         <Button
           type="button"
           variant="outline"
           className="hidden sm:inline-flex"
           onClick={onDiscover}
         >
-          <Globe /> Discover sources
+          <Globe /> {t("sources.add.discover")}
         </Button>
       </div>
 
@@ -177,10 +176,10 @@ export function AddSourceMenu({
           <Upload className="size-6" />
         </span>
         <div className="flex flex-col gap-1">
-          <h3 className="font-display text-lg">Upload sources</h3>
+          <h3 className="font-display text-lg">{t("sources.add.uploadHeading")}</h3>
           {/* Drag and drop needs a pointer; phones just get the button. */}
           <p className="hidden font-sans text-sm text-muted-foreground sm:block">
-            Drag and drop files here, or
+            {t("sources.add.dragOr")}
           </p>
         </div>
         <Button
@@ -192,7 +191,7 @@ export function AddSourceMenu({
             openFilePicker();
           }}
         >
-          Choose files
+          {t("sources.add.chooseFiles")}
         </Button>
         <p className="max-w-xl font-sans text-xs text-muted-foreground">
           PDF, Word, PowerPoint, Text, Markdown, JSON, CSV, PNG, JPEG, AVIF, WAV, MP3, M4A, WebM,
@@ -202,13 +201,13 @@ export function AddSourceMenu({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <OptionGroup
-          heading="Links and text"
+          heading={t("sources.add.groupLinks")}
           options={linkOptions}
           disabled={!canUpload}
           focusKey={focusKey}
         />
         <OptionGroup
-          heading="Research papers"
+          heading={t("sources.add.groupPapers")}
           options={paperOptions}
           disabled={!canUpload}
           focusKey={focusKey}
@@ -218,19 +217,15 @@ export function AddSourceMenu({
       {showAuthWarning && (
         <Alert variant="warning">
           <TriangleAlert />
-          <AlertTitle>Authentication required</AlertTitle>
-          <AlertDescription>
-            Please log in and select a notebook to upload sources.
-          </AlertDescription>
+          <AlertTitle>{t("sources.add.authTitle")}</AlertTitle>
+          <AlertDescription>{t("sources.add.authBody")}</AlertDescription>
         </Alert>
       )}
       {limitReached && (
         <Alert variant="destructive">
           <CircleAlert />
-          <AlertTitle>Source limit reached</AlertTitle>
-          <AlertDescription>
-            You've reached the maximum of {maxSources} sources. Remove some sources to add new ones.
-          </AlertDescription>
+          <AlertTitle>{t("sources.add.limitTitle")}</AlertTitle>
+          <AlertDescription>{t("sources.add.limitBody", { max: maxSources })}</AlertDescription>
         </Alert>
       )}
     </div>

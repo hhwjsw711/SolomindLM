@@ -12,6 +12,7 @@ import { Field, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui
 import { Input } from "@/shared/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   COVER_COLORS,
   COVER_ICON_CLASS,
@@ -36,21 +37,6 @@ interface CoverValues {
   icon: string;
 }
 
-const COPY = {
-  notebook: {
-    create: "Create notebook",
-    edit: "Customize notebook",
-    label: "Title",
-    placeholder: "Notebook title",
-  },
-  folder: {
-    create: "Create folder",
-    edit: "Customize folder",
-    label: "Name",
-    placeholder: "Folder name",
-  },
-} as const;
-
 interface CoverCustomizeDialogProps {
   kind: "notebook" | "folder";
   /** Omit to create. */
@@ -65,7 +51,21 @@ export function CoverCustomizeDialog({
   onClose,
   onSave,
 }: CoverCustomizeDialogProps) {
-  const copy = COPY[kind];
+  const { t } = useI18n();
+  const copy =
+    kind === "notebook"
+      ? {
+          create: t("modal.cover.createNotebook"),
+          edit: t("modal.cover.editNotebook"),
+          label: t("modal.cover.notebookLabel"),
+          placeholder: t("modal.cover.notebookPlaceholder"),
+        }
+      : {
+          create: t("modal.cover.createFolder"),
+          edit: t("modal.cover.editFolder"),
+          label: t("modal.cover.folderLabel"),
+          placeholder: t("modal.cover.folderPlaceholder"),
+        };
   const isCreate = !initial;
   const iconNames = kind === "notebook" ? NOTEBOOK_ICON_NAMES : FOLDER_ICON_NAMES;
   const [name, setName] = useState(initial?.name ?? "");
@@ -87,7 +87,7 @@ export function CoverCustomizeDialog({
     } catch (error) {
       // Callers handle sign-in and plan-limit errors and rethrow anything else; keep the dialog
       // open so the user can retry.
-      showError(getUserFacingErrorMessage(error, "Could not save. Try again."));
+      showError(getUserFacingErrorMessage(error, t("common.couldNotSave")));
     } finally {
       setSaving(false);
     }
@@ -99,7 +99,7 @@ export function CoverCustomizeDialog({
         <form onSubmit={submit} className="flex flex-col gap-5">
           <DialogHeader>
             <DialogTitle>{isCreate ? copy.create : copy.edit}</DialogTitle>
-            <DialogDescription>Pick a name, colour and icon.</DialogDescription>
+            <DialogDescription>{t("modal.cover.description")}</DialogDescription>
           </DialogHeader>
 
           <div className="flex justify-center" aria-hidden>
@@ -125,7 +125,7 @@ export function CoverCustomizeDialog({
           </Field>
 
           <FieldSet>
-            <FieldLegend variant="label">Colour</FieldLegend>
+            <FieldLegend variant="label">{t("modal.cover.colour")}</FieldLegend>
             <ToggleGroup
               type="single"
               variant="swatch"
@@ -144,7 +144,7 @@ export function CoverCustomizeDialog({
           </FieldSet>
 
           <FieldSet>
-            <FieldLegend variant="label">Icon</FieldLegend>
+            <FieldLegend variant="label">{t("modal.cover.icon")}</FieldLegend>
             <ToggleGroup
               type="single"
               variant="outline"
@@ -166,10 +166,10 @@ export function CoverCustomizeDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={!name.trim() || saving}>
-              {isCreate ? "Create" : "Save"}
+              {isCreate ? t("common.create") : t("common.save")}
             </Button>
           </DialogFooter>
         </form>

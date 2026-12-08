@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth/useAuth";
 import { Footer } from "@/features/landing/components/Footer";
 import { Button } from "@/shared/components/ui/button";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { isNativeShell } from "@/utils/platformDetection";
 import { PrismaDiagram } from "../components/PrismaDiagram";
@@ -28,6 +29,7 @@ const hashFor = (state: PrismaFlowState) =>
 
 export default function PrismaFlowDiagramPage() {
   const { isAuthenticated, isLoading } = useAuth();
+  const { locale, t } = useI18n();
   const [state, setState] = useState<PrismaFlowState>(
     () => decodePrismaState(window.location.hash) ?? createEmptyPrismaState()
   );
@@ -74,7 +76,7 @@ export default function PrismaFlowDiagramPage() {
     try {
       await downloadPng(svgRef.current, `${FILE_NAME}.png`);
     } catch {
-      toast.error("Couldn't make the PNG. Download the SVG instead.");
+      toast.error(t("tools.prisma.pngFailedToast"));
     }
   };
 
@@ -82,9 +84,9 @@ export default function PrismaFlowDiagramPage() {
     if (isPrismaStateEmpty(state)) return;
     const previous = state;
     setState(createEmptyPrismaState());
-    const id = toast.info("Diagram cleared.", {
+    const id = toast.info(t("tools.prisma.clearedToast"), {
       action: {
-        label: "Undo",
+        label: t("tools.prisma.undo"),
         onClick: () => {
           setState(previous);
           toast.dismiss(id);
@@ -97,9 +99,9 @@ export default function PrismaFlowDiagramPage() {
     const { origin, pathname } = window.location;
     try {
       await navigator.clipboard.writeText(`${origin}${pathname}${hashFor(state)}`);
-      toast.success("Link copied. It reopens this diagram.");
+      toast.success(t("tools.prisma.linkCopiedToast"));
     } catch {
-      toast.error("Couldn't copy the link. Copy it from the address bar instead.");
+      toast.error(t("tools.prisma.copyLinkFailedToast"));
     }
   };
 
@@ -117,14 +119,16 @@ export default function PrismaFlowDiagramPage() {
         <main className="px-4 pb-20 sm:px-6">
           <section className="mx-auto max-w-3xl space-y-4 pt-14 text-center md:pt-20">
             <h1 className="font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-              {PAGE.h1}
+              {locale === "en" ? PAGE.h1 : t("tools.prisma.h1")}
             </h1>
-            <p className="text-lg text-muted-foreground">{PAGE.intro}</p>
+            <p className="text-lg text-muted-foreground">
+              {locale === "en" ? PAGE.intro : t("tools.prisma.intro")}
+            </p>
           </section>
 
           <div className="mx-auto mt-10 grid max-w-7xl items-start gap-6 lg:grid-cols-5">
             <section
-              aria-label="Counts"
+              aria-label={t("tools.prisma.countsAria")}
               className="rounded-2xl bg-card p-5 shadow-xs ring-1 ring-hairline sm:p-8 lg:col-span-2"
             >
               <PrismaForm state={state} warnings={warnings} onChange={setState} />
@@ -136,20 +140,20 @@ export default function PrismaFlowDiagramPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="diagram-heading" className="font-display text-xl font-bold text-foreground">
-                  Your diagram
+                  {t("tools.prisma.yourDiagram")}
                 </h2>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={exportSvg}>
-                    <Download /> Download SVG
+                    <Download /> {t("tools.prisma.downloadSvg")}
                   </Button>
                   <Button variant="secondary" onClick={exportPng}>
-                    <Download /> Download PNG
+                    <Download /> {t("tools.prisma.downloadPng")}
                   </Button>
                   <Button variant="outline" onClick={copyLink}>
-                    <Link2 /> Copy link
+                    <Link2 /> {t("tools.prisma.copyLink")}
                   </Button>
                   <Button variant="ghost" onClick={reset}>
-                    <RotateCcw /> Reset
+                    <RotateCcw /> {t("tools.prisma.reset")}
                   </Button>
                 </div>
               </div>
@@ -157,7 +161,7 @@ export default function PrismaFlowDiagramPage() {
                 <PrismaDiagram ref={svgRef} state={state} className="h-auto w-full min-w-xl" />
               </div>
               <p className="text-xs text-muted-foreground">
-                Template:{" "}
+                {t("tools.prisma.template")}{" "}
                 <a
                   href="https://www.prisma-statement.org/prisma-2020-flow-diagram"
                   target="_blank"
@@ -172,18 +176,15 @@ export default function PrismaFlowDiagramPage() {
           </div>
 
           <section className="mx-auto mt-10 max-w-3xl rounded-2xl bg-card p-6 text-center shadow-xs ring-1 ring-hairline">
-            <p className="font-display text-lg text-foreground">Let the review do the counting</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Better Memory's literature review searches academic databases, removes duplicates,
-              screens papers against your criteria and shows the count at every step.
-            </p>
+            <p className="font-display text-lg text-foreground">{t("tools.prisma.ctaTitle")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("tools.prisma.ctaBody")}</p>
             {isAuthenticated ? (
               <Button className="mt-4" asChild>
-                <Link to="/home">Open Better Memory</Link>
+                <Link to="/home">{t("tools.header.openApp")}</Link>
               </Button>
             ) : (
               <Button className="mt-4" onClick={() => setAuthOpen(true)}>
-                Try the literature review free
+                {t("tools.prisma.ctaTryFree")}
               </Button>
             )}
           </section>

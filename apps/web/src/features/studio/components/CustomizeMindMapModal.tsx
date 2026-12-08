@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { PromptField } from "./customize/PromptField";
 import {
   StudioCustomizeBody,
@@ -28,27 +29,30 @@ export function CustomizeMindMapModal({ isOpen, onClose, onGenerate }: Customize
 
 // Inside DialogContent, which unmounts on close: every open starts with an empty prompt.
 function MindMapForm({ onGenerate }: { onGenerate: (config: MindMapConfig) => void }) {
+  const { t } = useI18n();
   const [customPrompt, setCustomPrompt] = useState("");
   return (
     <>
       <StudioCustomizeHeader
         kind="mindmap"
-        title="Customize Mind Map"
-        description="Map the main topics of your selected sources."
+        title={t("studio.customize.mindmap.title")}
+        description={t("studio.customize.mindmap.desc")}
         promptLibrary={{ studioTool: "mindmap", onApplyPrompt: setCustomPrompt }}
       />
       <StudioCustomizeBody>
         <PromptField
-          label="Custom prompt"
-          description="Optional. Say what the map should focus on or how to organize it. Only your selected sources are used."
-          placeholder="e.g. Focus on the cardiac cycle, or organize by cause and effect..."
+          label={t("studio.customize.mindmap.prompt")}
+          description={t("studio.customize.mindmap.promptDesc")}
+          placeholder={t("studio.customize.mindmap.placeholder")}
           value={customPrompt}
           onChange={setCustomPrompt}
           studioTool="mindmap"
         />
       </StudioCustomizeBody>
       <StudioCustomizeFooter>
-        <Button onClick={() => onGenerate({ customPrompt })}>Generate Mind Map</Button>
+        <Button onClick={() => onGenerate({ customPrompt })}>
+          {t("studio.customize.mindmap.cta")}
+        </Button>
       </StudioCustomizeFooter>
     </>
   );

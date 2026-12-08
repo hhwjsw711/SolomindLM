@@ -1,17 +1,18 @@
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { MarketingPage } from "./components/content/MarketingPage";
 import { PageHero } from "./components/content/PageHero";
 import { FaqList } from "./components/FaqList";
 import { getFaqCategoriesWithItems } from "./faqRegistry";
 
-const CLOSING = {
-  body: "Create a free account, upload your first sources, and generate study or research outputs in minutes.",
-  ctaLabel: "Create free account",
-};
-
 export function FaqPage() {
+  const { t } = useI18n();
   const categories = getFaqCategoriesWithItems();
+  const closing = {
+    body: t("landing.faqPage.closingBody"),
+    ctaLabel: t("landing.faqPage.closingCta"),
+  };
 
   return (
     <>
@@ -21,17 +22,17 @@ export function FaqPage() {
         description="Answers about Better Memory study tools, research workflows, pricing, privacy, and how to get started with notebooks and sources."
         keywords="Better Memory FAQ, study tools help, research assistant questions, pricing limits, AI learning"
       />
-      <MarketingPage closing={CLOSING}>
+      <MarketingPage closing={closing}>
         {() => (
           <>
             <PageHero
-              eyebrow="Help center"
-              title="Frequently asked questions"
-              titleAccent="questions"
-              lede="Everything we answer about study tools, research workflows, billing, and privacy—organized by topic."
+              eyebrow={t("landing.faqPage.eyebrow")}
+              title={t("landing.faqPage.title")}
+              titleAccent={t("landing.faqPage.titleAccent")}
+              lede={t("landing.faqPage.lede")}
             />
             <div className="px-6 pt-2">
-              <nav aria-label="FAQ topics">
+              <nav aria-label={t("landing.faqPage.topicsAria")}>
                 <ul className="flex flex-wrap justify-center gap-2">
                   {categories.map((category) => (
                     <li key={category.id}>

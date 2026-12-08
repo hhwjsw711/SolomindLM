@@ -1,21 +1,22 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { NewNotebookDemo } from "./demo/NewNotebookDemo";
 import { Reveal } from "./Reveal";
 import { Accent, SectionHeading } from "./SectionHeading";
 
-const DEFAULT_BODY =
-  "Start with the lecture you're dreading. Ask it anything, then let it question you back. Free, no card, and you can stop whenever.";
-
 export function FirstNotebookCta({
   onGetStarted,
-  body = DEFAULT_BODY,
-  ctaLabel = "Create my first notebook",
+  body,
+  ctaLabel,
 }: {
   onGetStarted: () => void;
   body?: string;
   ctaLabel?: string;
 }) {
+  const { t } = useI18n();
+  const resolvedBody = body ?? t("landing.cta.defaultBody");
+  const resolvedCta = ctaLabel ?? t("landing.cta.defaultCta");
   return (
     <section aria-labelledby="cta-title" className="px-6 pt-8 pb-28 md:pb-32">
       <div className="mx-auto grid max-w-280 grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-20">
@@ -23,19 +24,19 @@ export function FirstNotebookCta({
           <SectionHeading
             id="cta-title"
             align="start"
-            eyebrow="Your turn"
+            eyebrow={t("landing.cta.eyebrow")}
             title={
               <>
-                Your next notebook is <Accent>one upload away.</Accent>
+                {t("landing.cta.titleLead")} <Accent>{t("landing.cta.titleAccent")}</Accent>
               </>
             }
           />
           <Reveal>
             <p className="mt-5 max-w-lg font-serif text-lg leading-relaxed text-foreground/70">
-              {body}
+              {resolvedBody}
             </p>
             <Button size="lg" className="mt-8" onClick={onGetStarted}>
-              {ctaLabel}
+              {resolvedCta}
               <ArrowRight aria-hidden />
             </Button>
           </Reveal>

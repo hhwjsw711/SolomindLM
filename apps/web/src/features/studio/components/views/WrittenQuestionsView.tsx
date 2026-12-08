@@ -24,6 +24,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { WrittenQuestionAnswer, WrittenQuestionsNote } from "@/shared/types/index";
 import { sanitizeMarkdown } from "@/shared/utils";
 import { cn } from "@/shared/utils/cn";
@@ -88,6 +89,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
   // Initialize currentIndex from note.metadata.lastViewedIndex if available
   const questions = note.questions || [];
   const initialIndex = (note.metadata as any)?.lastViewedIndex ?? 0;
+  const { t } = useI18n();
   const [currentIndex, setCurrentIndex] = useState(
     Math.min(initialIndex, Math.max(0, questions.length - 1))
   );
@@ -748,7 +750,9 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm text-muted-foreground">Score</div>
+                      <div className="text-sm text-muted-foreground">
+                        {t("studio.viewer.scoreHeading")}
+                      </div>
                       <div className="text-lg font-bold text-foreground">
                         {currentGradedResult.maxScore > 0
                           ? Math.round(
@@ -765,7 +769,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                 {/* Your Answer */}
                 <div className="rounded-xl border border-border bg-secondary/30 p-4 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards delay-100 duration-300">
                   <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                    Your Answer
+                    {t("studio.viewer.yourAnswer")}
                   </span>
                   <div className="mt-2 whitespace-pre-wrap font-serif text-base leading-relaxed text-foreground">
                     {userAnswers[currentQuestion.id]?.answer || ""}
@@ -775,7 +779,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                 {/* Feedback */}
                 <div className="rounded-xl border border-info-border bg-info-muted p-4 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards delay-150 duration-300">
                   <span className="text-sm font-bold uppercase tracking-wide text-info-muted-foreground">
-                    Feedback
+                    {t("studio.viewer.feedback")}
                   </span>
                   <div className="mt-2 text-base leading-relaxed text-info-muted-foreground">
                     {currentGradedResult.feedback}
@@ -786,7 +790,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                 {currentGradedResult.strengths && currentGradedResult.strengths.length > 0 && (
                   <div className="rounded-xl border border-success-border bg-success-muted p-4 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards delay-200 duration-300">
                     <span className="text-sm font-bold uppercase tracking-wide text-success-muted-foreground">
-                      Strengths
+                      {t("studio.viewer.strengths")}
                     </span>
                     <ul className="mt-2 space-y-2">
                       {currentGradedResult.strengths.map((strength, idx) => (
@@ -807,7 +811,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                   currentGradedResult.improvements.length > 0 && (
                     <div className="rounded-xl border border-warning-border bg-warning-muted p-4 animate-in fade-in slide-in-from-bottom-2 fill-mode-backwards delay-300 duration-300">
                       <span className="text-sm font-bold uppercase tracking-wide text-warning-muted-foreground">
-                        Areas for Improvement
+                        {t("studio.viewer.improvements")}
                       </span>
                       <ul className="mt-2 space-y-2">
                         {currentGradedResult.improvements.map((improvement, idx) => (
@@ -837,11 +841,11 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
-              Previous
+              {t("common.previous")}
             </Button>
             <span className={cn("inline-flex", isGraded && !reviewMode && "animate-studio-nudge")}>
               <Button ref={nextButtonRef} size="sm" className="min-w-25" onClick={handleNext}>
-                {currentIndex === questions.length - 1 ? "Finish" : "Next"}
+                {currentIndex === questions.length - 1 ? t("common.finish") : t("common.next")}
               </Button>
             </span>
           </div>
@@ -855,7 +859,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
               disabled={!isAnswered || isSubmitting || gradePending}
             >
               {isSubmitting ? <Spinner /> : <CheckCircle2 />}
-              {isSubmitting ? "Grading…" : "Submit"}
+              {isSubmitting ? t("studio.viewer.grading") : t("common.submit")}
             </Button>
           )}
         </div>

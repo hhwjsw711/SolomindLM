@@ -5,6 +5,7 @@ import { srsSubtextForRating } from "@/features/studio/utils/srsReviewLabels";
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Flashcard } from "@/shared/types";
 import { cn } from "@/shared/utils/cn";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
@@ -87,6 +88,7 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
   const [thrown, setThrown] = useState<ThrownCard | null>(null);
   const { streak, record, reset: resetStreak } = useStreak();
   const toast = useToast();
+  const { t } = useI18n();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const revealRef = useRef<HTMLButtonElement>(null);
@@ -294,9 +296,9 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <Button ref={againRef} variant="secondary" onClick={handleReset}>
-            Study again
+            {t("studio.viewer.studyAgain")}
           </Button>
-          <Button onClick={onExit}>Back to browse</Button>
+          <Button onClick={onExit}>{t("studio.viewer.backToBrowse")}</Button>
         </div>
       </div>
     );
@@ -309,7 +311,7 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
           <EmptyMedia variant="icon">
             <BookOpen />
           </EmptyMedia>
-          <EmptyTitle>No cards available for study.</EmptyTitle>
+          <EmptyTitle>{t("studio.viewer.noCardsStudy")}</EmptyTitle>
         </EmptyHeader>
       </Empty>
     );
@@ -320,13 +322,15 @@ export function StudyMode({ cards, onComplete, onRateCard, onExit }: StudyModePr
   return (
     <div ref={rootRef} className="flex w-full min-w-0 max-w-xl flex-col gap-5">
       <div className="flex items-center justify-between gap-3 font-sans text-sm text-muted-foreground">
-        <span className="whitespace-nowrap">{`${reviewedCards.length} of ${total} reviewed`}</span>
+        <span className="whitespace-nowrap">
+          {t("studio.viewer.reviewedOf", { reviewed: reviewedCards.length, total })}
+        </span>
         <StreakChip streak={streak} />
       </div>
 
       <div
         role="progressbar"
-        aria-label="Cards reviewed"
+        aria-label={t("studio.viewer.cardsReviewedAria")}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={reviewedCards.length}

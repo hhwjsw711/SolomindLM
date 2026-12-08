@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { getNativeWebViewBridge } from "@/utils/platformDetection";
 import { applyLocale, readInitialLocale, storeLocale, type UiLocale } from "./locales";
 import { translate } from "./translate";
 import { I18nContext, type TranslateFn } from "./useI18n";
@@ -14,6 +15,13 @@ export function I18nProvider({
 
   useEffect(() => {
     applyLocale(locale);
+
+    // Let the mobile shell match native alerts and error screens to the active web locale.
+    try {
+      getNativeWebViewBridge()?.postMessage(JSON.stringify({ type: "shell-web:locale", locale }));
+    } catch {
+      /* ignore */
+    }
   }, [locale]);
 
   const setLocale = useCallback((next: UiLocale) => {

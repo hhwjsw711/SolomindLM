@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { COVER_ICON_CLASS, coverFillClass } from "@/shared/notebook/coverColor";
 import { folderIcon } from "@/shared/notebook/notebookIcons";
 import type { FolderItem } from "@/shared/types/index";
@@ -28,12 +29,13 @@ export function MoveToFolderModal({
   onClose,
   onMove,
 }: MoveToFolderModalProps) {
+  const { t } = useI18n();
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-sm" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle>Move to folder</DialogTitle>
-          <DialogDescription>Choose where this notebook lives.</DialogDescription>
+          <DialogTitle>{t("modal.moveFolder.title")}</DialogTitle>
+          <DialogDescription>{t("modal.moveFolder.description")}</DialogDescription>
         </DialogHeader>
         <div className="-mx-2 flex max-h-96 flex-col gap-1 overflow-y-auto">
           <button type="button" className={ROW} onClick={() => onMove(notebookId, null)}>
@@ -42,9 +44,11 @@ export function MoveToFolderModal({
             </span>
             <span>
               <span className="block font-sans text-sm font-semibold text-foreground">
-                No folder
+                {t("modal.moveFolder.noFolder")}
               </span>
-              <span className="block text-xs text-muted-foreground">Show on the home page</span>
+              <span className="block text-xs text-muted-foreground">
+                {t("modal.moveFolder.showOnHome")}
+              </span>
             </span>
           </button>
           {folders.map((folder) => {

@@ -1,3 +1,4 @@
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { ContentFaq } from "./components/content/ContentFaq";
 import { MarketingPage } from "./components/content/MarketingPage";
@@ -8,7 +9,15 @@ import { PRICING_PAGE } from "./pricingPageContent";
 
 /** /pricing: the home page's plan cards and the billing FAQ. */
 export function PricingPage() {
+  const { locale, t } = useI18n();
   const faqs = getBillingFaqs();
+  const closing =
+    locale === "en"
+      ? PRICING_PAGE.closing
+      : {
+          body: t("landing.pricingPage.closingBody"),
+          ctaLabel: t("landing.pricingPage.closingCta"),
+        };
 
   return (
     <>
@@ -18,16 +27,23 @@ export function PricingPage() {
         description={PRICING_PAGE.description}
         keywords={PRICING_PAGE.keywords}
       />
-      <MarketingPage closing={PRICING_PAGE.closing}>
+      <MarketingPage closing={closing}>
         {(openSignup) => (
           <>
             <PageHero
               breadcrumbs={PRICING_PAGE.breadcrumbs}
-              title={PRICING_PAGE.h1}
-              titleAccent={PRICING_PAGE.h1Accent}
-              lede={PRICING_PAGE.lede}
+              title={locale === "en" ? PRICING_PAGE.h1 : t("landing.pricingPage.h1")}
+              titleAccent={
+                locale === "en" ? PRICING_PAGE.h1Accent : t("landing.pricingPage.h1Accent")
+              }
+              lede={locale === "en" ? PRICING_PAGE.lede : t("landing.pricingPage.lede")}
             />
-            <PricingSection onGetStarted={openSignup} note={PRICING_PAGE.currencyNote} />
+            <PricingSection
+              onGetStarted={openSignup}
+              note={
+                locale === "en" ? PRICING_PAGE.currencyNote : t("landing.pricingPage.currencyNote")
+              }
+            />
             {faqs.length > 0 ? <ContentFaq id="pricing-faq-title" faqs={faqs} /> : null}
           </>
         )}

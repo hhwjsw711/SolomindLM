@@ -2,23 +2,9 @@ import { Mic } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ChatVoiceState } from "../../hooks/useChatVoiceTranscription";
 import { ControlTooltip } from "../ControlTooltip";
-
-/** Visible hint per state. The accessible name stays "Voice input"; `aria-pressed` carries recording. */
-const HINTS: Record<ChatVoiceState, string> = {
-  idle: "Dictate (microphone)",
-  recording: "Stop and transcribe",
-  transcribing: "Transcribing…",
-};
-
-/** Screen-reader announcement on entering `state`; empty when there's nothing to say. */
-function announcement(state: ChatVoiceState, previous: ChatVoiceState): string {
-  if (state === "recording") return "Recording started";
-  if (state === "transcribing") return "Transcribing…";
-  // Transcribing → idle is covered by the text landing in the draft (or an error toast).
-  return previous === "recording" ? "Recording stopped" : "";
-}
 
 type VoiceButtonProps = {
   /** From `useChatVoiceTranscription`. */
@@ -36,6 +22,7 @@ export function VoiceButton({
   toggleRecording,
   disabled = false,
 }: VoiceButtonProps) {
+  const { t } = useI18n();
   const recording = voiceState === "recording";
   const transcribing = voiceState === "transcribing";
   const [previousState, setPreviousState] = useState(voiceState);
@@ -43,7 +30,15 @@ export function VoiceButton({
   // Derive the announcement from the state change during render (no effect, no timers).
   if (previousState !== voiceState) {
     setPreviousState(voiceState);
-    setStatus(announcement(voiceState, previousState));
+    const nextAnn =
+      voiceState === "recording"
+        ? t("chat.voice.started")
+        : voiceState === "transcribing"
+          ? t("chat.voice.transcribing")
+          : previousState === "recording"
+            ? t("chat.voice.stopped")
+            : "";
+    setStatus(nextAnn);
   }
 
   return (
@@ -68,14 +63,14 @@ export function VoiceButton({
           </span>
         </>
       ) : null}
-      <ControlTooltip label={HINTS[voiceState]}>
+      <ControlTooltip label={t(`chat.voice.${voiceState}`)}>
         <Button
           type="button"
           variant="ghost-toggle-destructive"
           size="icon-md"
           disabled={disabled || transcribing}
           aria-pressed={recording}
-          aria-label="Voice input"
+          aria-label={t("chat.voice.aria")}
           onClick={() => void toggleRecording()}
         >
           {transcribing ? <Spinner aria-hidden /> : <Mic aria-hidden />}

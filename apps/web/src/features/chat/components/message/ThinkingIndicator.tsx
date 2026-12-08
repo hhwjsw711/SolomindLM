@@ -1,3 +1,4 @@
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getStatusIcon, getStatusMessage } from "../../utils/messageStatus";
 
 /**
@@ -5,7 +6,8 @@ import { getStatusIcon, getStatusMessage } from "../../utils/messageStatus";
  * region announces its visible text. Not mounted yet; Task 12 wires it into AgentActivityPanel.
  */
 export function ThinkingIndicator({ status }: { status?: string }) {
-  const label = getStatusMessage(status) ?? "Thinking";
+  const { t } = useI18n();
+  const label = getStatusMessage(status) ?? t("chat.thinking");
   const icon = getStatusIcon(status);
   return (
     <div

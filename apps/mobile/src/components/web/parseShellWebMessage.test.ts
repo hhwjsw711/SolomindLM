@@ -23,6 +23,17 @@ describe("parseShellWebMessage", () => {
     });
   });
 
+  it("parses locale messages", () => {
+    expect(parseShellWebMessage('{"type":"shell-web:locale","locale":"en"}')).toEqual({
+      kind: "locale",
+      locale: "en",
+    });
+    expect(parseShellWebMessage('{"type":"shell-web:locale","locale":"zh-CN"}')).toEqual({
+      kind: "locale",
+      locale: "zh-CN",
+    });
+  });
+
   it("returns null for non-JSON", () => {
     expect(parseShellWebMessage("not json")).toBeNull();
   });
@@ -42,5 +53,7 @@ describe("parseShellWebMessage", () => {
     expect(parseShellWebMessage('{"type":"shell-web:theme"}')).toBeNull();
     expect(parseShellWebMessage('{"type":"shell-web:ai-consent","granted":"yes"}')).toBeNull();
     expect(parseShellWebMessage('{"type":"shell-web:ai-consent"}')).toBeNull();
+    expect(parseShellWebMessage('{"type":"shell-web:locale","locale":"fr"}')).toBeNull();
+    expect(parseShellWebMessage('{"type":"shell-web:locale"}')).toBeNull();
   });
 });

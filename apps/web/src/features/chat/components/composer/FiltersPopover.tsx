@@ -8,6 +8,7 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { ControlTooltip } from "../ControlTooltip";
 import { type ChatComposerMode, SOURCE_FILTERS, type SourceFilterId } from "./constants";
 
@@ -30,6 +31,7 @@ export function FiltersPopover({
   onAcademicDiscoveryFiltersChange,
   disabled,
 }: FiltersPopoverProps) {
+  const { t } = useI18n();
   const idBase = useId();
   const activeHintId = `${idBase}-active`;
   const lockedHintId = `${idBase}-locked`;
@@ -57,13 +59,13 @@ export function FiltersPopover({
 
   return (
     <Popover>
-      <ControlTooltip label={active ? "Filters · academic filters applied" : "Filters"}>
+      <ControlTooltip label={active ? t("chat.filters.applied") : t("chat.filters.label")}>
         <PopoverTrigger asChild disabled={disabled}>
           <Button
             variant="ghost"
             size="icon-md"
             disabled={disabled}
-            aria-label="Filters"
+            aria-label={t("chat.filters.label")}
             aria-describedby={active ? activeHintId : undefined}
             className="relative"
           >
@@ -75,7 +77,7 @@ export function FiltersPopover({
                   className="absolute top-1 right-1 size-1.5 rounded-full bg-primary"
                 />
                 <span id={activeHintId} className="sr-only">
-                  academic filters applied
+                  {t("chat.filters.appliedSr")}
                 </span>
               </>
             ) : null}
@@ -97,10 +99,10 @@ export function FiltersPopover({
         ) : (
           <>
             <p className="mb-2 font-sans text-xs font-medium text-muted-foreground">
-              Source channels
+              {t("chat.filters.channelsHeading")}
             </p>
             <div className="flex flex-col gap-0.5">
-              {SOURCE_FILTERS.map(({ id, label, icon: Icon }) => {
+              {SOURCE_FILTERS.map(({ id, icon: Icon }) => {
                 const checked = sourceFilters.includes(id);
                 const isLast = checked && onlyOneChannel;
                 return (
@@ -119,7 +121,7 @@ export function FiltersPopover({
                       className="size-4 shrink-0 text-muted-foreground group-has-disabled/row:opacity-60"
                     />
                     <span className="min-w-0 flex-1 group-has-disabled/row:opacity-60">
-                      {label}
+                      {t(`chat.filters.channel.${id}`)}
                     </span>
                   </label>
                 );
@@ -127,7 +129,7 @@ export function FiltersPopover({
             </div>
             {onSourceFilterChange && onlyOneChannel ? (
               <p id={lockedHintId} className="mt-1 font-sans text-xs text-muted-foreground">
-                At least one source is required
+                {t("chat.filters.atLeastOne")}
               </p>
             ) : null}
             {academicChannelOn && onAcademicDiscoveryFiltersChange ? (

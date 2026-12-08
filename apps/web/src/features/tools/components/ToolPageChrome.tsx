@@ -1,11 +1,14 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
+import { LocaleToggleButton } from "@/shared/i18n/LocaleToggleButton";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ToolPageConfig } from "../toolPages";
 
 type ToolHeaderProps = { isAuthenticated: boolean; onSignIn: () => void };
 
 /** Sticky logo bar for a free tool page. */
 export function ToolHeader({ isAuthenticated, onSignIn }: ToolHeaderProps) {
+  const { t } = useI18n();
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-card/40 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
@@ -15,15 +18,18 @@ export function ToolHeader({ isAuthenticated, onSignIn }: ToolHeaderProps) {
             Better Memory
           </span>
         </Link>
-        {isAuthenticated ? (
-          <Button variant="ghost" asChild>
-            <Link to="/home">Open Better Memory</Link>
-          </Button>
-        ) : (
-          <Button variant="ghost" onClick={onSignIn}>
-            Sign in
-          </Button>
-        )}
+        <div className="flex items-center gap-1.5">
+          <LocaleToggleButton />
+          {isAuthenticated ? (
+            <Button variant="ghost" asChild>
+              <Link to="/home">{t("tools.header.openApp")}</Link>
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={onSignIn}>
+              {t("tools.header.signIn")}
+            </Button>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -31,11 +37,12 @@ export function ToolHeader({ isAuthenticated, onSignIn }: ToolHeaderProps) {
 
 /** How it works, explainer sections, FAQ and related links from a tool's page config. */
 export function ToolArticle({ page }: { page: ToolPageConfig }) {
+  const { t } = useI18n();
   return (
     <article className="mx-auto mt-20 max-w-3xl space-y-12">
       <section aria-labelledby="how-heading">
         <h2 id="how-heading" className="font-display text-2xl font-bold text-foreground">
-          How it works
+          {t("tools.article.howItWorks")}
         </h2>
         <ol className="mt-4 space-y-3">
           {page.steps.map((step, i) => (
@@ -60,7 +67,7 @@ export function ToolArticle({ page }: { page: ToolPageConfig }) {
       ))}
       <section aria-labelledby="faq-heading">
         <h2 id="faq-heading" className="font-display text-2xl font-bold text-foreground">
-          Frequently asked questions
+          {t("tools.article.faq")}
         </h2>
         <dl className="mt-4 space-y-5">
           {page.faqs.map((faq) => (
@@ -71,7 +78,7 @@ export function ToolArticle({ page }: { page: ToolPageConfig }) {
           ))}
         </dl>
       </section>
-      <nav aria-label="Related" className="flex flex-wrap gap-3">
+      <nav aria-label={t("tools.article.related")} className="flex flex-wrap gap-3">
         {page.related.map((link) => (
           <Button key={link.path} variant="outline" asChild>
             <Link to={link.path}>{link.label}</Link>

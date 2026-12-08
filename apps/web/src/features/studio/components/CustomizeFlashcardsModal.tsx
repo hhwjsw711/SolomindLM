@@ -2,6 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { FieldGroup } from "@/shared/components/ui/field";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { OptionToggleGroup } from "./customize/OptionToggleGroup";
 import { COUNT_OPTIONS, DIFFICULTY_OPTIONS } from "./customize/options";
@@ -52,42 +53,50 @@ export const CustomizeFlashcardsModal: React.FC<CustomizeFlashcardsModalProps> =
 
 // Inside DialogContent, which unmounts on close: every open starts from the defaults.
 function FlashcardsForm({ onGenerate }: { onGenerate: (config: FlashcardConfig) => void }) {
+  const { t } = useI18n();
   const [count, setCount] = useState<FlashcardConfig["count"]>("standard");
+  const countOptions = COUNT_OPTIONS.map((o) => ({ ...o, label: t(`studio.opt.${o.value}`) }));
+  const difficultyOptions = DIFFICULTY_OPTIONS.map((o) => ({
+    ...o,
+    label: t(`studio.opt.${o.value}`),
+  }));
   const [difficulty, setDifficulty] = useState<FlashcardConfig["difficulty"]>("medium");
   const [topic, setTopic] = useState("");
   return (
     <>
       <StudioCustomizeHeader
         kind="flashcard"
-        title="Customize Flashcards"
-        description="Choose how many cards to make, how hard they are, and what to focus on."
+        title={t("studio.customize.flashcards.title")}
+        description={t("studio.customize.flashcards.desc")}
         promptLibrary={{ studioTool: "flashcards", onApplyPrompt: setTopic }}
       />
       <StudioCustomizeBody>
         <FieldGroup className="grid sm:grid-cols-2">
           <OptionToggleGroup
-            label="Number of cards"
+            label={t("studio.customize.flashcards.count")}
             value={count}
-            options={COUNT_OPTIONS}
+            options={countOptions}
             onValueChange={setCount}
           />
           <OptionToggleGroup
-            label="Difficulty"
+            label={t("studio.customize.flashcards.difficulty")}
             value={difficulty}
-            options={DIFFICULTY_OPTIONS}
+            options={difficultyOptions}
             onValueChange={setDifficulty}
           />
         </FieldGroup>
         <PromptField
-          label="Area of focus"
-          placeholder="e.g. Focus on 'Relational Algebra' or 'Keep card fronts under 3 words'..."
+          label={t("studio.customize.flashcards.focus")}
+          placeholder={t("studio.customize.flashcards.placeholder")}
           value={topic}
           onChange={setTopic}
           studioTool="flashcards"
         />
       </StudioCustomizeBody>
       <StudioCustomizeFooter>
-        <Button onClick={() => onGenerate({ count, difficulty, topic })}>Generate Cards</Button>
+        <Button onClick={() => onGenerate({ count, difficulty, topic })}>
+          {t("studio.customize.flashcards.cta")}
+        </Button>
       </StudioCustomizeFooter>
     </>
   );

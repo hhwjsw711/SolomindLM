@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { FieldGroup } from "@/shared/components/ui/field";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import type { StudioTool } from "../../services/promptsApi";
 import { type StudioTypeKey, studioTypeStyleForKey } from "../../studioTypeStyle";
@@ -149,12 +150,18 @@ export function StudioCustomizeHeader({
   promptLibrary,
   onBack,
 }: StudioCustomizeHeaderProps) {
+  const { t } = useI18n();
   const { icon: Icon, tileClass } = studioTypeStyleForKey(kind);
   const preview = useStudioCustomizePreview();
   return (
     <div className="flex items-start gap-3 px-6 pt-6 pb-4">
       {onBack && (
-        <Button variant="ghost" size="icon-sm" aria-label="Back to formats" onClick={onBack}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("studio.customize.backToFormats")}
+          onClick={onBack}
+        >
           <ChevronLeft />
         </Button>
       )}
@@ -177,7 +184,7 @@ export function StudioCustomizeHeader({
           />
         )}
         <DialogClose asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Close">
+          <Button variant="ghost" size="icon-sm" aria-label={t("common.close")}>
             <X />
           </Button>
         </DialogClose>
@@ -200,11 +207,12 @@ export function StudioCustomizeBody({ children }: { children: ReactNode }) {
  * (the Report/Spreadsheet format grid) passes none and gets Cancel alone.
  */
 export function StudioCustomizeFooter({ children }: { children?: ReactNode }) {
+  const { t } = useI18n();
   return (
     <div className="px-6 pt-2 pb-6">
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="ghost">Cancel</Button>
+          <Button variant="ghost">{t("common.cancel")}</Button>
         </DialogClose>
         {children}
       </DialogFooter>

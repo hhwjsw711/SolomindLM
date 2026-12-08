@@ -2,6 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/shared/components/ui/field";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { InfographicStyleThumbnail } from "./customize/InfographicStyleThumbnail";
 import { OptionCard } from "./customize/OptionCard";
@@ -95,7 +96,16 @@ export const CustomizeInfographicModal: React.FC<CustomizeInfographicModalProps>
 
 // Inside DialogContent, which unmounts on close: every open starts from the defaults.
 function InfographicForm({ onGenerate }: { onGenerate: (config: InfographicConfig) => void }) {
+  const { t } = useI18n();
   const [orientation, setOrientation] = useState<InfographicConfig["orientation"]>("landscape");
+  const orientationOptions = ORIENTATION_OPTIONS.map((o) => ({
+    ...o,
+    label: t(`studio.opt.${o.value}`),
+  }));
+  const detailOptions = DETAIL_OPTIONS.map((o) => ({
+    ...o,
+    label: t(`studio.opt.${o.value}`),
+  }));
   const [visualStyle, setVisualStyle] = useState("auto");
   const [detailLevel, setDetailLevel] = useState<InfographicConfig["detailLevel"]>("standard");
   const [customPrompt, setCustomPrompt] = useState("");
@@ -103,27 +113,27 @@ function InfographicForm({ onGenerate }: { onGenerate: (config: InfographicConfi
     <>
       <StudioCustomizeHeader
         kind="infographic"
-        title="Customize Infographic"
-        description="Pick an orientation, a level of detail and a visual style."
+        title={t("studio.customize.infographic.title")}
+        description={t("studio.customize.infographic.desc")}
         promptLibrary={{ studioTool: "infographic", onApplyPrompt: setCustomPrompt }}
       />
       <StudioCustomizeBody>
         <FieldGroup className="grid sm:grid-cols-2">
           <OptionToggleGroup
-            label="Orientation"
+            label={t("studio.customize.infographic.orientation")}
             value={orientation}
-            options={ORIENTATION_OPTIONS}
+            options={orientationOptions}
             onValueChange={setOrientation}
           />
           <OptionToggleGroup
-            label="Level of detail"
+            label={t("studio.customize.infographic.detail")}
             value={detailLevel}
-            options={DETAIL_OPTIONS}
+            options={detailOptions}
             onValueChange={setDetailLevel}
           />
         </FieldGroup>
         <FieldSet>
-          <FieldLegend variant="label">Visual style</FieldLegend>
+          <FieldLegend variant="label">{t("studio.customize.infographic.style")}</FieldLegend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {VISUAL_STYLES.map((style) => (
               <OptionCard
@@ -138,10 +148,8 @@ function InfographicForm({ onGenerate }: { onGenerate: (config: InfographicConfi
           </div>
         </FieldSet>
         <PromptField
-          label="Describe the infographic you want to create"
-          placeholder={
-            'Guide the style, color, or focus: "Use a blue color theme and highlight the 3 key stats."'
-          }
+          label={t("studio.customize.infographic.prompt")}
+          placeholder={t("studio.customize.infographic.placeholder")}
           value={customPrompt}
           onChange={setCustomPrompt}
           studioTool="infographic"
@@ -149,7 +157,7 @@ function InfographicForm({ onGenerate }: { onGenerate: (config: InfographicConfi
       </StudioCustomizeBody>
       <StudioCustomizeFooter>
         <Button onClick={() => onGenerate({ orientation, visualStyle, detailLevel, customPrompt })}>
-          Generate
+          {t("studio.customize.infographic.cta")}
         </Button>
       </StudioCustomizeFooter>
     </>

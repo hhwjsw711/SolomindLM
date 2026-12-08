@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Button } from "@/shared/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/shared/components/ui/popover";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { useOnboarding } from "../OnboardingContext";
 import { findStep, STEP_IDS, type StepDefinition, TOTAL_STEPS } from "../steps";
 
@@ -100,6 +101,7 @@ function logOnboardingError(action: string, error: unknown) {
 export const TourTooltip: React.FC = () => {
   const { tourStatus, currentStepId, skip } = useOnboarding();
   const { showError } = useServiceErrorToast();
+  const { t } = useI18n();
   const [rect, setRect] = useState<Rect | null>(null);
   const spotlightMaskId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
@@ -234,14 +236,12 @@ export const TourTooltip: React.FC = () => {
           onEscapeKeyDown={(e) => e.preventDefault()}
           className="max-w-xs"
         >
-          <p className="text-sm">{step.copy}</p>
+          <p className="text-sm">{t(`onboarding.step.${step.id}.tour`)}</p>
           <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              {stepNumber} of {TOTAL_STEPS}
-            </span>
+            <span>{t("onboarding.tour.progress", { step: stepNumber, total: TOTAL_STEPS })}</span>
             {/* -mr-4 cancels size sm's px-4 so the label lines up with the popover's padding edge. */}
             <Button variant="link" size="sm" className="-mr-4" onClick={handleSkip}>
-              Skip tour
+              {t("onboarding.tour.skip")}
             </Button>
           </div>
         </PopoverContent>

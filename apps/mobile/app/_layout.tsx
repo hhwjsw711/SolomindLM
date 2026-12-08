@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "react-native-reanimated";
 import { NativeConvexAuthBridgeProvider } from "@mobile/context/NativeConvexAuthBridgeContext";
+import { MobileI18nProvider } from "@mobile/i18n/MobileI18nContext";
 import { parseMobileDeepLink } from "@mobile/services/platform/deepLinking";
 import {
   useHandlePushNotificationResponse,
@@ -88,11 +89,13 @@ function RootLayout() {
   }, [loaded]);
 
   return (
-    <NativeConvexAuthBridgeProvider>
-      <SafeAreaProvider>
-        <RootLayoutNav />
-      </SafeAreaProvider>
-    </NativeConvexAuthBridgeProvider>
+    <MobileI18nProvider>
+      <NativeConvexAuthBridgeProvider>
+        <SafeAreaProvider>
+          <RootLayoutNav />
+        </SafeAreaProvider>
+      </NativeConvexAuthBridgeProvider>
+    </MobileI18nProvider>
   );
 }
 

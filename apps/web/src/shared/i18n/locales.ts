@@ -61,3 +61,11 @@ export function storeLocale(locale: UiLocale, storage?: Pick<Storage, "setItem">
 export function applyLocale(locale: UiLocale, root: HTMLElement = document.documentElement): void {
   root.lang = locale;
 }
+
+export function getActiveLocale(): UiLocale {
+  if (typeof document !== "undefined") {
+    const htmlLang = parseLocale(document.documentElement.lang);
+    if (htmlLang) return htmlLang;
+  }
+  return DEFAULT_LOCALE;
+}

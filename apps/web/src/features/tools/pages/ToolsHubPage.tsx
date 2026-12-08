@@ -3,6 +3,7 @@ import { LinkCard } from "@/features/landing/components/content/LinkCard";
 import { MarketingPage } from "@/features/landing/components/content/MarketingPage";
 import { PageHero } from "@/features/landing/components/content/PageHero";
 import { Stage } from "@/features/landing/components/content/Stage";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import {
   getToolsHubBreadcrumbItems,
@@ -13,6 +14,7 @@ import {
 
 /** The /tools hub: one card per registered free tool, then the FAQ. */
 export function ToolsHubPage() {
+  const { locale, t } = useI18n();
   const tools = getToolsHubLinks();
 
   return (
@@ -24,15 +26,19 @@ export function ToolsHubPage() {
         keywords={TOOLS_HUB_PAGE.keywords}
       />
       <MarketingPage
-        closing={{ body: TOOLS_HUB_PAGE.conversionPromise, ctaLabel: TOOLS_HUB_PAGE.ctaLabel }}
+        closing={
+          locale === "en"
+            ? { body: TOOLS_HUB_PAGE.conversionPromise, ctaLabel: TOOLS_HUB_PAGE.ctaLabel }
+            : { body: t("tools.hub.closingBody"), ctaLabel: t("tools.hub.closingCta") }
+        }
       >
         {() => (
           <>
             <PageHero
               breadcrumbs={getToolsHubBreadcrumbItems()}
-              title={TOOLS_HUB_PAGE.h1}
-              titleAccent={TOOLS_HUB_PAGE.h1Accent}
-              lede={TOOLS_HUB_PAGE.intro}
+              title={locale === "en" ? TOOLS_HUB_PAGE.h1 : t("tools.hub.h1")}
+              titleAccent={locale === "en" ? TOOLS_HUB_PAGE.h1Accent : t("tools.hub.h1Accent")}
+              lede={locale === "en" ? TOOLS_HUB_PAGE.intro : t("tools.hub.intro")}
               updated={TOOLS_HUB_LAST_UPDATED}
             />
             <section aria-labelledby="tools-title" className="px-6">

@@ -1,3 +1,4 @@
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Beat } from "./Beat";
 import { AnswerDemo, SourceSlideDemo } from "./demo/CitationDemo";
 import { LiteratureTableDemo, PrismaDemo } from "./demo/ResearchDemo";
@@ -50,6 +51,7 @@ function DeeperVisual() {
 }
 
 export function HowItWorks() {
+  const { t } = useI18n();
   return (
     <section
       id="features"
@@ -59,50 +61,50 @@ export function HowItWorks() {
       <div className="mx-auto max-w-280">
         <SectionHeading
           id="how-title"
-          eyebrow="How it works"
+          eyebrow={t("landing.how.eyebrow")}
           title={
             <>
-              Read it. Practise it. <Accent>Go deeper.</Accent>
+              {t("landing.how.titleLead")} <Accent>{t("landing.how.titleAccent")}</Accent>
             </>
           }
-          sub="One notebook per course or project. Every step stays tied to the sources you put in it."
+          sub={t("landing.how.sub")}
         />
         <div className="mt-8 md:mt-12">
           <Beat
             number={1}
-            label="Read with it"
-            title="Every answer shows its working."
-            body="Ask anything about your material. Better Memory answers only from the sources in your notebook and cites each claim. Hover a number to see the passage; click it to open the page."
+            label={t("landing.how.beat1.label")}
+            title={t("landing.how.beat1.title")}
+            body={t("landing.how.beat1.body")}
             points={[
-              "Citations on every claim",
-              "Chat, deep research or literature review",
-              "Answers in the language you study in",
+              t("landing.how.beat1.point1"),
+              t("landing.how.beat1.point2"),
+              t("landing.how.beat1.point3"),
             ]}
             visual={<ReadVisual />}
           />
           <Beat
             flip
             number={2}
-            label="Practise it"
-            title="Then it makes you prove you know it."
-            body="Turn a week of lectures into flashcards that come back just before you'd forget them, quizzes that explain every answer, and written questions marked against your own slides."
+            label={t("landing.how.beat2.label")}
+            title={t("landing.how.beat2.title")}
+            body={t("landing.how.beat2.body")}
             points={[
-              "Spaced-repetition flashcards",
-              "Quizzes that explain every answer",
-              "Written answers with feedback",
-              "Mind maps and audio recaps",
+              t("landing.how.beat2.point1"),
+              t("landing.how.beat2.point2"),
+              t("landing.how.beat2.point3"),
+              t("landing.how.beat2.point4"),
             ]}
             visual={<PractiseVisual />}
           />
           <Beat
             number={3}
-            label="Go deeper"
-            title="When the slides aren't enough."
-            body="Find and import papers, run deep research across the web and your notebook, or screen a stack of studies into a literature review with a PRISMA flow, in the citation style you need."
+            label={t("landing.how.beat3.label")}
+            title={t("landing.how.beat3.title")}
+            body={t("landing.how.beat3.body")}
             points={[
-              "Paper search, plus DOI, BibTeX and Zotero import",
-              "Screening with a reason for every decision",
-              "APA, MLA, Chicago, IEEE and more",
+              t("landing.how.beat3.point1"),
+              t("landing.how.beat3.point2"),
+              t("landing.how.beat3.point3"),
             ]}
             visual={<DeeperVisual />}
           />

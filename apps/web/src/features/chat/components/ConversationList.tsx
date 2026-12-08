@@ -21,6 +21,7 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { Input } from "@/shared/components/ui/input";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
@@ -62,6 +63,7 @@ export function ConversationList({
   /** Set once a rename is saved or cancelled so the blur that follows (Enter, Escape, unmount) is a no-op. */
   const renameSettledRef = useRef(false);
   /** Thread awaiting delete confirmation. */
+  const { t } = useI18n();
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const toast = useToast();
 
@@ -230,17 +232,17 @@ export function ConversationList({
             {onTogglePin && (
               <DropdownMenuItem onSelect={() => onTogglePin(conv._id)}>
                 <Pin />
-                {isPinned ? "Unpin" : "Pin"}
+                {isPinned ? t("common.unpin") : t("common.pin")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onSelect={() => handleStartRename(conv)}>
               <Pencil />
-              Rename
+              {t("common.rename")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => setPendingDeleteId(conv._id)}>
               <Trash2 />
-              Delete
+              {t("common.delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -250,14 +252,16 @@ export function ConversationList({
 
   if (!conversations) {
     return (
-      <div className="px-3 py-6 text-center font-sans text-sm text-muted-foreground">Loading…</div>
+      <div className="px-3 py-6 text-center font-sans text-sm text-muted-foreground">
+        {t("common.loading")}
+      </div>
     );
   }
 
   if (conversations.length === 0) {
     return (
       <div className="px-3 py-6 text-center font-sans text-sm text-muted-foreground">
-        No other threads
+        {t("chat.threads.noOther")}
       </div>
     );
   }
@@ -267,13 +271,13 @@ export function ConversationList({
       <div className="flex flex-col gap-1 pb-2 pt-1 font-sans antialiased">
         {pinned.length > 0 && (
           <>
-            <SectionLabel>Pinned</SectionLabel>
+            <SectionLabel>{t("chat.threads.pinned")}</SectionLabel>
             {pinned.map(renderRow)}
           </>
         )}
         {recents.length > 0 && (
           <>
-            <SectionLabel>Recents</SectionLabel>
+            <SectionLabel>{t("chat.threads.recents")}</SectionLabel>
             {recents.map(renderRow)}
           </>
         )}
@@ -288,15 +292,13 @@ export function ConversationList({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete thread?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete this thread and all its messages.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("chat.threads.deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("chat.threads.deleteDesc")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => void handleConfirmDelete()}>
-              Delete
+              {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

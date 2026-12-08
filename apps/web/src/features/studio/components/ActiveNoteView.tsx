@@ -2,6 +2,7 @@ import { Loader2, Save, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { AudioPlayer } from "@/features/audio/components/AudioPlayer";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ReportNote } from "@/shared/types/index";
 import {
   isAudioNote,
@@ -105,6 +106,7 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
   onAskInChat,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   // Report view or report markdown editor
   if (isReportNote(activeNote)) {
     if (!readOnly && isEditingReportContent && onSaveReportContent && onCancelEditReport) {
@@ -162,13 +164,14 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
             <X className="w-6 h-6 text-destructive" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-destructive">Generation Failed</h3>
+            <h3 className="text-lg font-semibold text-destructive">
+              {t("studio.viewer.generationFailed")}
+            </h3>
             <p className="text-sm text-muted-foreground mt-1">
               {typeof activeNote.metadata.error === "object"
                 ? (activeNote.metadata.error as { message?: string }).message ||
-                  "An error occurred while generating the audio overview"
-                : activeNote.metadata.error ||
-                  "An error occurred while generating the audio overview"}
+                  t("studio.viewer.audioErrorFallback")
+                : activeNote.metadata.error || t("studio.viewer.audioErrorFallback")}
             </p>
           </div>
         </div>
@@ -187,9 +190,9 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
               <X className="w-6 h-6 text-muted-foreground" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold">Audio unavailable</h3>
+              <h3 className="text-lg font-semibold">{t("studio.viewer.audioUnavailable")}</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                This overview finished without an audio file. Try generating it again.
+                {t("studio.viewer.audioUnavailableDesc")}
               </p>
             </div>
           </div>
@@ -220,9 +223,11 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
             <X className="w-6 h-6 text-destructive" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-destructive">Generation Failed</h3>
+            <h3 className="text-lg font-semibold text-destructive">
+              {t("studio.viewer.generationFailed")}
+            </h3>
             <p className="text-sm text-muted-foreground mt-1">
-              {message || "An error occurred while generating the audio overview"}
+              {message || t("studio.viewer.audioErrorFallback")}
             </p>
           </div>
         </div>
@@ -234,10 +239,9 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
           <Loader2 className="w-6 h-6 text-primary animate-spin" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold">Generating audio overview</h3>
+          <h3 className="text-lg font-semibold">{t("studio.viewer.generatingAudio")}</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            This can take a few minutes. You can keep this notebook open; the player will appear
-            when it is ready.
+            {t("studio.viewer.generatingAudioDesc")}
           </p>
         </div>
       </div>
@@ -284,8 +288,8 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
         <X className="w-6 h-6 text-muted-foreground" />
       </div>
       <div>
-        <h3 className="text-lg font-semibold">Unknown Note Type</h3>
-        <p className="text-sm text-muted-foreground mt-1">This note type is not supported yet.</p>
+        <h3 className="text-lg font-semibold">{t("studio.viewer.unknownNote")}</h3>
+        <p className="text-sm text-muted-foreground mt-1">{t("studio.viewer.unknownNoteDesc")}</p>
       </div>
     </div>
   );

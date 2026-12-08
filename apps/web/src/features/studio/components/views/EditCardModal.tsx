@@ -22,6 +22,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Flashcard } from "@/shared/types";
 
 interface EditCardModalProps {
@@ -54,6 +55,7 @@ const CardForm: React.FC<CardFormProps> = ({
   onCancel,
   onDelete,
 }) => {
+  const { t } = useI18n();
   const [front, setFront] = useState(card?.front ?? "");
   const [back, setBack] = useState(card?.back ?? "");
 
@@ -71,24 +73,24 @@ const CardForm: React.FC<CardFormProps> = ({
     <>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="flashcard-front">Front (question)</FieldLabel>
+          <FieldLabel htmlFor="flashcard-front">{t("studio.editCard.frontLabel")}</FieldLabel>
           <Textarea
             id="flashcard-front"
             rows={5}
             value={front}
             onChange={(e) => setFront(e.target.value)}
-            placeholder="Enter the question or prompt..."
+            placeholder={t("studio.editCard.frontPlaceholder")}
             autoFocus={isNewCard}
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="flashcard-back">Back (answer)</FieldLabel>
+          <FieldLabel htmlFor="flashcard-back">{t("studio.editCard.backLabel")}</FieldLabel>
           <Textarea
             id="flashcard-back"
             rows={5}
             value={back}
             onChange={(e) => setBack(e.target.value)}
-            placeholder="Enter the answer or explanation..."
+            placeholder={t("studio.editCard.backPlaceholder")}
           />
         </Field>
       </FieldGroup>
@@ -99,18 +101,18 @@ const CardForm: React.FC<CardFormProps> = ({
             <AlertDialogTrigger asChild>
               <Button variant="ghost-destructive">
                 <Trash2 />
-                Delete Card
+                {t("studio.editCard.deleteCard")}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete this card?</AlertDialogTitle>
-                <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+                <AlertDialogTitle>{t("studio.editCard.deleteTitle")}</AlertDialogTitle>
+                <AlertDialogDescription>{t("studio.editCard.deleteDesc")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={() => onDelete?.()}>
-                  Delete
+                  {t("common.delete")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -120,11 +122,11 @@ const CardForm: React.FC<CardFormProps> = ({
         )}
         <div className="flex gap-2">
           <Button variant="ghost" onClick={onCancel}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={handleSave} disabled={!front.trim() || !back.trim()}>
             <Save />
-            {isNewCard ? "Add Card" : "Save Changes"}
+            {isNewCard ? t("studio.editCard.addCta") : t("studio.editCard.saveCta")}
           </Button>
         </div>
       </DialogFooter>
@@ -142,6 +144,7 @@ export const EditCardModal: React.FC<EditCardModalProps> = ({
 }) => {
   // The parent clears the card in the same update that closes the dialog, but the dialog fades out
   // for ~200ms. Keep the last card seen while open so it doesn't turn into "Add New Card" mid-fade.
+  const { t } = useI18n();
   const canDelete = Boolean(onDelete);
   const [shown, setShown] = useState({ card, cardIndex, canDelete });
   if (
@@ -161,9 +164,11 @@ export const EditCardModal: React.FC<EditCardModalProps> = ({
     >
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isNewCard ? "Add New Card" : "Edit Card"}</DialogTitle>
+          <DialogTitle>
+            {isNewCard ? t("studio.editCard.addTitle") : t("studio.editCard.editTitle")}
+          </DialogTitle>
           <DialogDescription>
-            {isNewCard ? "Create a new flashcard" : "Edit flashcard content"}
+            {isNewCard ? t("studio.editCard.addDesc") : t("studio.editCard.editDesc")}
           </DialogDescription>
         </DialogHeader>
         <CardForm

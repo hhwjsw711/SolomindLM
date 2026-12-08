@@ -15,6 +15,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Switch } from "@/shared/components/ui/switch";
 import { useToast } from "@/shared/contexts/useToast";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
   useCreateShareLink,
@@ -64,6 +65,7 @@ function LinkUrlRow({
   copied: string | null;
   onCopy: (key: string, text: string) => void;
 }) {
+  const { t } = useI18n();
   const done = copied === copyKey;
   return (
     <div className="mt-4 animate-in fade-in duration-200">
@@ -87,12 +89,12 @@ function LinkUrlRow({
           {done ? (
             <>
               <Check className="size-3.5" />
-              <span>Copied</span>
+              <span>{t("modal.share.copied")}</span>
             </>
           ) : (
             <>
               <Copy className="size-3.5" />
-              <span>Copy link</span>
+              <span>{t("modal.share.copyLink")}</span>
             </>
           )}
         </Button>
@@ -106,6 +108,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
   isPublic,
   onClose,
 }) => {
+  const { t } = useI18n();
   const { success, error: showError } = useToast();
   const { showError: showServiceError } = useServiceErrorToast();
 
@@ -116,7 +119,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
     setPublicBusy(true);
     try {
       await setNotebookPublic({ notebookId: notebookId as Id<"notebooks">, isPublic: next });
-      success(next ? "Notebook is now public" : "Notebook is private again");
+      success(next ? t("modal.share.nowPublic") : t("modal.share.nowPrivate"));
     } catch (e) {
       showServiceError(e);
     } finally {
@@ -156,7 +159,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
         setForkUrl(url);
       }
     } catch (e) {
-      showError(getUserFacingErrorMessage(e, "Could not create share link"));
+      showError(getUserFacingErrorMessage(e, t("modal.share.createError")));
     } finally {
       setBusy(null);
     }
@@ -172,9 +175,9 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
     setRevokingId(shareLinkId);
     try {
       await revokeLinkMutation({ shareLinkId });
-      success("Link removed");
+      success(t("modal.share.linkRemoved"));
     } catch (e) {
-      showError(getUserFacingErrorMessage(e, "Could not remove link"));
+      showError(getUserFacingErrorMessage(e, t("modal.share.removeError")));
     } finally {
       setRevokingId(null);
     }
@@ -188,23 +191,19 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
             <DialogTitle>
               <span className="flex items-center gap-3">
                 <Share2 aria-hidden className="size-5 text-primary" />
-                Share notebook
+                {t("modal.share.title")}
               </span>
             </DialogTitle>
-            <DialogDescription className="sr-only">
-              Create cowork or duplicate links for this notebook.
-            </DialogDescription>
+            <DialogDescription className="sr-only">{t("modal.share.srDesc")}</DialogDescription>
           </DialogHeader>
         </div>
 
         <div className="flex items-start gap-4 border-b border-border px-6 py-4">
           <Globe aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1 space-y-1">
-            <Label htmlFor="notebook-public">Make public</Label>
+            <Label htmlFor="notebook-public">{t("modal.share.makePublic")}</Label>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Anyone signed in to Better Memory can find this notebook on the Public tab, read its
-              sources and Studio items, chat with it privately, and fork a copy. They can't change
-              it, and your name is shown as the author.
+              {t("modal.share.makePublicDesc")}
             </p>
           </div>
           <Switch
@@ -222,12 +221,13 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
               <div className="mb-5 space-y-2">
                 <div className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-widest text-muted-foreground/80">
                   <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Cowork
+                  {t("modal.share.coworkBadge")}
                 </div>
-                <p className="font-sans text-sm font-semibold text-foreground">Shared workspace</p>
+                <p className="font-sans text-sm font-semibold text-foreground">
+                  {t("modal.share.coworkHeading")}
+                </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Editors can manage sources, folders, Studio, and chat. Chat threads stay in sync
-                  for everyone on this notebook.
+                  {t("modal.share.coworkBody")}
                 </p>
               </div>
               <Button
@@ -239,10 +239,10 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
                 {busy === "collaborate" ? (
                   <span className="flex items-center justify-center gap-2">
                     <Spinner aria-hidden />
-                    Creating link…
+                    {t("modal.share.creatingLink")}
                   </span>
                 ) : (
-                  "Create cowork link"
+                  t("modal.share.createCoworkLink")
                 )}
               </Button>
               {coworkUrl ? (
@@ -255,14 +255,13 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
               <div className="mb-5 space-y-2">
                 <div className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-widest text-muted-foreground/80">
                   <GitFork className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Duplicate
+                  {t("modal.share.duplicateBadge")}
                 </div>
                 <p className="font-sans text-sm font-semibold text-foreground">
-                  Copy to their account
+                  {t("modal.share.duplicateHeading")}
                 </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Recipients get sources, Studio work, and manual notes they own. Conversations are
-                  not copied.
+                  {t("modal.share.duplicateBody")}
                 </p>
               </div>
               <Button
@@ -275,10 +274,10 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
                 {busy === "fork" ? (
                   <span className="flex items-center justify-center gap-2">
                     <Spinner aria-hidden />
-                    Creating link…
+                    {t("modal.share.creatingLink")}
                   </span>
                 ) : (
-                  "Create duplicate link"
+                  t("modal.share.createDuplicateLink")
                 )}
               </Button>
               {forkUrl ? (
@@ -290,7 +289,9 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
           {activeLinks.length > 0 ? (
             <div className="border-t border-border/80 bg-card px-6 py-5">
               <div className="mb-3 flex items-center gap-2">
-                <h4 className="font-sans text-sm font-semibold text-foreground">Active links</h4>
+                <h4 className="font-sans text-sm font-semibold text-foreground">
+                  {t("modal.share.activeLinks")}
+                </h4>
                 <Badge variant="secondary">{activeLinks.length}</Badge>
               </div>
               <ul className="overflow-hidden rounded-xl border border-border/80 bg-muted/25 shadow-sm">
@@ -304,7 +305,9 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <Badge variant={l.kind === "collaborate" ? "default" : "outline"}>
-                          {l.kind === "collaborate" ? "Cowork" : "Duplicate"}
+                          {l.kind === "collaborate"
+                            ? t("modal.share.coworkBadge")
+                            : t("modal.share.duplicateBadge")}
                         </Badge>
                         <time
                           className="text-xs text-muted-foreground"
@@ -314,7 +317,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
                         </time>
                       </div>
                       <p className="mt-1 text-xs leading-snug text-muted-foreground/90">
-                        Anyone with this link can use it until you revoke it.
+                        {t("modal.share.activeLinkHint")}
                       </p>
                     </div>
                     <Button
@@ -327,14 +330,14 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
                         void handleRevoke(l.id as Id<"notebookShareLinks">);
                       }}
                       className="w-full sm:w-auto sm:shrink-0"
-                      title="Revoke this link"
+                      title={t("modal.share.revokeTitle")}
                     >
                       {revokingId === l.id ? (
                         <Spinner aria-hidden />
                       ) : (
                         <>
                           <Ban className="size-3.5" />
-                          Revoke
+                          {t("modal.share.revoke")}
                         </>
                       )}
                     </Button>
@@ -347,8 +350,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
           <div className="flex gap-3 border-t border-border/80 bg-secondary/10 px-6 py-4">
             <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Links require sign-in. You remain the owner; coworkers join as editors until you
-              remove access or revoke a link.
+              {t("modal.share.footerNotice")}
             </p>
           </div>
         </div>

@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/shared/components/ui/button";
+import { getActiveLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 
 interface RouteErrorBoundaryState {
   failed: boolean;
@@ -25,13 +27,16 @@ export class RouteErrorBoundary extends Component<
 
   render() {
     if (!this.state.failed) return this.props.children;
+    const locale = getActiveLocale();
     return (
       <div
         role="alert"
         className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background px-4 text-center text-foreground"
       >
-        <p className="text-muted-foreground">This page couldn't load.</p>
-        <Button onClick={() => window.location.reload()}>Reload</Button>
+        <p className="text-muted-foreground">{translate(locale, "error.routeLoadFailed")}</p>
+        <Button onClick={() => window.location.reload()}>
+          {translate(locale, "error.reload")}
+        </Button>
       </div>
     );
   }

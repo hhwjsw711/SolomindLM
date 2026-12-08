@@ -1,5 +1,6 @@
 import { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { ControlTooltip } from "../ControlTooltip";
 
@@ -29,11 +30,12 @@ export function ActionBar({
   onFeedback,
   className,
 }: ActionBarProps) {
-  const copyLabel = copied ? "Copied" : "Copy";
+  const { t } = useI18n();
+  const copyLabel = copied ? t("common.copied") : t("common.copy");
   return (
     <div
       role="group"
-      aria-label="Message actions"
+      aria-label={t("chat.actionBar.aria")}
       className={cn(
         // Hidden actions must not take taps (a touch laptop has a fine pointer and no hover). Focus
         // is unaffected by pointer-events, so keyboard users still reach them via focus-within.
@@ -55,13 +57,13 @@ export function ActionBar({
         </Button>
       </ControlTooltip>
       {onRetry ? (
-        <ControlTooltip label="Retry">
+        <ControlTooltip label={t("common.retry")}>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
             className="pointer-coarse:size-10"
-            aria-label="Retry"
+            aria-label={t("common.retry")}
             onClick={onRetry}
           >
             <RotateCcw aria-hidden />
@@ -70,13 +72,13 @@ export function ActionBar({
       ) : null}
       {onFeedback ? (
         <>
-          <ControlTooltip label="Helpful">
+          <ControlTooltip label={t("chat.actionBar.helpful")}>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               className="pointer-coarse:size-10"
-              aria-label="Helpful"
+              aria-label={t("chat.actionBar.helpful")}
               aria-pressed={feedback === "up"}
               onClick={() => onFeedback(feedback === "up" ? null : "up")}
             >
@@ -86,13 +88,13 @@ export function ActionBar({
               />
             </Button>
           </ControlTooltip>
-          <ControlTooltip label="Not helpful">
+          <ControlTooltip label={t("chat.actionBar.notHelpful")}>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               className="pointer-coarse:size-10"
-              aria-label="Not helpful"
+              aria-label={t("chat.actionBar.notHelpful")}
               aria-pressed={feedback === "down"}
               onClick={() => onFeedback(feedback === "down" ? null : "down")}
             >

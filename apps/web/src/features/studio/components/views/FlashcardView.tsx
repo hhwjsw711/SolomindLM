@@ -38,6 +38,7 @@ import {
 import { Progress } from "@/shared/components/ui/progress";
 import { Toggle } from "@/shared/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Flashcard, FlashcardNote } from "@/shared/types/index";
 import { cn } from "@/shared/utils/cn";
 import { EditCardModal } from "./EditCardModal";
@@ -57,6 +58,7 @@ export interface FlashcardViewProps {
 type ViewMode = "browse" | "study" | "edit";
 
 export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, readOnly = false }) => {
+  const { t } = useI18n();
   // State
   const [selectedMode, setMode] = useState<ViewMode>("browse");
   // The effective mode: a deck that turns read-only while in Edit mode falls back to Browse.
@@ -339,7 +341,9 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button onClick={() => handleModeChange("browse")}>Back to browse</Button>
+              <Button onClick={() => handleModeChange("browse")}>
+                {t("studio.viewer.backToBrowse")}
+              </Button>
             </EmptyContent>
           </Empty>
         )}
@@ -352,15 +356,14 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                 <EmptyMedia variant="icon">
                   <AlertTriangle className="text-destructive" />
                 </EmptyMedia>
-                <EmptyTitle>Generation failed</EmptyTitle>
+                <EmptyTitle>{t("studio.viewer.generationFailedShort")}</EmptyTitle>
                 <EmptyDescription>
-                  {displayNote.metadata?.error ||
-                    "Something went wrong while generating these flashcards."}
+                  {displayNote.metadata?.error || t("studio.viewer.flashcardErrorFallback")}
                 </EmptyDescription>
               </EmptyHeader>
               {onBack && (
                 <EmptyContent>
-                  <Button onClick={onBack}>Back to Studio to try again</Button>
+                  <Button onClick={onBack}>{t("studio.viewer.backToStudioRetry")}</Button>
                 </EmptyContent>
               )}
             </Empty>
@@ -375,12 +378,14 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                   <BookOpen />
                 </EmptyMedia>
                 <EmptyTitle>
-                  {showMastered ? "No flashcards yet" : "All cards are mastered!"}
+                  {showMastered
+                    ? t("studio.viewer.noFlashcardsYet")
+                    : t("studio.viewer.allMastered")}
                 </EmptyTitle>
                 <EmptyDescription>
                   {showMastered
-                    ? "Cards will show up here once they are added."
-                    : "Show all cards to review them."}
+                    ? t("studio.viewer.cardsWillShowUp")
+                    : t("studio.viewer.showAllToReview")}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -400,14 +405,16 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                   )}
                 >
                   <RotateCw className="size-3 opacity-70" aria-hidden />
-                  <span>{mode === "browse" ? "Tap or Space to flip" : "Tap to edit"}</span>
+                  <span>
+                    {mode === "browse" ? t("tools.deck.tapToFlip") : t("studio.viewer.tapToEdit")}
+                  </span>
                 </p>
               }
               backFooter={
                 mode === "browse" ? (
                   <p className="mt-2 flex shrink-0 items-center gap-1.5 font-sans text-sm text-muted-foreground">
                     <RotateCw className="size-3 opacity-70" aria-hidden />
-                    <span>Tap or Space to flip back</span>
+                    <span>{t("tools.deck.tapToFlipBack")}</span>
                   </p>
                 ) : undefined
               }
@@ -436,7 +443,7 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                   variant="secondary"
                   size="icon"
                   onClick={handlePrev}
-                  aria-label="Previous card"
+                  aria-label={t("tools.deck.prevCard")}
                 >
                   <ChevronLeft />
                 </Button>
@@ -447,7 +454,12 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                   getValueLabel={() => `Card ${boundedBrowseIndex + 1} of ${filteredCards.length}`}
                   className="flex-1"
                 />
-                <Button variant="secondary" size="icon" onClick={handleNext} aria-label="Next card">
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  onClick={handleNext}
+                  aria-label={t("tools.deck.nextCard")}
+                >
                   <ChevronRight />
                 </Button>
               </div>

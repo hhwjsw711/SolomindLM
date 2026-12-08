@@ -1,3 +1,6 @@
+import { DEFAULT_MOBILE_LOCALE, type MobileLocale } from "@mobile/i18n/locales";
+import { translateMobile } from "@mobile/i18n/messages";
+
 export type WebViewLoadError = { kind: "network" } | { kind: "http"; status: number };
 
 export type LoadErrorCopy = {
@@ -10,17 +13,20 @@ export type LoadErrorCopy = {
 export function getLoadErrorCopy(
   error: WebViewLoadError,
   uri: string,
-  isDev: boolean
+  isDev: boolean,
+  locale: MobileLocale = DEFAULT_MOBILE_LOCALE
 ): LoadErrorCopy {
   const copy =
     error.kind === "network"
       ? {
-          title: "Can't reach Better Memory",
-          message: "Check your internet connection and try again.",
+          title: translateMobile(locale, "webview.error.networkTitle"),
+          message: translateMobile(locale, "webview.error.networkMessage"),
         }
       : {
-          title: "Better Memory didn't load",
-          message: `The server returned an error (HTTP ${error.status}). Try again in a moment.`,
+          title: translateMobile(locale, "webview.error.httpTitle"),
+          message: translateMobile(locale, "webview.error.httpMessage", {
+            status: error.status,
+          }),
         };
 
   return {

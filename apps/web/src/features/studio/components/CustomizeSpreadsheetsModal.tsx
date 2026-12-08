@@ -1,5 +1,6 @@
 import { SPREADSHEET_PRESET_REQUESTS } from "@convex/_agents/spreadsheet/presetRequests";
 import type React from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { type PromptFormat, PromptFormatPicker } from "./customize/PromptFormatPicker";
 import { StudioCustomizeDialog } from "./customize/StudioCustomizeDialog";
@@ -72,28 +73,33 @@ export const CustomizeSpreadsheetsModal: React.FC<CustomizeSpreadsheetsModalProp
   embedded = false,
   theme,
   preview = false,
-}) => (
-  <StudioCustomizeDialog
-    open={isOpen}
-    onClose={onClose}
-    embedded={embedded}
-    theme={theme}
-    preview={preview}
-    wide
-  >
-    <PromptFormatPicker
-      kind="spreadsheet"
-      title="Create spreadsheet"
-      description="Pick a table format, or describe your own."
-      studioTool="spreadsheet"
-      formats={SPREADSHEET_FORMATS}
-      customFormat={CUSTOM_FORMAT}
-      onPick={(format) => onGenerate({ spreadsheetType: format.id, customPrompt: format.prompt })}
-      onGenerate={(spreadsheetType, customPrompt) => onGenerate({ spreadsheetType, customPrompt })}
-      promptLabel="Describe the spreadsheet you want to create"
-      promptPlaceholder="Tell Better Memory how to structure and organize your spreadsheet..."
-      generateLabel="Generate Spreadsheet"
-      columns={3}
-    />
-  </StudioCustomizeDialog>
-);
+}) => {
+  const { t } = useI18n();
+  return (
+    <StudioCustomizeDialog
+      open={isOpen}
+      onClose={onClose}
+      embedded={embedded}
+      theme={theme}
+      preview={preview}
+      wide
+    >
+      <PromptFormatPicker
+        kind="spreadsheet"
+        title={t("studio.customize.spreadsheet.title")}
+        description={t("studio.customize.spreadsheet.desc")}
+        studioTool="spreadsheet"
+        formats={SPREADSHEET_FORMATS}
+        customFormat={CUSTOM_FORMAT}
+        onPick={(format) => onGenerate({ spreadsheetType: format.id, customPrompt: format.prompt })}
+        onGenerate={(spreadsheetType, customPrompt) =>
+          onGenerate({ spreadsheetType, customPrompt })
+        }
+        promptLabel={t("studio.customize.spreadsheet.prompt")}
+        promptPlaceholder={t("studio.customize.spreadsheet.placeholder")}
+        generateLabel={t("studio.customize.spreadsheet.cta")}
+        columns={3}
+      />
+    </StudioCustomizeDialog>
+  );
+};

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { Progress } from "@/shared/components/ui/progress";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { AddSourceMenu } from "./AddSourceMenu";
 import { BibtexImportForm } from "./BibtexImportForm";
@@ -43,26 +44,6 @@ export interface AddSourceDialogProps {
   onGoogleDriveClick: () => void;
 }
 
-const MENU_COPY = {
-  title: "Add sources",
-  description: "Upload files, add links or text, or import papers.",
-};
-
-const STEP_COPY: Record<Exclude<AddSourceStep, "menu">, { title: string; description: string }> = {
-  website: { title: "Add website", description: "Add web pages as sources." },
-  video: {
-    title: "Add video transcripts",
-    description: "Paste video links to extract their transcripts.",
-  },
-  text: { title: "Paste text", description: "Add copied text as a source." },
-  doi: { title: "Import from DOI", description: "Look up a paper and add its record." },
-  bibtex: {
-    title: "Import bibliography",
-    description: "Upload or paste a BibTeX or RIS file. Zotero and Mendeley exports work too.",
-  },
-  manual: { title: "Add paper manually", description: "Enter the details of a paper." },
-};
-
 export function AddSourceDialog({
   open,
   onOpenChange,
@@ -83,6 +64,7 @@ export function AddSourceDialog({
   onDiscoverClick,
   onGoogleDriveClick,
 }: AddSourceDialogProps) {
+  const { t } = useI18n();
   const [step, setStep] = useState<AddSourceStep>("menu");
   // The menu option that opened the current step, so Back can return focus to it.
   const [originKey, setOriginKey] = useState<string | null>(null);
@@ -139,7 +121,13 @@ export function AddSourceDialog({
   // Stable identity: useReportBusy lists it as an effect dependency.
   const onBusyChange = useCallback((next: boolean) => setBusy(next), []);
 
-  const copy = step === "menu" ? MENU_COPY : STEP_COPY[step];
+  const copy =
+    step === "menu"
+      ? { title: t("sources.add.menuTitle"), description: t("sources.add.menuDescription") }
+      : {
+          title: t(`sources.add.${step}Title`),
+          description: t(`sources.add.${step}Description`),
+        };
   const notebookId = noteId as Id<"notebooks"> | null | undefined;
 
   const renderStep = () => {
@@ -235,7 +223,7 @@ export function AddSourceDialog({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Back to add sources"
+              aria-label={t("sources.add.backAria")}
               disabled={busy}
               onClick={() => setStep("menu")}
             >
@@ -251,7 +239,13 @@ export function AddSourceDialog({
             </DialogDescription>
           </DialogHeader>
           <DialogClose asChild>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Close" disabled={busy}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("common.close")}
+              disabled={busy}
+            >
               <X />
             </Button>
           </DialogClose>
@@ -261,10 +255,10 @@ export function AddSourceDialog({
 
         <div className="flex items-center gap-4 bg-muted/40 px-6 py-3 font-sans text-xs">
           <span className="flex shrink-0 items-center gap-2 font-medium text-muted-foreground">
-            <File className="size-4" /> Source limit
+            <File className="size-4" /> {t("sources.add.limitLabel")}
           </span>
           <Progress
-            aria-label="Source limit"
+            aria-label={t("sources.add.limitLabel")}
             className="flex-1"
             value={limitsLoading ? 0 : Math.min((sourcesCount / maxSources) * 100, 100)}
             tone={limitReached ? "destructive" : "default"}

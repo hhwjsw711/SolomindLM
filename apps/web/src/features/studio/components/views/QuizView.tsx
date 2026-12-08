@@ -12,6 +12,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { QuizNote } from "@/shared/types/index";
 import { sanitizeMarkdown } from "@/shared/utils";
 import { cn } from "@/shared/utils/cn";
@@ -72,6 +73,7 @@ export interface QuizViewProps {
 export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }) => {
   // Initialize currentIndex from note.metadata.lastViewedIndex if available
   const initialIndex = (note.metadata as any)?.lastViewedIndex ?? 0;
+  const { t } = useI18n();
   const [currentIndex, setCurrentIndex] = useState(
     Math.min(initialIndex, Math.max(0, note.questions.length - 1))
   );
@@ -401,15 +403,15 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
               <PopoverTrigger asChild>
                 <Button variant="secondary" size="sm">
                   <Lightbulb />
-                  Hint
+                  {t("studio.viewer.hint")}
                 </Button>
               </PopoverTrigger>
               <PopoverContent side="top" align="start">
                 <p className="mb-1 font-sans text-xs font-bold uppercase tracking-wide text-primary">
-                  Hint
+                  {t("studio.viewer.hint")}
                 </p>
                 <p className="text-sm leading-relaxed">
-                  {currentQuestion.hint || "Try to recall the definition from your notes."}
+                  {currentQuestion.hint || t("studio.viewer.hintFallback")}
                 </p>
               </PopoverContent>
             </Popover>
@@ -418,17 +420,17 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
             key={score}
             className="font-sans text-xs font-semibold tabular-nums text-muted-foreground animate-studio-pop"
           >
-            Score {score}
+            {t("studio.viewer.scoreLabel", { score })}
           </span>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
-              Previous
+              {t("common.previous")}
             </Button>
             <span
               className={cn("inline-flex", isAnswered && !reviewMode && "animate-studio-nudge")}
             >
               <Button ref={nextButtonRef} size="sm" className="min-w-25" onClick={handleNext}>
-                {currentIndex === questions.length - 1 ? "Finish" : "Next"}
+                {currentIndex === questions.length - 1 ? t("common.finish") : t("common.next")}
               </Button>
             </span>
           </div>

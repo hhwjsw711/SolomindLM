@@ -11,6 +11,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { extractPdfText } from "../lib/extractPdfText";
 
 export type SourceState = { text: string; label: string };
@@ -48,6 +49,7 @@ function useBlockStrayFileDrops() {
 
 /** PDF upload (text read in the browser) or pasted notes; reports the active tab's usable source. */
 export function SourceInput({ onChange }: { onChange: (source: SourceState | null) => void }) {
+  const { t } = useI18n();
   const fileInput = useRef<HTMLInputElement>(null);
   const [pasted, setPasted] = useState("");
   // Counted once per edit: the regex scans the whole text, which can be ~200k characters.
@@ -104,8 +106,8 @@ export function SourceInput({ onChange }: { onChange: (source: SourceState | nul
   return (
     <Tabs defaultValue="pdf" className="w-full" onValueChange={switchTab}>
       <TabsList>
-        <TabsTrigger value="pdf">Upload PDF</TabsTrigger>
-        <TabsTrigger value="paste">Paste notes</TabsTrigger>
+        <TabsTrigger value="pdf">{t("tools.sourceInput.uploadPdf")}</TabsTrigger>
+        <TabsTrigger value="paste">{t("tools.sourceInput.pasteNotes")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="pdf" className="mt-4">
@@ -116,7 +118,7 @@ export function SourceInput({ onChange }: { onChange: (source: SourceState | nul
             accept="application/pdf,.pdf"
             className="sr-only"
             tabIndex={-1}
-            aria-label="Choose a PDF"
+            aria-label={t("tools.sourceInput.choosePdfAria")}
             onChange={(event) => {
               const file = event.target.files?.[0];
               // Clear so choosing the same file again still fires a change.
@@ -158,15 +160,15 @@ export function SourceInput({ onChange }: { onChange: (source: SourceState | nul
             )}
             <span>
               {dragging
-                ? "Drop your PDF to read it"
+                ? t("tools.sourceInput.dropToRead")
                 : pdfStatus.kind === "ready"
                   ? pdfStatus.source.label
                   : pdfStatus.kind === "reading"
-                    ? "Reading your PDF…"
-                    : "Drop a PDF here or click to choose"}
+                    ? t("tools.sourceInput.readingPdf")
+                    : t("tools.sourceInput.dropOrClick")}
             </span>
             <span className="text-xs font-normal text-muted-foreground">
-              Text PDFs up to {FREE_FLASHCARD_MAX_PDF_PAGES} pages · stays in your browser
+              {t("tools.sourceInput.pdfHint", { maxPages: FREE_FLASHCARD_MAX_PDF_PAGES })}
             </span>
           </Button>
           {pdfStatus.kind === "ready" && pdfStatus.note ? (
@@ -185,16 +187,20 @@ export function SourceInput({ onChange }: { onChange: (source: SourceState | nul
           <Textarea
             value={pasted}
             onChange={(event) => updatePasted(event.target.value)}
-            placeholder="Paste lecture notes, a chapter or an article…"
+            placeholder={t("tools.sourceInput.pastePlaceholder")}
             className="min-h-48"
-            aria-label="Notes to turn into flashcards"
+            aria-label={t("tools.sourceInput.pasteAria")}
           />
           <p className="text-sm text-muted-foreground">
-            {pastedWords.toLocaleString()} words
+            {t("tools.sourceInput.wordCount", { count: pastedWords.toLocaleString() })}
             {pastedWords > 0 && pastedWords < FREE_FLASHCARD_MIN_WORDS
-              ? ` · add at least ${FREE_FLASHCARD_MIN_WORDS - pastedWords} more`
+              ? t("tools.sourceInput.addMoreWords", {
+                  remaining: FREE_FLASHCARD_MIN_WORDS - pastedWords,
+                })
               : pastedWords > FREE_FLASHCARD_MAX_WORDS
-                ? ` · the first ${FREE_FLASHCARD_MAX_WORDS.toLocaleString()} words will be used`
+                ? t("tools.sourceInput.firstWordsUsed", {
+                    max: FREE_FLASHCARD_MAX_WORDS.toLocaleString(),
+                  })
                 : ""}
           </p>
         </div>

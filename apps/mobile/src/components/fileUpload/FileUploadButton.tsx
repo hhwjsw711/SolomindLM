@@ -1,6 +1,7 @@
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { FileUploadError, getUploadErrorCopy } from "@mobile/components/fileUpload/uploadError";
+import { useMobileI18n } from "@mobile/i18n/useMobileI18n";
 import {
   pickDocument,
   pickFromCamera,
@@ -21,6 +22,7 @@ import {
 
 export function FileUploadButton({ notebookId, style }: { notebookId: string; style?: ViewStyle }) {
   const { isAuthenticated } = useConvexAuth();
+  const { locale, t } = useMobileI18n();
   const generateUploadUrl = useMutation(api.documents.index.generateUploadUrl);
   const createDocument = useMutation(api.documents.index.upload);
   const [busy, setBusy] = useState(false);
@@ -34,10 +36,7 @@ export function FileUploadButton({ notebookId, style }: { notebookId: string; st
     } | null>
   ) => {
     if (!isAuthenticated) {
-      Alert.alert(
-        "Sign in required",
-        "Open the Home tab and complete sign-in in the web view so your session syncs to the app. Then try again."
-      );
+      Alert.alert(t("upload.signInRequiredTitle"), t("upload.signInRequiredPrompt"));
       return;
     }
     try {
@@ -61,7 +60,7 @@ export function FileUploadButton({ notebookId, style }: { notebookId: string; st
         mimeType: picked.mimeType,
         fileSize: picked.size,
       });
-      Alert.alert("Uploaded", "Your file was added to this notebook.");
+      Alert.alert(t("upload.uploadedTitle"), t("upload.uploadedMessage"));
     } catch (e) {
       const isPermissionError =
         e instanceof FileUploadError &&
@@ -69,7 +68,7 @@ export function FileUploadButton({ notebookId, style }: { notebookId: string; st
       if (!isPermissionError) {
         log.error("[FileUpload] Upload failed", e);
       }
-      const copy = getUploadErrorCopy(e);
+      const copy = getUploadErrorCopy(e, locale);
       Alert.alert(copy.title, copy.message);
     } finally {
       setBusy(false);
@@ -80,12 +79,13 @@ export function FileUploadButton({ notebookId, style }: { notebookId: string; st
     <Pressable
       style={[styles.fab, style]}
       disabled={busy}
+      accessibilityLabel={t("upload.addSourceTitle")}
       onPress={() =>
-        Alert.alert("Add source", "Choose a source", [
-          { text: "File", onPress: () => void runUpload(pickDocument) },
-          { text: "Photo library", onPress: () => void runUpload(pickFromLibrary) },
-          { text: "Camera", onPress: () => void runUpload(pickFromCamera) },
-          { text: "Cancel", style: "cancel" },
+        Alert.alert(t("upload.addSourceTitle"), t("upload.addSourceMessage"), [
+          { text: t("upload.optionFile"), onPress: () => void runUpload(pickDocument) },
+          { text: t("upload.optionPhotoLibrary"), onPress: () => void runUpload(pickFromLibrary) },
+          { text: t("upload.optionCamera"), onPress: () => void runUpload(pickFromCamera) },
+          { text: t("upload.optionCancel"), style: "cancel" },
         ])
       }
     >

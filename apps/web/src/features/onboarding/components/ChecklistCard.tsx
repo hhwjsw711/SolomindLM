@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   useChecklistProgress,
   useDismissChecklist,
@@ -12,20 +13,6 @@ import {
 import { ChecklistItem } from "./ChecklistItem";
 
 const COLLAPSED_KEY = "onboardingChecklistCollapsed";
-
-const ITEM_LABELS: Record<string, string> = {
-  createNotebook: "Create your first notebook",
-  addSource: "Add a source",
-  askQuestion: "Ask a question in chat",
-  generateArtifact: "Generate your first artifact",
-};
-
-const ITEM_HINTS: Record<string, string> = {
-  createNotebook: "Tap New notebook",
-  addSource: "Open the Sources tab, then tap Add",
-  askQuestion: "Open the Chat tab and type a message",
-  generateArtifact: "Open the Studio tab and pick a card type",
-};
 
 const ORDER = ["createNotebook", "addSource", "askQuestion", "generateArtifact"] as const;
 
@@ -39,6 +26,7 @@ export const ChecklistCard: React.FC = () => {
   const progress = useChecklistProgress();
   const dismiss = useDismissChecklist();
   const { showError } = useServiceErrorToast();
+  const { t } = useI18n();
 
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -80,18 +68,25 @@ export const ChecklistCard: React.FC = () => {
     <div className="fixed right-4 bottom-20 left-4 z-45 w-auto animate-in fade-in slide-in-from-bottom-2 rounded-xl border border-border bg-popover text-popover-foreground shadow-lg duration-320 ease-out sm:bottom-4 sm:left-auto sm:w-72">
       <div className="flex items-center justify-between border-b border-border p-3">
         <span className="text-sm font-semibold">
-          Get started — {completed} of {ORDER.length}
+          {t("onboarding.checklist.header", { completed, total: ORDER.length })}
         </span>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={collapsed ? "Expand" : "Collapse"}
+            aria-label={
+              collapsed ? t("onboarding.checklist.expand") : t("onboarding.checklist.collapse")
+            }
             onClick={() => setCollapsed((c) => !c)}
           >
             {collapsed ? <ChevronUp /> : <ChevronDown />}
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Dismiss" onClick={handleDismiss}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("onboarding.checklist.dismiss")}
+            onClick={handleDismiss}
+          >
             <X />
           </Button>
         </div>
@@ -101,8 +96,8 @@ export const ChecklistCard: React.FC = () => {
           {ORDER.map((id) => (
             <ChecklistItem
               key={id}
-              label={ITEM_LABELS[id]}
-              hint={ITEM_HINTS[id]}
+              label={t(`onboarding.step.${id}.label`)}
+              hint={t(`onboarding.step.${id}.hint`)}
               done={progress[id]}
             />
           ))}

@@ -1,20 +1,35 @@
+import { useMobileI18n } from "@mobile/i18n/useMobileI18n";
 import { Link, Stack } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useColorScheme } from "@/components/useColorScheme";
 
 export default function NotFoundScreen() {
   const dark = useColorScheme() === "dark";
   const textColor = dark ? "#fff" : "#000";
+  const { locale, toggleLocale, t } = useMobileI18n();
 
   return (
     <>
-      <Stack.Screen options={{ title: "Oops!" }} />
+      <Stack.Screen options={{ title: t("notFound.headerTitle") }} />
       <View style={[styles.container, { backgroundColor: dark ? "#000" : "#fff" }]}>
-        <Text style={[styles.title, { color: textColor }]}>This screen doesn't exist.</Text>
+        <Text style={[styles.title, { color: textColor }]}>{t("notFound.title")}</Text>
 
         <Link href="/" style={styles.link}>
-          <Text style={[styles.linkText, dark && styles.linkTextDark]}>Go to home screen!</Text>
+          <Text style={[styles.linkText, dark && styles.linkTextDark]}>{t("notFound.goHome")}</Text>
         </Link>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            locale === "zh-CN" ? t("locale.toggleA11yToEn") : t("locale.toggleA11yToZh")
+          }
+          onPress={toggleLocale}
+          style={[styles.localeButton, { borderColor: textColor }]}
+        >
+          <Text style={{ color: textColor, fontSize: 13, fontWeight: "600" }}>
+            {locale === "zh-CN" ? t("locale.switchToEn") : t("locale.switchToZh")}
+          </Text>
+        </Pressable>
       </View>
     </>
   );
@@ -41,5 +56,12 @@ const styles = StyleSheet.create({
   },
   linkTextDark: {
     color: "#6aa9de",
+  },
+  localeButton: {
+    marginTop: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderRadius: 8,
   },
 });

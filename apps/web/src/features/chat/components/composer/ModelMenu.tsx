@@ -17,6 +17,7 @@ import {
   DEFAULT_SMART_MODEL_ID,
   findSmartModelById,
 } from "@/shared/constants/models";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { ControlTooltip } from "../ControlTooltip";
 
@@ -32,6 +33,7 @@ type ModelMenuProps = {
 };
 
 export function ModelMenu({ value, onModelChange, disabled, hideLabel = false }: ModelMenuProps) {
+  const { t } = useI18n();
   const selectedId = resolveSmartModel(value);
   const current = findSmartModelById(selectedId) ?? DEFAULT_MODEL;
   const { name } = current;
@@ -43,7 +45,7 @@ export function ModelMenu({ value, onModelChange, disabled, hideLabel = false }:
             variant="ghost"
             size="sm-adaptive"
             disabled={disabled}
-            aria-label={`Model: ${name}`}
+            aria-label={t("chat.model.aria", { name })}
           >
             <ModelBrandIcon brand={current.brand} />
             <span
@@ -59,7 +61,7 @@ export function ModelMenu({ value, onModelChange, disabled, hideLabel = false }:
         </DropdownMenuTrigger>
       </ControlTooltip>
       <DropdownMenuContent side="top" align="end" className="min-w-54">
-        <DropdownMenuLabel>Model</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("chat.model.menuLabel")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={selectedId} onValueChange={onModelChange}>
           {AVAILABLE_SMART_MODELS.map((model) => (
             <DropdownMenuRadioItem key={model.id} value={model.id}>

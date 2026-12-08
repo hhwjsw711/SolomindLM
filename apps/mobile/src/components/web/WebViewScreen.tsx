@@ -1,4 +1,6 @@
 import { useNativeConvexAuthBridge } from "@mobile/context/useNativeConvexAuthBridge";
+import type { MobileLocale } from "@mobile/i18n/locales";
+import { useMobileI18n } from "@mobile/i18n/useMobileI18n";
 import { isConvexDeploymentConfigured } from "@mobile/services/convex/client";
 import { NATIVE_SHELL_INJECT } from "@mobile/utils/constants";
 import Constants from "expo-constants";
@@ -16,6 +18,8 @@ export type WebViewScreenProps = {
   onThemeChange?: (theme: "light" | "dark") => void;
   /** Called when the web app reports whether AI data sharing is allowed (`shell-web:ai-consent`). */
   onAiConsentChange?: (granted: boolean) => void;
+  /** Called when the web app reports its active interface language (`shell-web:locale`). */
+  onLocaleChange?: (locale: MobileLocale) => void;
   /** Active web theme, so native-only screens (load error) stay readable on the shell background. */
   theme?: "light" | "dark";
 };
@@ -30,8 +34,10 @@ export function WebViewScreen({
   path,
   onThemeChange,
   onAiConsentChange,
+  onLocaleChange,
   theme = "light",
 }: WebViewScreenProps) {
+  const { locale, toggleLocale, t } = useMobileI18n();
   const base = useMemo(() => getWebBaseUrl(), []);
   const {
     onWebViewMessage: onAuthBridgeMessage,
@@ -51,9 +57,13 @@ export function WebViewScreen({
         onAiConsentChange?.(msg.granted);
         return;
       }
+      if (msg?.kind === "locale") {
+        onLocaleChange?.(msg.locale);
+        return;
+      }
       onAuthBridgeMessage(raw);
     },
-    [onAuthBridgeMessage, onThemeChange, onAiConsentChange]
+    [onAuthBridgeMessage, onThemeChange, onAiConsentChange, onLocaleChange]
   );
   const webViewRef = useRef<WebView>(null);
   const [loadError, setLoadError] = useState<WebViewLoadError | null>(null);
@@ -88,9 +98,7 @@ export function WebViewScreen({
   if (!base) {
     return (
       <View style={[styles.loading, { padding: 24 }]}>
-        <Text style={{ textAlign: "center" }}>
-          Set EXPO_PUBLIC_WEB_URL in apps/mobile/.env.local (see .env.local.example).
-        </Text>
+        <Text style={{ textAlign: "center" }}>{t("webview.missingBaseUrl")}</Text>
       </View>
     );
   }
@@ -98,20 +106,34 @@ export function WebViewScreen({
   const uri = `${base}${path.startsWith("/") ? path : `/${path}`}`;
 
   if (loadError) {
-    const copy = getLoadErrorCopy(loadError, uri, __DEV__);
+    const copy = getLoadErrorCopy(loadError, uri, __DEV__, locale);
     const textColor = theme === "dark" ? TEXT_DARK : TEXT_LIGHT;
     return (
       <View style={[styles.loading, { padding: 24, gap: 12 }]}>
         <Text style={[styles.errorTitle, { color: textColor }]}>{copy.title}</Text>
         <Text style={{ textAlign: "center", color: textColor }}>{copy.message}</Text>
         {/* Clearing the error renders a fresh WebView, which retries the load. */}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setLoadError(null)}
-          style={[styles.retryButton, { borderColor: textColor }]}
-        >
-          <Text style={{ color: textColor, fontWeight: "600" }}>Try again</Text>
-        </Pressable>
+        <View style={styles.errorActions}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setLoadError(null)}
+            style={[styles.retryButton, { borderColor: textColor }]}
+          >
+            <Text style={{ color: textColor, fontWeight: "600" }}>{t("webview.tryAgain")}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              locale === "zh-CN" ? t("locale.toggleA11yToEn") : t("locale.toggleA11yToZh")
+            }
+            onPress={toggleLocale}
+            style={[styles.retryButton, { borderColor: textColor }]}
+          >
+            <Text style={{ color: textColor, fontWeight: "600" }}>
+              {locale === "zh-CN" ? t("locale.switchToEn") : t("locale.switchToZh")}
+            </Text>
+          </Pressable>
+        </View>
         {copy.devDetails ? (
           <Text style={{ textAlign: "center", color: textColor, opacity: 0.7 }}>
             {copy.devDetails}
@@ -218,6 +240,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   errorTitle: { textAlign: "center", fontWeight: "600", fontSize: 17 },
+  errorActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
   retryButton: {
     marginTop: 4,
     paddingHorizontal: 20,

@@ -2,6 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { FieldGroup } from "@/shared/components/ui/field";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { OptionToggleGroup } from "./customize/OptionToggleGroup";
 import { COUNT_OPTIONS, DIFFICULTY_OPTIONS, type ToggleOption } from "./customize/options";
@@ -63,7 +64,17 @@ function WrittenQuestionsForm({
 }: {
   onGenerate: (config: WrittenQuestionsConfig) => void;
 }) {
+  const { t } = useI18n();
   const [count, setCount] = useState<WrittenQuestionsConfig["count"]>("standard");
+  const countOptions = COUNT_OPTIONS.map((o) => ({ ...o, label: t(`studio.opt.${o.value}`) }));
+  const questionTypeOptions = QUESTION_TYPE_OPTIONS.map((o) => ({
+    ...o,
+    label: t(`studio.opt.${o.value}`),
+  }));
+  const difficultyOptions = DIFFICULTY_OPTIONS.map((o) => ({
+    ...o,
+    label: t(`studio.opt.${o.value}`),
+  }));
   const [difficulty, setDifficulty] = useState<WrittenQuestionsConfig["difficulty"]>("medium");
   const [questionType, setQuestionType] = useState<WrittenQuestionsConfig["questionType"]>("short");
   const [focus, setFocus] = useState("");
@@ -71,34 +82,34 @@ function WrittenQuestionsForm({
     <>
       <StudioCustomizeHeader
         kind="written"
-        title="Customize Written Questions"
-        description="Choose how many questions, their type and difficulty, and what to focus on."
+        title={t("studio.customize.written.title")}
+        description={t("studio.customize.written.desc")}
         promptLibrary={{ studioTool: "writtenQuestions", onApplyPrompt: setFocus }}
       />
       <StudioCustomizeBody>
         <FieldGroup className="grid lg:grid-cols-3">
           <OptionToggleGroup
-            label="Number of questions"
+            label={t("studio.customize.quiz.count")}
             value={count}
-            options={COUNT_OPTIONS}
+            options={countOptions}
             onValueChange={setCount}
           />
           <OptionToggleGroup
-            label="Question type"
+            label={t("studio.customize.written.type")}
             value={questionType}
-            options={QUESTION_TYPE_OPTIONS}
+            options={questionTypeOptions}
             onValueChange={setQuestionType}
           />
           <OptionToggleGroup
-            label="Difficulty"
+            label={t("studio.customize.flashcards.difficulty")}
             value={difficulty}
-            options={DIFFICULTY_OPTIONS}
+            options={difficultyOptions}
             onValueChange={setDifficulty}
           />
         </FieldGroup>
         <PromptField
-          label="Area of focus"
-          placeholder="e.g. Focus on 'Database Normalization' concepts or create a comprehensive review..."
+          label={t("studio.customize.flashcards.focus")}
+          placeholder={t("studio.customize.written.placeholder")}
           value={focus}
           onChange={setFocus}
           studioTool="writtenQuestions"
@@ -106,7 +117,7 @@ function WrittenQuestionsForm({
       </StudioCustomizeBody>
       <StudioCustomizeFooter>
         <Button onClick={() => onGenerate({ count, difficulty, questionType, focus })}>
-          Generate Written Questions
+          {t("studio.customize.written.cta")}
         </Button>
       </StudioCustomizeFooter>
     </>

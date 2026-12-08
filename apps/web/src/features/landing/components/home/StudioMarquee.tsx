@@ -1,9 +1,9 @@
 import Marquee from "react-fast-marquee";
-import { STUDIO_TILES, type StudioTile } from "./landingHomeContent";
+import { useI18n } from "@/shared/i18n/useI18n";
+import type { StudioTile } from "./landingHomeContent";
+import { getLocalizedStudioTiles } from "./landingHomeContentI18n";
 import { Accent, SectionHeading } from "./SectionHeading";
 import { toneIcon } from "./tone";
-
-const ROWS = [STUDIO_TILES.slice(0, 6), STUDIO_TILES.slice(6)];
 
 function TileCard({ tile }: { tile: StudioTile }) {
   return (
@@ -25,6 +25,9 @@ function TileCard({ tile }: { tile: StudioTile }) {
  * tiles so wide screens never show a gap.
  */
 export function StudioMarquee() {
+  const { locale, t } = useI18n();
+  const studioTiles = getLocalizedStudioTiles(locale);
+  const rows = [studioTiles.slice(0, 6), studioTiles.slice(6)] as const;
   return (
     <section
       aria-labelledby="studio-title"
@@ -33,17 +36,17 @@ export function StudioMarquee() {
       <div className="px-6">
         <SectionHeading
           id="studio-title"
-          eyebrow="Studio"
+          eyebrow={t("landing.studio.eyebrow")}
           title={
             <>
-              Twelve ways to work with <Accent>one notebook.</Accent>
+              {t("landing.studio.titleLead")} <Accent>{t("landing.studio.titleAccent")}</Accent>
             </>
           }
-          sub="Everything Studio makes is built from your sources and saved right next to them."
+          sub={t("landing.studio.sub")}
         />
       </div>
-      <ul aria-label="Studio tools" className="sr-only">
-        {STUDIO_TILES.map((tile) => (
+      <ul aria-label={t("landing.studio.srLabel")} className="sr-only">
+        {studioTiles.map((tile) => (
           <li key={tile.title}>
             {tile.title}: {tile.description}
           </li>
@@ -51,7 +54,7 @@ export function StudioMarquee() {
       </ul>
       {/* The marquee repeats every tile (and autoFill adds more), so it is hidden from assistive tech. */}
       <div aria-hidden inert className="mt-14 flex flex-col gap-4 mask-x-from-90%">
-        {ROWS.map((row, index) => (
+        {rows.map((row, index) => (
           <Marquee
             key={row[0].title}
             speed={32}

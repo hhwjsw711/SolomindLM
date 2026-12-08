@@ -14,6 +14,7 @@ import { Label } from "@/shared/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useFeedback } from "../FeedbackContext";
 import { captureFeedbackContext, type FeedbackType, validateFeedbackDraft } from "../feedbackTypes";
@@ -35,6 +36,7 @@ export function FeedbackModal() {
 }
 
 function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDone: () => void }) {
+  const { t } = useI18n();
   const [type, setType] = useState<FeedbackType>(defaultType);
   const [body, setBody] = useState("");
   const [detail, setDetail] = useState("");
@@ -62,11 +64,11 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
         detail: detail.trim() || undefined,
         ...captureFeedbackContext({ pathname: location.pathname, search: location.search }),
       });
-      toast.success("Thanks — we got it.");
+      toast.success(t("modal.feedback.thanks"));
       onDone();
     } catch (err) {
       setSubmitting(false);
-      setError(getUserFacingErrorMessage(err, "Something went wrong. Try again."));
+      setError(getUserFacingErrorMessage(err, t("modal.feedback.fallbackError")));
     }
   };
 
@@ -92,7 +94,9 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
 
       <div className="grid gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="feedback-body">{isBug ? "What happened?" : "What do you want?"}</Label>
+          <Label htmlFor="feedback-body">
+            {isBug ? t("modal.feedback.bugLabel") : t("modal.feedback.featureLabel")}
+          </Label>
           <Textarea
             id="feedback-body"
             value={body}
@@ -103,9 +107,7 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
             rows={4}
             autoFocus
             placeholder={
-              isBug
-                ? "Written questions won't submit — clicking Finish just spins."
-                : "Let me export flashcards to Anki."
+              isBug ? t("modal.feedback.bugPlaceholder") : t("modal.feedback.featurePlaceholder")
             }
           />
         </div>
@@ -127,7 +129,7 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
         </div>
 
         <p className="text-xs leading-relaxed text-muted-foreground">
-          We automatically attach the current page, your plan, and app version to help us debug.
+          {t("modal.feedback.contextNote")}
         </p>
 
         {error && <p className="text-sm text-destructive">{error}</p>}
@@ -135,11 +137,11 @@ function FeedbackForm({ defaultType, onDone }: { defaultType: FeedbackType; onDo
 
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onDone} disabled={submitting}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button type="button" onClick={onSubmit} disabled={submitting}>
           {submitting && <Loader2 className="size-4 animate-spin" />}
-          {submitting ? "Sending…" : "Send"}
+          {submitting ? t("common.sending") : t("common.send")}
         </Button>
       </DialogFooter>
     </>

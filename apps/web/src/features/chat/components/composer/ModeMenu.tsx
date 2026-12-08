@@ -13,6 +13,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { ControlTooltip } from "../ControlTooltip";
 import { type ChatComposerMode, COMPOSER_MODES, isComposerMode } from "./constants";
@@ -29,50 +30,54 @@ type ModeMenuProps = {
 };
 
 export function ModeMenu({ mode, onModeChange, disabled, crowded = false }: ModeMenuProps) {
+  const { t } = useI18n();
   const showProBadges = useShowProBadges();
   const current = COMPOSER_MODES.find((m) => m.id === mode) ?? COMPOSER_MODES[0];
+  const currentLabel = t(`chat.mode.${current.id}`);
   const Icon = current.icon;
   return (
     <DropdownMenu>
-      <ControlTooltip label={current.label}>
+      <ControlTooltip label={currentLabel}>
         <DropdownMenuTrigger asChild disabled={disabled}>
           <Button
             variant="ghost"
             size="sm-adaptive"
             disabled={disabled}
-            aria-label={`Composer mode: ${current.label}`}
+            aria-label={t("chat.mode.aria", { label: currentLabel })}
           >
             <Icon />
             <span
               className={cn(crowded ? "@max-md/chat-input:sr-only" : "@max-xs/chat-input:sr-only")}
             >
-              {current.label}
+              {currentLabel}
             </span>
             <ChevronDown className="@max-xs/chat-input:hidden" />
           </Button>
         </DropdownMenuTrigger>
       </ControlTooltip>
       <DropdownMenuContent side="top" align="start" className="w-72">
-        <DropdownMenuLabel>Mode</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("chat.mode.menuLabel")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={mode}
           onValueChange={(value) => {
             if (isComposerMode(value)) onModeChange(value);
           }}
         >
-          {COMPOSER_MODES.map(({ id, label, icon: ItemIcon, description }) => (
+          {COMPOSER_MODES.map(({ id, icon: ItemIcon }) => (
             <DropdownMenuRadioItem key={id} value={id}>
               <DropdownMenuItemIcon>
                 <ItemIcon />
               </DropdownMenuItemIcon>
               <DropdownMenuItemText>
                 <span className="flex items-center gap-1.5">
-                  {label}
+                  {t(`chat.mode.${id}`)}
                   {showProBadges && id === "deepResearch" ? (
                     <Badge variant="secondary">Pro</Badge>
                   ) : null}
                 </span>
-                <DropdownMenuItemDescription>{description}</DropdownMenuItemDescription>
+                <DropdownMenuItemDescription>
+                  {t(`chat.mode.${id}Desc`)}
+                </DropdownMenuItemDescription>
               </DropdownMenuItemText>
             </DropdownMenuRadioItem>
           ))}

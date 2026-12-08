@@ -4,6 +4,8 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Switch } from "@/shared/components/ui/switch";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import {
   type Count,
   type ExclusionReason,
@@ -17,36 +19,36 @@ import {
   parseCount,
 } from "../lib/prismaFlow";
 
-type FieldDef<K> = { key: K; label: string };
+type FieldDef<K> = { key: K; labelKey: TranslationKey };
 
 const IDENTIFICATION_FIELDS: FieldDef<keyof MainCounts>[] = [
-  { key: "databases", label: "Records from databases" },
-  { key: "registers", label: "Records from registers" },
-  { key: "duplicatesRemoved", label: "Duplicate records removed" },
-  { key: "automationRemoved", label: "Marked ineligible by automation tools" },
-  { key: "otherRemoved", label: "Removed for other reasons" },
+  { key: "databases", labelKey: "tools.prisma.field.databases" },
+  { key: "registers", labelKey: "tools.prisma.field.registers" },
+  { key: "duplicatesRemoved", labelKey: "tools.prisma.field.duplicatesRemoved" },
+  { key: "automationRemoved", labelKey: "tools.prisma.field.automationRemoved" },
+  { key: "otherRemoved", labelKey: "tools.prisma.field.otherRemoved" },
 ];
 
 const SCREENING_FIELDS: FieldDef<keyof MainCounts>[] = [
-  { key: "recordsScreened", label: "Records screened" },
-  { key: "recordsExcluded", label: "Records excluded" },
-  { key: "reportsSought", label: "Reports sought for retrieval" },
-  { key: "reportsNotRetrieved", label: "Reports not retrieved" },
-  { key: "reportsAssessed", label: "Reports assessed for eligibility" },
+  { key: "recordsScreened", labelKey: "tools.prisma.field.recordsScreened" },
+  { key: "recordsExcluded", labelKey: "tools.prisma.field.recordsExcluded" },
+  { key: "reportsSought", labelKey: "tools.prisma.field.reportsSought" },
+  { key: "reportsNotRetrieved", labelKey: "tools.prisma.field.reportsNotRetrieved" },
+  { key: "reportsAssessed", labelKey: "tools.prisma.field.reportsAssessed" },
 ];
 
 const INCLUDED_FIELDS: FieldDef<keyof MainCounts>[] = [
-  { key: "studiesIncluded", label: "Studies included in review" },
-  { key: "reportsIncluded", label: "Reports of included studies" },
+  { key: "studiesIncluded", labelKey: "tools.prisma.field.studiesIncluded" },
+  { key: "reportsIncluded", labelKey: "tools.prisma.field.reportsIncluded" },
 ];
 
 const OTHER_FIELDS: FieldDef<keyof OtherCounts>[] = [
-  { key: "websites", label: "Records from websites" },
-  { key: "organisations", label: "Records from organisations" },
-  { key: "citationSearching", label: "Records from citation searching" },
-  { key: "reportsSought", label: "Reports sought for retrieval" },
-  { key: "reportsNotRetrieved", label: "Reports not retrieved" },
-  { key: "reportsAssessed", label: "Reports assessed for eligibility" },
+  { key: "websites", labelKey: "tools.prisma.field.websites" },
+  { key: "organisations", labelKey: "tools.prisma.field.organisations" },
+  { key: "citationSearching", labelKey: "tools.prisma.field.citationSearching" },
+  { key: "reportsSought", labelKey: "tools.prisma.field.reportsSought" },
+  { key: "reportsNotRetrieved", labelKey: "tools.prisma.field.reportsNotRetrieved" },
+  { key: "reportsAssessed", labelKey: "tools.prisma.field.reportsAssessed" },
 ];
 
 type CountFieldProps = {
@@ -97,6 +99,7 @@ type ReasonsEditorProps = {
 };
 
 function ReasonsEditor({ namePrefix, reasons, onChange }: ReasonsEditorProps) {
+  const { t } = useI18n();
   const name = (index: number) =>
     namePrefix ? `${namePrefix} reason ${index + 1}` : `Reason ${index + 1}`;
   const update = (id: string, patch: Partial<ExclusionReason>) =>
@@ -104,12 +107,12 @@ function ReasonsEditor({ namePrefix, reasons, onChange }: ReasonsEditorProps) {
 
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-foreground">Reports excluded, with reasons</p>
+      <p className="text-sm font-medium text-foreground">{t("tools.prisma.excludedWithReasons")}</p>
       {reasons.map((reason, index) => (
         <div key={reason.id} className="flex items-center gap-2">
           <Input
             aria-label={name(index)}
-            placeholder={`Reason ${index + 1}`}
+            placeholder={t("tools.prisma.reasonPlaceholder", { index: index + 1 })}
             maxLength={MAX_REASON_LABEL}
             value={reason.label}
             onChange={(event) => update(reason.id, { label: event.target.value })}
@@ -143,7 +146,7 @@ function ReasonsEditor({ namePrefix, reasons, onChange }: ReasonsEditorProps) {
         disabled={reasons.length >= MAX_REASONS}
         onClick={() => onChange([...reasons, newReason()])}
       >
-        <Plus /> Add reason
+        <Plus /> {t("tools.prisma.addReason")}
       </Button>
     </div>
   );
@@ -165,6 +168,7 @@ type PrismaFormProps = {
 };
 
 export function PrismaForm({ state, warnings, onChange }: PrismaFormProps) {
+  const { t } = useI18n();
   // Typed so a misspelled or renamed warning field fails to compile instead of hiding the warning.
   const warningFor = (field: PrismaWarning["field"] | keyof MainCounts) =>
     warnings.find((w) => w.field === field)?.message;
@@ -175,11 +179,11 @@ export function PrismaForm({ state, warnings, onChange }: PrismaFormProps) {
 
   const mainFields = (fields: FieldDef<keyof MainCounts>[]) => (
     <div className="grid gap-4 sm:grid-cols-2">
-      {fields.map(({ key, label }) => (
+      {fields.map(({ key, labelKey }) => (
         <CountField
           key={key}
           id={`prisma-${key}`}
-          label={label}
+          label={t(labelKey)}
           value={state.main[key]}
           onChange={(value) => setMain(key, value)}
           warning={warningFor(key)}
@@ -189,9 +193,15 @@ export function PrismaForm({ state, warnings, onChange }: PrismaFormProps) {
   );
 
   return (
-    <form className="space-y-8" aria-label="PRISMA counts" onSubmit={(e) => e.preventDefault()}>
-      <Group legend="Identification">{mainFields(IDENTIFICATION_FIELDS)}</Group>
-      <Group legend="Screening">
+    <form
+      className="space-y-8"
+      aria-label={t("tools.prisma.formAria")}
+      onSubmit={(e) => e.preventDefault()}
+    >
+      <Group legend={t("tools.prisma.group.identification")}>
+        {mainFields(IDENTIFICATION_FIELDS)}
+      </Group>
+      <Group legend={t("tools.prisma.group.screening")}>
         {mainFields(SCREENING_FIELDS)}
         <ReasonsEditor
           reasons={state.reasons}
@@ -205,18 +215,16 @@ export function PrismaForm({ state, warnings, onChange }: PrismaFormProps) {
           checked={state.otherMethods}
           onCheckedChange={(otherMethods) => onChange({ ...state, otherMethods })}
         />
-        <Label htmlFor="prisma-other-methods">
-          Include other methods (websites, citation searching)
-        </Label>
+        <Label htmlFor="prisma-other-methods">{t("tools.prisma.includeOther")}</Label>
       </div>
       {state.otherMethods ? (
-        <Group legend="Other methods">
+        <Group legend={t("tools.prisma.group.otherMethods")}>
           <div className="grid gap-4 sm:grid-cols-2">
-            {OTHER_FIELDS.map(({ key, label }) => (
+            {OTHER_FIELDS.map(({ key, labelKey }) => (
               <CountField
                 key={key}
                 id={`prisma-other-${key}`}
-                label={label}
+                label={t(labelKey)}
                 value={state.other[key]}
                 onChange={(value) => setOther(key, value)}
                 warning={key === "reportsAssessed" ? warningFor("otherReportsAssessed") : undefined}
@@ -231,7 +239,7 @@ export function PrismaForm({ state, warnings, onChange }: PrismaFormProps) {
         </Group>
       ) : null}
 
-      <Group legend="Included">{mainFields(INCLUDED_FIELDS)}</Group>
+      <Group legend={t("tools.prisma.group.included")}>{mainFields(INCLUDED_FIELDS)}</Group>
     </form>
   );
 }

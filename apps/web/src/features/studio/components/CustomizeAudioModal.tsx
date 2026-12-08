@@ -2,6 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { FieldLegend, FieldSet } from "@/shared/components/ui/field";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { OptionCard } from "./customize/OptionCard";
 import { OptionToggleGroup } from "./customize/OptionToggleGroup";
@@ -14,50 +15,13 @@ import {
   StudioCustomizeHeader,
 } from "./customize/StudioCustomizeDialog";
 
-interface AudioFormat {
-  id: string;
-  title: string;
-  description: string;
-}
-
-const FORMATS: AudioFormat[] = [
-  {
-    id: "deep_dive",
-    title: "Deep Dive",
-    description:
-      "A lively conversation between two hosts, unpacking and connecting topics in your sources",
-  },
-  {
-    id: "brief",
-    title: "Brief",
-    description: "A bite-sized overview to help you grasp the core ideas from your sources quickly",
-  },
-  {
-    id: "critique",
-    title: "Critique",
-    description:
-      "An expert review of your sources, offering constructive feedback to help you improve your material",
-  },
-  {
-    id: "debate",
-    title: "Debate",
-    description:
-      "A thoughtful debate between two hosts, illuminating different perspectives on your sources",
-  },
-];
+const FORMAT_IDS = ["deep_dive", "brief", "critique", "debate"] as const;
 
 const LENGTH_OPTIONS = [
   { value: "short", label: "Short" },
   { value: "default", label: "Default" },
   { value: "long", label: "Long" },
 ] as const satisfies readonly ToggleOption<AudioConfig["length"]>[];
-
-const FOCUS_PLACEHOLDER = [
-  "Things to try",
-  '• Focus on a specific source ("only cover the article about Italy")',
-  '• Focus on a specific topic ("just discuss the novel\'s main character")',
-  '• Target a specific audience ("explain to someone new to biology")',
-].join("\n");
 
 interface CustomizeAudioModalProps {
   isOpen: boolean;
@@ -99,48 +63,52 @@ export const CustomizeAudioModal: React.FC<CustomizeAudioModalProps> = ({
 
 // Inside DialogContent, which unmounts on close: every open starts from the defaults.
 function AudioForm({ onGenerate }: { onGenerate: (config: AudioConfig) => void }) {
+  const { t } = useI18n();
   const [formatId, setFormatId] = useState("deep_dive");
+  const lengthOptions = LENGTH_OPTIONS.map((o) => ({ ...o, label: t(`studio.opt.${o.value}`) }));
   const [length, setLength] = useState<AudioConfig["length"]>("default");
   const [focus, setFocus] = useState("");
   return (
     <>
       <StudioCustomizeHeader
         kind="audio"
-        title="Customize Audio Overview"
-        description="Pick a format and a length, and tell the hosts what to focus on."
+        title={t("studio.customize.audio.title")}
+        description={t("studio.customize.audio.desc")}
         promptLibrary={{ studioTool: "audio", onApplyPrompt: setFocus }}
       />
       <StudioCustomizeBody>
         <FieldSet>
-          <FieldLegend variant="label">Format</FieldLegend>
+          <FieldLegend variant="label">{t("studio.customize.audio.format")}</FieldLegend>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {FORMATS.map((format) => (
+            {FORMAT_IDS.map((id) => (
               <OptionCard
-                key={format.id}
-                title={format.title}
-                description={format.description}
-                selected={formatId === format.id}
-                onSelect={() => setFormatId(format.id)}
+                key={id}
+                title={t(`studio.customize.audio.format.${id}.title`)}
+                description={t(`studio.customize.audio.format.${id}.desc`)}
+                selected={formatId === id}
+                onSelect={() => setFormatId(id)}
               />
             ))}
           </div>
         </FieldSet>
         <OptionToggleGroup
-          label="Length"
+          label={t("studio.customize.audio.length")}
           value={length}
-          options={LENGTH_OPTIONS}
+          options={lengthOptions}
           onValueChange={setLength}
         />
         <PromptField
-          label="What should the AI hosts focus on in this episode?"
-          placeholder={FOCUS_PLACEHOLDER}
+          label={t("studio.customize.audio.focus")}
+          placeholder={t("studio.customize.audio.placeholder")}
           value={focus}
           onChange={setFocus}
           studioTool="audio"
         />
       </StudioCustomizeBody>
       <StudioCustomizeFooter>
-        <Button onClick={() => onGenerate({ formatId, length, focus })}>Generate Audio</Button>
+        <Button onClick={() => onGenerate({ formatId, length, focus })}>
+          {t("studio.customize.audio.cta")}
+        </Button>
       </StudioCustomizeFooter>
     </>
   );

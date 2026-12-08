@@ -5,6 +5,7 @@
 
 import { useCallback } from "react";
 import { useCreateCheckout } from "@/features/billing/services/subscriptionApi";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { canOfferPurchases } from "@/utils/platformDetection";
 import { useToast } from "../contexts/useToast";
 import {
@@ -44,6 +45,7 @@ export interface HandleLimitErrorResult {
  */
 export function useLimitErrorToast() {
   const { error: showError } = useToast();
+  const { locale, t } = useI18n();
   const createCheckout = useCreateCheckout();
 
   /**
@@ -65,8 +67,10 @@ export function useLimitErrorToast() {
 
       // Get messages. The native app can't sell Pro, so it gets no upgrade copy at all.
       const purchasable = canOfferPurchases();
-      const message = errorMessage || getLimitErrorMessage(parsedError);
-      const upgradeText = purchasable ? upgradeMessage || getUpgradeMessage(parsedError) : "";
+      const message = errorMessage || getLimitErrorMessage(parsedError, locale);
+      const upgradeText = purchasable
+        ? upgradeMessage || getUpgradeMessage(parsedError, locale)
+        : "";
 
       // Default upgrade handler: open Stripe checkout
       const defaultOnUpgrade = async () => {
@@ -77,7 +81,7 @@ export function useLimitErrorToast() {
           window.location.href = url;
         } catch (err) {
           console.error("Failed to open checkout:", err);
-          showError("Failed to open checkout. Please try again.");
+          showError(t("error.checkoutFailed"));
         }
       };
 
@@ -92,7 +96,7 @@ export function useLimitErrorToast() {
         duration: 8000,
         action: effectiveShowUpgrade
           ? {
-              label: "Upgrade to Pro",
+              label: t("error.upgradeToPro"),
               onClick: onUpgrade || defaultOnUpgrade,
             }
           : undefined,
@@ -100,7 +104,7 @@ export function useLimitErrorToast() {
 
       return { isLimitError: true, parsedError };
     },
-    [showError, createCheckout]
+    [showError, createCheckout, locale, t]
   );
 
   /**

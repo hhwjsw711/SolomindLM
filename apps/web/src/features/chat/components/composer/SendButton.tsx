@@ -1,18 +1,10 @@
 import { ArrowUp, Monitor, Search, Square } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ChatComposerMode } from "./constants";
 
-const REMOTE_GENERATION_TITLE =
-  "A response is generating in another tab or device. Switch there to stop, or wait for it to finish.";
-
 /** "(Enter)" in these titles is an e2e hook (`button[title*="(Enter)"]`). */
-const SEND_TITLES: Record<ChatComposerMode, string> = {
-  chat: "Send message (Enter)",
-  deepResearch: "Start deep research (Enter)",
-  literatureReview: "Start literature review (Enter)",
-};
-
 type SendButtonProps = {
   mode: ChatComposerMode;
   /** The draft has non-whitespace text. */
@@ -42,14 +34,15 @@ export function SendButton({
   onSend,
   onStop,
 }: SendButtonProps) {
+  const { t } = useI18n();
   if (isStreaming) {
     return (
       <Button
         type="button"
         variant="destructive"
         size="icon-md"
-        title="Stop generating"
-        aria-label="Stop generating"
+        title={t("chat.send.stop")}
+        aria-label={t("chat.send.stop")}
         onClick={onStop}
       >
         <Square className="fill-current" aria-hidden />
@@ -66,8 +59,8 @@ export function SendButton({
         variant="outline"
         size="icon-md"
         disabled={sendDisabled}
-        title={REMOTE_GENERATION_TITLE}
-        aria-label={REMOTE_GENERATION_TITLE}
+        title={t("chat.send.remoteGenerating")}
+        aria-label={t("chat.send.remoteGenerating")}
         onClick={onSend}
       >
         <Monitor className="size-5 animate-pulse" aria-hidden />
@@ -75,7 +68,7 @@ export function SendButton({
     );
   }
 
-  const label = hasText ? SEND_TITLES[mode] : "Type a message to send";
+  const label = hasText ? t(`chat.send.${mode}`) : t("chat.send.typeMessage");
   const Icon = mode === "chat" ? ArrowUp : Search;
   return (
     <Button

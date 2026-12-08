@@ -1,6 +1,7 @@
 import type { PaperScope } from "@convex/literatureReview/notebookPapers";
 import { FileStack, Library } from "lucide-react";
 import { useMemo } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { paperScopeLabel } from "../../utils/literatureReviewPapers";
 import { ComposerRadioMenu, type ComposerRadioOption } from "./ComposerRadioMenu";
 
@@ -14,26 +15,27 @@ type PaperScopeMenuProps = {
 
 /** Literature review: include the user's selected papers alongside a database search, or alone. */
 export function PaperScopeMenu({ value, paperCount, onChange, disabled }: PaperScopeMenuProps) {
+  const { t } = useI18n();
   const options = useMemo<ComposerRadioOption<PaperScope>[]>(
     () => [
       {
         id: "papers_and_search",
         title: paperScopeLabel("papers_and_search", paperCount),
-        description: "Include these papers and search the research databases for more",
+        description: t("chat.paperScope.andSearchDesc"),
         icon: Library,
       },
       {
         id: "papers_only",
         title: paperScopeLabel("papers_only", paperCount),
-        description: "Review just these papers, with no database search",
+        description: t("chat.paperScope.onlyDesc"),
         icon: FileStack,
       },
     ],
-    [paperCount]
+    [paperCount, t]
   );
   return (
     <ComposerRadioMenu
-      heading="Paper scope"
+      heading={t("chat.paperScope.heading")}
       options={options}
       value={value}
       onChange={onChange}

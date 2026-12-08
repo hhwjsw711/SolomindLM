@@ -2,8 +2,10 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card } from "@/shared/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { DemoSurface } from "./demo/DemoSurface";
-import { AUDIENCES, type Audience } from "./landingHomeContent";
+import type { Audience } from "./landingHomeContent";
+import { getLocalizedAudiences } from "./landingHomeContentI18n";
 import { Reveal } from "./Reveal";
 import { Accent, SectionHeading } from "./SectionHeading";
 import { notebookCover, toneIcon } from "./tone";
@@ -78,6 +80,8 @@ function AudiencePanel({ audience }: { audience: Audience }) {
 }
 
 export function AudienceTabs() {
+  const { locale, t } = useI18n();
+  const audiences = getLocalizedAudiences(locale);
   return (
     <section
       id="use-cases"
@@ -87,28 +91,28 @@ export function AudienceTabs() {
       <div className="mx-auto max-w-280">
         <SectionHeading
           id="audience-title"
-          eyebrow="Who it's for"
+          eyebrow={t("landing.audience.eyebrow")}
           title={
             <>
-              For people who have to <Accent>actually know it.</Accent>
+              {t("landing.audience.titleLead")} <Accent>{t("landing.audience.titleAccent")}</Accent>
             </>
           }
         />
         <Reveal>
-          <Tabs defaultValue={AUDIENCES[0].id} className="mt-8 items-center">
+          <Tabs defaultValue={audiences[0].id} className="mt-8 items-center">
             <div className="w-full sm:w-auto">
               <TabsList
-                aria-label="Audience"
+                aria-label={t("landing.audience.ariaLabel")}
                 className="max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:group-data-[orientation=horizontal]/tabs:h-auto"
               >
-                {AUDIENCES.map((audience) => (
+                {audiences.map((audience) => (
                   <TabsTrigger key={audience.id} value={audience.id}>
                     {audience.tab}
                   </TabsTrigger>
                 ))}
               </TabsList>
             </div>
-            {AUDIENCES.map((audience) => (
+            {audiences.map((audience) => (
               <TabsContent key={audience.id} value={audience.id} className="mt-8 w-full">
                 <AudiencePanel audience={audience} />
               </TabsContent>

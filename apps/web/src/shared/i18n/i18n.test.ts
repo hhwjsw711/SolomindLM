@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  getLimitErrorMessage,
+  getServiceErrorMessage,
+  getUpgradeMessage,
+} from "@/shared/utils/errorParser";
+import {
   DEFAULT_LOCALE,
   detectBrowserLocale,
   LOCALE_STORAGE_KEY,
@@ -83,5 +88,25 @@ describe("locale detection and persistence", () => {
     storeLocale("en", storage);
     expect(map.get(LOCALE_STORAGE_KEY)).toBe("en");
     expect(readInitialLocale(storage, ["zh-CN"])).toBe("en");
+  });
+
+  it("localizes limit, upgrade, and service error messages in zh-CN", () => {
+    const notebookLimit = {
+      isLimitError: true as const,
+      code: "NOTEBOOK_LIMIT_REACHED" as const,
+      limit: 5,
+      current: 5,
+      limitType: "notebook" as const,
+      isPro: false,
+    };
+    expect(getLimitErrorMessage(notebookLimit, "zh-CN")).toContain("5/5");
+    expect(getLimitErrorMessage(notebookLimit, "zh-CN")).toContain("笔记本");
+    expect(getUpgradeMessage(notebookLimit, "zh-CN")).toContain("200");
+    expect(
+      getServiceErrorMessage(
+        { kind: "endpoint", code: "UNAUTHENTICATED", message: "Auth required" },
+        "zh-CN"
+      )
+    ).toBe("请先登录以继续。");
   });
 });
