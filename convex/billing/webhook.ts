@@ -6,6 +6,10 @@ import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
 import { internalAction } from "../_generated/server";
 import { conflictError, notFoundError } from "../_lib/serviceErrors";
+import {
+  extractInvoiceSubscriptionId,
+  extractSubscriptionPeriodMs,
+} from "../_lib/stripeWebhookPayload";
 
 export const handleWebhook = internalAction({
   args: {
@@ -85,6 +89,16 @@ async function handleCheckoutCompleted(
     typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
   const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
 
+  if (!subscriptionId || !customerId) {
+    // Not a subscription checkout (or a malformed session) — nothing to store,
+    // and retrying will not change that.
+    console.log(
+      "[Stripe webhook] checkout.session.completed without subscription/customer, ignoring",
+      { hasSubscriptionId: !!subscriptionId, hasCustomerId: !!customerId }
+    );
+    return;
+  }
+
   // Fetch subscription from Stripe API first. We set subscriptionMetadata when
   // creating checkout (subscription_data.metadata), so userId/interval live
   // on the subscription, not on the session.
@@ -100,10 +114,9 @@ async function handleCheckoutCompleted(
   if (!userId && customerId) {
     try {
       const customer = await stripe.customers.retrieve(customerId);
-      // Check if customer is not deleted before accessing metadata
+      // Active Stripe customers omit `deleted`; only deleted customers set `deleted: true`.
       if (
-        "deleted" in customer &&
-        !customer.deleted &&
+        !("deleted" in customer && customer.deleted) &&
         "metadata" in customer &&
         customer.metadata?.convexUserId
       ) {
@@ -116,16 +129,6 @@ async function handleCheckoutCompleted(
   }
 
   const interval = subscription.metadata?.interval ?? session.metadata?.interval;
-
-  if (!subscriptionId || !customerId) {
-    // Not a subscription checkout (or a malformed session) — nothing to store,
-    // and retrying will not change that.
-    console.log(
-      "[Stripe webhook] checkout.session.completed without subscription/customer, ignoring",
-      { hasSubscriptionId: !!subscriptionId, hasCustomerId: !!customerId }
-    );
-    return;
-  }
 
   if (!userId) {
     // We have a paid subscription but cannot map it to a user yet (checkout
@@ -153,21 +156,12 @@ async function handleCheckoutCompleted(
       ? (price.recurring as { interval: string }).interval
       : (interval as string) || "month";
 
-  // Stripe API returns snake_case; SDK types may use different names. Read period from retrieved object.
-  const sub = subscription as unknown as {
-    current_period_start?: number;
-    current_period_end?: number;
-    status?: string;
-    cancel_at_period_end?: boolean;
-  };
-  const periodStartSec = sub.current_period_start ?? 0;
-  let periodEndSec = sub.current_period_end ?? 0;
-  if (!periodEndSec && periodStartSec) {
-    const isYearly = intervalFromPrice === "year";
-    periodEndSec = periodStartSec + (isYearly ? 365 * 24 * 60 * 60 : 31 * 24 * 60 * 60);
-  }
-  const subStatus = sub.status ?? "active";
-  const cancelAtPeriodEnd = sub.cancel_at_period_end ?? false;
+  const { currentPeriodStart, currentPeriodEnd } = extractSubscriptionPeriodMs(
+    subscription as unknown as Parameters<typeof extractSubscriptionPeriodMs>[0],
+    intervalFromPrice
+  );
+  const subStatus = subscription.status ?? "active";
+  const cancelAtPeriodEnd = subscription.cancel_at_period_end ?? false;
 
   await ctx.runMutation(internal.billing.index.upsertSubscription, {
     userId: userId as any,
@@ -175,8 +169,8 @@ async function handleCheckoutCompleted(
     stripeCustomerId: customerId,
     stripePriceId: priceId,
     status: subStatus,
-    currentPeriodStart: periodStartSec * 1000,
-    currentPeriodEnd: periodEndSec * 1000,
+    currentPeriodStart,
+    currentPeriodEnd,
     cancelAtPeriodEnd,
     interval: intervalFromPrice,
     amount,
@@ -186,8 +180,8 @@ async function handleCheckoutCompleted(
 
 async function handleSubscriptionUpdated(ctx: ActionCtx, event: { data: { object: any } }) {
   const raw = event.data.object as any & {
-    current_period_start: number;
-    current_period_end: number;
+    current_period_start?: number;
+    current_period_end?: number;
     cancel_at_period_end?: boolean;
   };
   const subscriptionId = raw.id;
@@ -201,6 +195,7 @@ async function handleSubscriptionUpdated(ctx: ActionCtx, event: { data: { object
   const amount = raw.items?.data?.[0]?.price?.unit_amount ?? 0;
   const currency = (raw.items?.data?.[0]?.price?.currency as string) ?? "usd";
   const interval = (raw.items?.data?.[0]?.price?.recurring?.interval as string) ?? "month";
+  const { currentPeriodStart, currentPeriodEnd } = extractSubscriptionPeriodMs(raw, interval);
 
   await ctx.runMutation(internal.billing.index.applyWebhookSubscriptionUpdate, {
     stripeSubscriptionId: subscriptionId,
@@ -208,8 +203,8 @@ async function handleSubscriptionUpdated(ctx: ActionCtx, event: { data: { object
     stripeCustomerId: typeof customerId === "string" ? customerId : undefined,
     stripePriceId: priceId,
     status: raw.status,
-    currentPeriodStart: raw.current_period_start * 1000,
-    currentPeriodEnd: raw.current_period_end * 1000,
+    currentPeriodStart,
+    currentPeriodEnd,
     cancelAtPeriodEnd: raw.cancel_at_period_end ?? false,
     interval,
     amount,
@@ -229,12 +224,16 @@ async function handleSubscriptionDeleted(ctx: ActionCtx, event: { data: { object
 async function handleInvoicePaid(ctx: ActionCtx, event: { data: { object: any } }) {
   const invoice = event.data.object as any & {
     subscription?: string | { id: string };
+    parent?: {
+      subscription_details?: {
+        subscription?: string | { id: string };
+      } | null;
+    } | null;
     amount_paid?: number;
     currency?: string;
     customer?: string | { id: string };
   };
-  const subscriptionId =
-    typeof invoice.subscription === "string" ? invoice.subscription : invoice.subscription?.id;
+  const subscriptionId = extractInvoiceSubscriptionId(invoice);
 
   if (!subscriptionId) return;
 

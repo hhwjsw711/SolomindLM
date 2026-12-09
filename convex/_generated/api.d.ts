@@ -135,6 +135,7 @@ import type * as _lib_serviceErrors from "../_lib/serviceErrors.js";
 import type * as _lib_shareToken from "../_lib/shareToken.js";
 import type * as _lib_sourceFailure from "../_lib/sourceFailure.js";
 import type * as _lib_srsScheduling from "../_lib/srsScheduling.js";
+import type * as _lib_stripeWebhookPayload from "../_lib/stripeWebhookPayload.js";
 import type * as _lib_textTitle from "../_lib/textTitle.js";
 import type * as _lib_utils_urlValidation from "../_lib/utils/urlValidation.js";
 import type * as _migration_backfillChunkPages from "../_migration/backfillChunkPages.js";
@@ -503,6 +504,7 @@ declare const fullApi: ApiFromModules<{
   "_lib/shareToken": typeof _lib_shareToken;
   "_lib/sourceFailure": typeof _lib_sourceFailure;
   "_lib/srsScheduling": typeof _lib_srsScheduling;
+  "_lib/stripeWebhookPayload": typeof _lib_stripeWebhookPayload;
   "_lib/textTitle": typeof _lib_textTitle;
   "_lib/utils/urlValidation": typeof _lib_utils_urlValidation;
   "_migration/backfillChunkPages": typeof _migration_backfillChunkPages;
