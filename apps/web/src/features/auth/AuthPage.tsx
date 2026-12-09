@@ -522,12 +522,14 @@ export function AuthPage() {
       />
       <div className="pointer-events-none fixed inset-0 bg-auth-glow opacity-40" aria-hidden />
 
-      <header className="relative z-1 flex shrink-0 items-center justify-between px-6 py-5 sm:px-10">
+      <header className="relative z-1 flex shrink-0 items-center justify-between gap-3 px-6 py-5 sm:px-10">
         {nativeShell ? (
           <>
-            <div className="flex items-center gap-2.5 text-foreground">
+            <div className="flex shrink-0 items-center gap-2.5 text-foreground">
               <img src="/logo.png" alt="Better Memory" className="size-8 object-contain" />
-              <span className="font-serif text-lg font-semibold tracking-tight">Better Memory</span>
+              <span className="whitespace-nowrap font-serif text-lg font-semibold tracking-tight">
+                Better Memory
+              </span>
             </div>
             <LocaleToggleButton />
           </>
@@ -535,11 +537,13 @@ export function AuthPage() {
           <>
             <Link
               to="/"
-              className="flex items-center gap-2.5 text-foreground transition hover:opacity-80"
+              className="flex shrink-0 items-center gap-2.5 text-foreground transition hover:opacity-80"
               aria-label={t("auth.page.homeAria")}
             >
               <img src="/logo.png" alt="Better Memory" className="size-8 object-contain" />
-              <span className="font-serif text-lg font-semibold tracking-tight">Better Memory</span>
+              <span className="whitespace-nowrap font-serif text-lg font-semibold tracking-tight">
+                Better Memory
+              </span>
             </Link>
             <div className="flex items-center gap-2">
               <LocaleToggleButton />

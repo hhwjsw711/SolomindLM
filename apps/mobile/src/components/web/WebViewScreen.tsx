@@ -96,6 +96,7 @@ export function WebViewScreen({
   }, []);
 
   const textColor = theme === "dark" ? TEXT_DARK : TEXT_LIGHT;
+  const backgroundColor = theme === "dark" ? BG_DARK : BG_LIGHT;
 
   if (!base) {
     return (
@@ -159,7 +160,7 @@ export function WebViewScreen({
       key={webViewKey}
       ref={assignWebViewRef}
       source={{ uri }}
-      style={styles.webview}
+      style={[styles.webview, { backgroundColor }]}
       sharedCookiesEnabled
       thirdPartyCookiesEnabled={Platform.OS === "android"}
       allowsBackForwardNavigationGestures={Platform.OS === "ios"}
@@ -171,8 +172,8 @@ export function WebViewScreen({
       onLoadStart={() => onWebViewLoadStart()}
       onLoadEnd={() => onWebViewLoadEnd()}
       renderLoading={() => (
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" />
+        <View style={[styles.loading, { backgroundColor }]}>
+          <ActivityIndicator size="large" color={textColor} />
         </View>
       )}
       onError={() => {
@@ -232,13 +233,15 @@ function WebShellIframe({ uri, onMessage }: WebShellIframeProps) {
 }
 
 /** Error-screen text, readable on the shell's light/dark backgrounds (app/index.tsx). */
+const BG_LIGHT = "#F5F1E6";
+const BG_DARK = "#161311";
 const TEXT_LIGHT = "#161311";
 const TEXT_DARK = "#F5F1E6";
 
 const styles = StyleSheet.create({
   webview: { flex: 1 },
   loading: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     justifyContent: "center",
     alignItems: "center",
   },
