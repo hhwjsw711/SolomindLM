@@ -112,4 +112,31 @@ describe("ocrQuotaExhaustedMessage", () => {
     expect(message).toContain(String(OCR_PAGE_LIMITS.free.perMonth));
     expect(message).toContain("next month");
   });
+
+  it("localizes quota and cap notices for zh-CN", () => {
+    const zhQuota = ocrQuotaExhaustedMessage(OCR_PAGE_LIMITS.free, false, "zh-CN");
+    expect(zhQuota).toContain(String(OCR_PAGE_LIMITS.free.perMonth));
+    expect(zhQuota).toContain("下月重置");
+    expect(zhQuota).toContain("Pro");
+
+    const zhFileCap = ocrPageCapNotice({
+      pagesRead: 30,
+      granted: 30,
+      limits: OCR_PAGE_LIMITS.free,
+      isPro: false,
+      locale: "zh-CN",
+    });
+    expect(zhFileCap).toContain("前 30 页");
+    expect(zhFileCap).toContain("免费版单文件页数上限");
+
+    const zhProCap = ocrPageCapNotice({
+      pagesRead: OCR_PAGE_LIMITS.pro.perFile,
+      granted: OCR_PAGE_LIMITS.pro.perFile,
+      limits: OCR_PAGE_LIMITS.pro,
+      isPro: true,
+      locale: "zh-CN",
+    });
+    expect(zhProCap).toContain("单文件页数上限");
+    expect(zhProCap).not.toContain("升级到 Pro");
+  });
 });

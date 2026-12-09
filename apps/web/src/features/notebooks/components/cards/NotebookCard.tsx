@@ -1,3 +1,4 @@
+import { localizeBuiltInGuideTitle } from "@convex/showcase/gettingStartedGuide";
 import { EyeOff, FolderOpen, Globe, Settings2, Star, Trash2, Users } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card } from "@/shared/components/ui/card";
@@ -152,6 +153,7 @@ export function NotebookCard(props: NotebookCardProps) {
           .filter(Boolean)
           .join(" · ")
       : notebookMeta(notebook, undefined, locale);
+  const displayTitle = localizeBuiltInGuideTitle(notebook.title, locale);
   const open = () => onSelectNotebook(notebook);
 
   if (viewMode === "list") {
@@ -174,7 +176,7 @@ export function NotebookCard(props: NotebookCardProps) {
             <span className="min-w-0 flex-1">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-sm font-semibold text-card-foreground">
-                  {notebook.title}
+                  {displayTitle}
                 </span>
                 <StatusBadge props={props} />
               </span>
@@ -206,7 +208,7 @@ export function NotebookCard(props: NotebookCardProps) {
           </span>
           <span className="flex flex-1 flex-col gap-1 p-3 sm:gap-1.5 sm:p-4">
             <span className="line-clamp-2 text-base font-semibold leading-snug text-card-foreground">
-              {notebook.title}
+              {displayTitle}
             </span>
             <span className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {meta}

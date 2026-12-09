@@ -1,6 +1,7 @@
 import { api } from "@convex/_generated/api";
 import { Id } from "@convex/_generated/dataModel";
 import type { DocumentSummary } from "@convex/documents/listSummary";
+import { localizeBuiltInGuideTitle } from "@convex/showcase/gettingStartedGuide";
 import { useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
@@ -52,7 +53,7 @@ const EMPTY_DOCUMENTS: readonly DocumentSummary[] = Object.freeze([]);
  */
 export default function AppShell({ animateOnMount }: { animateOnMount: boolean }) {
   const { user, isAuthenticated } = useAuth();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -166,7 +167,7 @@ export default function AppShell({ animateOnMount }: { animateOnMount: boolean }
       : "skip"
   );
   const activeNotebook: NotebookItem | undefined = listedNotebook ?? visitedNotebook ?? undefined;
-  const headerProps = notebookHeaderProps(activeNotebook, isNotebookRoute);
+  const headerProps = notebookHeaderProps(activeNotebook, isNotebookRoute, locale);
 
   useEffect(() => {
     if (urlNotebookId && urlNotebookId !== activeNotebookId) {
@@ -378,7 +379,7 @@ export default function AppShell({ animateOnMount }: { animateOnMount: boolean }
 
       <div className="w-full bg-background text-foreground font-serif flex flex-col h-screen overflow-hidden">
         <Header
-          title={notebookTitle}
+          title={localizeBuiltInGuideTitle(notebookTitle, locale)}
           onRename={(newTitle: string) => {
             setNotebookTitle(newTitle);
             if (activeNotebookId && activeNotebookId !== "new" && isAuthenticated) {

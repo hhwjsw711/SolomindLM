@@ -1,6 +1,7 @@
 import Resend from "@auth/core/providers/resend";
 import { generateRandomString, RandomReader } from "@oslojs/crypto/random";
 import { Resend as ResendAPI } from "resend";
+import { buildVerificationOtpEmail } from "./_lib/authEmailTemplates";
 import { throwOnResendSendError } from "./_lib/resendSendError";
 
 /**
@@ -25,11 +26,12 @@ export const ResendOTP = Resend({
   async sendVerificationRequest({ identifier: email, provider, token }) {
     const resend = new ResendAPI(provider.apiKey as string);
     const from = process.env.AUTH_RESEND_FROM ?? "Better Memory <noreply@better-memory.com>";
+    const { subject, text } = buildVerificationOtpEmail(token);
     const { error } = await resend.emails.send({
       from,
       to: [email],
-      subject: "Verify your email for Better Memory",
-      text: `Your verification code is: ${token}\n\nIf you did not request this, you can ignore this email.`,
+      subject,
+      text,
     });
     if (error) {
       throwOnResendSendError(error);

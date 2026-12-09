@@ -299,3 +299,20 @@ describe("getPreferencesByUserId", () => {
     ).toEqual({ outputLanguage: "ja" });
   });
 });
+
+describe("getUiLocaleByUserId", () => {
+  test("defaults to en and returns zh-CN when saved", async () => {
+    const t = convexTest(schema, modules);
+    const userId = await seedUser(t);
+    const asUser = withAuth(t, userId);
+
+    expect(await t.query(internal.userPreferences.index.getUiLocaleByUserId, { userId })).toBe(
+      "en"
+    );
+
+    await asUser.mutation(api.userPreferences.index.setUiLocale, { uiLocale: "zh-CN" });
+    expect(await t.query(internal.userPreferences.index.getUiLocaleByUserId, { userId })).toBe(
+      "zh-CN"
+    );
+  });
+});

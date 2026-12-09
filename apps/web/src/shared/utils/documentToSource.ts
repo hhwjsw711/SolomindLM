@@ -1,24 +1,36 @@
+import { localizeSourceFailureText } from "@convex/_lib/sourceFailure";
+import { localizeBuiltInGuideTitle } from "@convex/showcase/gettingStartedGuide";
 import type { UiLocale } from "../i18n/locales";
 import { Source } from "../types";
 
 /** The stored user-facing reason a document failed, if it failed and one was recorded. */
-function failureReasonOf(doc: {
-  status?: string;
-  metadata?: { userMessage?: unknown } | null;
-}): string | undefined {
+function failureReasonOf(
+  doc: {
+    status?: string;
+    metadata?: { userMessage?: unknown } | null;
+  },
+  locale: UiLocale
+): string | undefined {
   if (doc.status !== "failed") return undefined;
   const reason = doc.metadata?.userMessage;
-  return typeof reason === "string" && reason.trim() ? reason.trim() : undefined;
+  return typeof reason === "string" && reason.trim()
+    ? localizeSourceFailureText(reason.trim(), locale)
+    : undefined;
 }
 
 /** The stored note that OCR stopped at the user's page cap, on a processed document. */
-function processingNoticeOf(doc: {
-  status?: string;
-  metadata?: { ocrNotice?: unknown } | null;
-}): string | undefined {
+function processingNoticeOf(
+  doc: {
+    status?: string;
+    metadata?: { ocrNotice?: unknown } | null;
+  },
+  locale: UiLocale
+): string | undefined {
   if (doc.status !== "completed") return undefined;
   const notice = doc.metadata?.ocrNotice;
-  return typeof notice === "string" && notice.trim() ? notice.trim() : undefined;
+  return typeof notice === "string" && notice.trim()
+    ? localizeSourceFailureText(notice.trim(), locale)
+    : undefined;
 }
 
 // Transform Convex Document type to Source UI type
@@ -39,8 +51,8 @@ export function documentToSource(doc: any, locale: UiLocale = "en"): Source {
       selected: true,
       content: "",
       status: doc.status,
-      failureReason: failureReasonOf(doc),
-      processingNotice: processingNoticeOf(doc),
+      failureReason: failureReasonOf(doc, locale),
+      processingNotice: processingNoticeOf(doc, locale),
       url: doc.fileUrl as string | undefined,
       paper: pr
         ? {
@@ -150,7 +162,7 @@ export function documentToSource(doc: any, locale: UiLocale = "en"): Source {
 
   return {
     id: doc._id,
-    title: displayTitle,
+    title: doc.fileType === "text" ? localizeBuiltInGuideTitle(displayTitle, locale) : displayTitle,
     type,
     date: new Date(doc.createdAt).toLocaleDateString(dateLocale, {
       month: "short",
@@ -159,8 +171,8 @@ export function documentToSource(doc: any, locale: UiLocale = "en"): Source {
     selected: true,
     content: "",
     status: doc.status,
-    failureReason: failureReasonOf(doc),
-    processingNotice: processingNoticeOf(doc),
+    failureReason: failureReasonOf(doc, locale),
+    processingNotice: processingNoticeOf(doc, locale),
     url,
     remoteRefreshKind,
     sourceGuide: doc.sourceGuide,

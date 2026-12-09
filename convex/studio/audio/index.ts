@@ -222,11 +222,17 @@ export const generateAudioOverview = mutation({
 
     await assertCanEditNotebook(ctx, notebookId, userId);
 
+    const prefs = await ctx.db
+      .query("userPreferences")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .unique();
+    const defaultAudioTitle = prefs?.uiLocale === "zh-CN" ? "音频概览" : "Audio Overview";
+
     // Create audio overview record
     const audioOverviewId = await AudioOverviews.createAudioOverview(ctx, {
       userId,
       notebookId,
-      title: title || "Audio Overview",
+      title: title || defaultAudioTitle,
       metadata: {
         audioType: audioType || "deep_dive",
         length: length || "default",

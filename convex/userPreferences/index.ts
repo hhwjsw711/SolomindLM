@@ -63,6 +63,18 @@ export const getPreferencesByUserId = internalQuery({
   },
 });
 
+export const getUiLocaleByUserId = internalQuery({
+  args: { userId: v.id("users") },
+  returns: uiLocaleValidator,
+  handler: async (ctx, args) => {
+    const prefs = await ctx.db
+      .query("userPreferences")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .unique();
+    return prefs?.uiLocale === "zh-CN" ? "zh-CN" : "en";
+  },
+});
+
 export const setOutputLanguage = mutation({
   args: { outputLanguage: v.string() },
   returns: v.null(),

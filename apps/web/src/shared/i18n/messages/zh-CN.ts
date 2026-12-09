@@ -2012,4 +2012,6 @@ export const zhCnMessages: Record<TranslationKey, string> = {
   "error.storageOp.write": "写入",
   "error.storageOp.download": "下载",
   "error.storageOp.delete": "删除",
+  "notebooks.header.publicByline": "公开 · 作者：{{owner}}",
+  "notebooks.header.anonymousAuthor": "Better Memory 用户",
 };

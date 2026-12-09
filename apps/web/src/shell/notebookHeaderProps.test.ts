@@ -60,6 +60,15 @@ describe("notebookHeaderProps", () => {
       canFork: false,
     });
   });
+
+  it("localizes viewer byline and fallback author name for zh-CN", () => {
+    expect(
+      notebookHeaderProps(nb({ access: "viewer", ownerName: "Ada" }), true, "zh-CN").byline
+    ).toBe("公开 · 作者：Ada");
+    expect(notebookHeaderProps(nb({ access: "viewer" }), true, "zh-CN").byline).toBe(
+      "公开 · 作者：Better Memory 用户"
+    );
+  });
 });
 
 describe("isVisitedNotebookGone", () => {

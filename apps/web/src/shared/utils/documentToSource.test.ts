@@ -82,4 +82,40 @@ describe("documentToSource failureReason", () => {
       new Date(createdAt).toLocaleDateString("zh-CN", { month: "short", day: "numeric" })
     );
   });
+
+  it("localizes stored failure reasons, OCR notices, and built-in guide title for zh-CN", () => {
+    const failed = documentToSource(
+      {
+        ...base,
+        status: "failed",
+        metadata: { userMessage: "Something went wrong while processing this source." },
+      },
+      "zh-CN"
+    );
+    expect(failed.failureReason).toBe("处理此资料时发生错误。");
+
+    const capped = documentToSource(
+      {
+        ...base,
+        status: "completed",
+        metadata: {
+          ocrNotice:
+            "Only the first 30 pages of this file were read (the Free plan limit per file). Split longer files into chapters, or upgrade to Pro to read up to 200 pages per file.",
+        },
+      },
+      "zh-CN"
+    );
+    expect(capped.processingNotice).toContain("前 30 页");
+    expect(capped.processingNotice).toContain("200 页");
+
+    const guide = documentToSource(
+      {
+        ...base,
+        fileType: "text",
+        fileName: "Getting Started with Better Memory",
+      },
+      "zh-CN"
+    );
+    expect(guide.title).toBe("Better Memory 快速入门指南");
+  });
 });

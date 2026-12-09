@@ -12,7 +12,7 @@ import {
 } from "../_lib/embeddingConfig";
 import { InputValidationError, StorageError } from "../_lib/errors";
 import { OcrQuotaExceededError, ocrPageCapNotice } from "../_lib/ocrPageLimits";
-import { sourceFailureMessage } from "../_lib/sourceFailure";
+import { type SourceMessageLocale, sourceFailureMessage } from "../_lib/sourceFailure";
 import { PASTED_TEXT_TITLE, textTitleSource, userTitleForText } from "../_lib/textTitle";
 import { AudioTranscriptionService } from "../_services/extraction/AudioTranscriptionService";
 import { createOcrService } from "../_services/extraction/FirecrawlParseService";
@@ -114,6 +114,7 @@ export const docEmbedding = internalAction({
 
     let currentPhase = "initializing";
     let fileTypeForError = "";
+    let userUiLocale: SourceMessageLocale = "en";
 
     try {
       // Phase: Initializing
@@ -137,6 +138,15 @@ export const docEmbedding = internalAction({
         notebookId,
       });
       const chunkUserId = (notebookRow?.userId ?? userId) as string;
+      if (userId) {
+        try {
+          userUiLocale = await ctx.runQuery(internal.userPreferences.index.getUiLocaleByUserId, {
+            userId: userId as Id<"users">,
+          });
+        } catch {
+          userUiLocale = "en";
+        }
+      }
 
       logger.phaseComplete("loading_document", {
         fileType: docDetails.fileType,
@@ -184,7 +194,9 @@ export const docEmbedding = internalAction({
         const quota = await ctx.runMutation(internal.documents.ocrQuota.reserveOcrPages, {
           userId: userId as Id<"users">,
         });
-        if (quota.granted === 0) throw new OcrQuotaExceededError(quota.limits, quota.isPro);
+        if (quota.granted === 0) {
+          throw new OcrQuotaExceededError(quota.limits, quota.isPro, userUiLocale);
+        }
         let pagesRead = 0;
         try {
           const result = await ocrService.readDocument(url, {
@@ -197,6 +209,7 @@ export const docEmbedding = internalAction({
             granted: quota.granted,
             limits: quota.limits,
             isPro: quota.isPro,
+            locale: userUiLocale,
           });
           return result.markdown;
         } catch (error) {
@@ -676,7 +689,7 @@ export const docEmbedding = internalAction({
         patch: {
           metadata: {
             error: errorMeta.message,
-            userMessage: sourceFailureMessage(error, errorMeta.type),
+            userMessage: sourceFailureMessage(error, errorMeta.type, userUiLocale),
             errorPhase: currentPhase,
             errorType: errorMeta.type,
             retryable: errorMeta.retryable,

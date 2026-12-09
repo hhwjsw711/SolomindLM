@@ -1,3 +1,5 @@
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 import type { NotebookItem } from "@/shared/types/index";
 
 export interface NotebookHeaderProps {
@@ -14,7 +16,8 @@ export interface NotebookHeaderProps {
 /** What the app header offers for the open notebook, by your role in it. */
 export function notebookHeaderProps(
   activeNotebook: NotebookItem | undefined,
-  isNotebookRoute: boolean
+  isNotebookRoute: boolean,
+  locale: UiLocale = "en"
 ): NotebookHeaderProps {
   const access = isNotebookRoute ? activeNotebook?.access : undefined;
   const isViewer = access === "viewer";
@@ -22,7 +25,9 @@ export function notebookHeaderProps(
     renamable: access === "owner",
     canShare: access === "owner",
     byline: isViewer
-      ? `Public · by ${activeNotebook?.ownerName ?? "Better Memory user"}`
+      ? translate(locale, "notebooks.header.publicByline", {
+          owner: activeNotebook?.ownerName ?? translate(locale, "notebooks.header.anonymousAuthor"),
+        })
       : undefined,
     canFork: isViewer,
   };

@@ -1,3 +1,4 @@
+import { localizeBuiltInGuideContent } from "@convex/showcase/gettingStartedGuide";
 import { BookOpenText, ChevronDown, FileText, FileType, Info, Tags, XCircle } from "lucide-react";
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { MarkdownRendererProps } from "@/shared/components/MarkdownRenderer.utils";
@@ -93,7 +94,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
   onDiscussTopic,
   focus,
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const isPdfSource = source.type === "PDF";
   const canShowPdf = isPdfSource && pdfStorageId;
   const [viewMode, setViewMode] = useState<PdfViewMode>("markdown");
@@ -171,10 +172,10 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
 
   // DOMPurify over the whole document is the costliest step here; the panel re-renders on every
   // streamed chat token, so only re-sanitize when the content itself changes.
-  const sanitizedContent = useMemo(
-    () => sanitizeMarkdown(content || t("sources.viewer.noContent")),
-    [content, t]
-  );
+  const sanitizedContent = useMemo(() => {
+    const localized = content ? localizeBuiltInGuideContent(content, locale) : "";
+    return sanitizeMarkdown(localized || t("sources.viewer.noContent"));
+  }, [content, locale, t]);
 
   // A new citation click: drop the last citation's highlight (this one's quote may not be found)
   // and show the text view, where the passage can be found and highlighted.

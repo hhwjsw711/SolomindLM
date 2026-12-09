@@ -2092,6 +2092,8 @@ export const enMessages = {
   "error.storageOp.write": "write",
   "error.storageOp.download": "download",
   "error.storageOp.delete": "delete",
+  "notebooks.header.publicByline": "Public · by {{owner}}",
+  "notebooks.header.anonymousAuthor": "Better Memory user",
 } as const;
 
 export type TranslationKey = keyof typeof enMessages;

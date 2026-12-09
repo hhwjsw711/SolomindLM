@@ -22,7 +22,12 @@ export const saveAudioOverviewResults = internalMutation({
     if (!audioOverview) return null;
 
     const normalizedTranscript = normalizeStudioMarkdown(args.transcript);
-    const title = args.metadata?.title ?? "Audio Overview";
+    const prefs = await ctx.db
+      .query("userPreferences")
+      .withIndex("by_user", (q) => q.eq("userId", audioOverview.userId))
+      .unique();
+    const defaultTitle = prefs?.uiLocale === "zh-CN" ? "音频概览" : "Audio Overview";
+    const title = args.metadata?.title ?? defaultTitle;
     // The script handed to synthesis is now in `transcript`, and the chunk MP3s are joined.
     const {
       synthesisInput: _synthesisInput,
