@@ -1,3 +1,6 @@
+import type { UiLocale } from "@/shared/i18n/locales";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { translate } from "@/shared/i18n/translate";
 import {
   extractSearchQueriesFromDetails,
   parseResearchStepMetadata,
@@ -7,17 +10,17 @@ import {
 /** Steps shown in the deep research chat timeline. */
 const VISIBLE_DEEP_RESEARCH_STEP_TYPES = new Set(["searching", "generating_report"]);
 
-const deepResearchStepConfig: Record<string, { title: string; description: string }> = {
-  searching: {
-    title: "Gathering sources",
-    description:
-      "Searching your notebook, the web, and academic indexes for evidence across each sub-question.",
-  },
-  generating_report: {
-    title: "Synthesizing answer",
-    description: "Writing a cited research answer from the sources gathered for each sub-question.",
-  },
-};
+const deepResearchStepKeys: Record<string, { title: TranslationKey; description: TranslationKey }> =
+  {
+    searching: {
+      title: "research.deepStep.searching.title",
+      description: "research.deepStep.searching.desc",
+    },
+    generating_report: {
+      title: "research.deepStep.generating_report.title",
+      description: "research.deepStep.generating_report.desc",
+    },
+  };
 
 export interface SubQuestionForSteps {
   searchQueries: string[];
@@ -30,7 +33,8 @@ export function mapDeepResearchSteps(
     details?: string;
     metadata?: unknown;
   }>,
-  subQuestions: SubQuestionForSteps[]
+  subQuestions: SubQuestionForSteps[],
+  locale: UiLocale = "en"
 ): ResearchStep[] {
   const planningQueries = subQuestions.flatMap((sq) =>
     sq.searchQueries.filter((q) => q.trim().length > 0)
@@ -47,12 +51,13 @@ export function mapDeepResearchSteps(
         step.stepType === "searching" && planningQueries.length > 0
           ? planningQueries
           : (searchQueries ?? detailsQueries);
+      const keys = deepResearchStepKeys[step.stepType];
 
       return {
         type: step.stepType,
         status: step.status as ResearchStep["status"],
-        title: deepResearchStepConfig[step.stepType]?.title ?? step.stepType,
-        description: deepResearchStepConfig[step.stepType]?.description ?? "",
+        title: keys ? translate(locale, keys.title) : step.stepType,
+        description: keys ? translate(locale, keys.description) : "",
         details: step.details?.trim() === "Report generation complete" ? undefined : step.details,
         searchQueries: resolvedQueries,
         papersFound,

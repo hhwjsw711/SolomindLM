@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Note, SpreadsheetNote } from "@/shared/types/index";
 import type { SpreadsheetConfig } from "../../components/CustomizeSpreadsheetsModal";
 import { getSpreadsheetTypeLabel, useCreateSpreadsheet } from "../../services/spreadsheetsApi";
@@ -11,6 +12,7 @@ import type { CreateFlowContext } from "./types";
 export function useCreateSpreadsheetFlow(ctx: CreateFlowContext) {
   const createSpreadsheet = useCreateSpreadsheet();
   const catchGenerationError = useStudioGenerationCatch();
+  const { locale, t } = useI18n();
   const { error: showErrorToast } = useToast();
 
   return useCallback(
@@ -19,29 +21,30 @@ export function useCreateSpreadsheetFlow(ctx: CreateFlowContext) {
       if (selectedDocumentIds.length === 0) {
         if (ctx.confirm) {
           await ctx.confirm(
-            "No Sources Selected",
-            "Please select at least one source to generate a spreadsheet",
+            t("studio.flow.noSourcesTitle"),
+            t("studio.flow.noSources.spreadsheet"),
             { variant: "warning" }
           );
         }
         return;
       }
-      const blocker = getStudioGenerationBlocker(ctx);
+      const blocker = getStudioGenerationBlocker(ctx, locale);
       if (blocker) {
         showErrorToast(blocker);
         return;
       }
-      if (!(await confirmStudioContextBudget(ctx))) {
+      if (!(await confirmStudioContextBudget(ctx, locale))) {
         return;
       }
 
       const typeLabel = getSpreadsheetTypeLabel(config.spreadsheetType);
+      const spreadsheetTitle = t("studio.flow.placeholder.spreadsheetTitle");
 
       const placeholderId = Math.random().toString(36).slice(2, 11);
       const newNote: Note = {
         id: placeholderId,
-        title: "Spreadsheet",
-        preview: `Spreadsheet • ${typeLabel}`,
+        title: spreadsheetTitle,
+        preview: `${spreadsheetTitle} • ${typeLabel}`,
         type: "spreadsheet",
         content: "",
         status: "generating",
@@ -58,7 +61,7 @@ export function useCreateSpreadsheetFlow(ctx: CreateFlowContext) {
         const { spreadsheetId, spreadsheet } = await createSpreadsheet({
           notebookId: ctx.notebookId!,
           documentIds: selectedDocumentIds,
-          title: "Spreadsheet",
+          title: spreadsheetTitle,
           spreadsheetType: config.spreadsheetType,
           customPrompt: config.customPrompt,
         });
@@ -76,11 +79,11 @@ export function useCreateSpreadsheetFlow(ctx: CreateFlowContext) {
         await catchGenerationError(error, {
           placeholderId,
           onDeleteNote: ctx.onDeleteNote,
-          toastMessage: "Couldn't start the spreadsheet. Please try again.",
+          toastMessage: t("studio.flow.startFailed.spreadsheet"),
           devLabel: "Failed to create spreadsheet",
         });
       }
     },
-    [ctx, createSpreadsheet, catchGenerationError, showErrorToast]
+    [ctx, createSpreadsheet, catchGenerationError, showErrorToast, locale, t]
   );
 }

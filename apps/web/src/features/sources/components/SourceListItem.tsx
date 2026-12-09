@@ -33,6 +33,7 @@ import {
   ItemTitle,
 } from "@/shared/components/ui/item";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Source } from "@/shared/types";
 import { fullTextSourceLabel } from "../utils/fullTextSourceLabel";
 
@@ -76,6 +77,7 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
   isMenuOpen,
   readOnly = false,
 }) => {
+  const { t } = useI18n();
   const status = source.status || "completed";
   const canRemoteRefresh = Boolean(source.remoteRefreshKind);
 
@@ -146,19 +148,25 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
   };
 
   /** Short subtitle for papers — sentence case, no badge (see meta row below title). */
-  const paperMetaHint = (): string | null => {
+  const paperHintKind = (): "abstract_only" | "full_text" | null => {
     if (source.type !== "PAPER" || !source.paper) return null;
     if (status === "processing" || source.paper.ingestionStatus === "pending") return null;
     if (status === "failed" || source.paper.ingestionStatus === "failed") return null;
-    if (source.paper.ingestionStatus === "metadata_only") return "Abstract only";
-    if (source.paper.ingestionStatus === "ingested") return "Full text";
+    if (source.paper.ingestionStatus === "metadata_only") return "abstract_only";
+    if (source.paper.ingestionStatus === "ingested") return "full_text";
     return null;
   };
 
-  const paperHint = paperMetaHint();
+  const hintKind = paperHintKind();
+  const paperHint =
+    hintKind === "abstract_only"
+      ? t("sources.list.abstractOnly")
+      : hintKind === "full_text"
+        ? t("sources.list.fullText")
+        : null;
   const fullTextLabel =
-    paperHint === "Full text" ? fullTextSourceLabel(source.paper?.fullTextSource) : undefined;
-  const isAbstractOnlyPaper = paperHint === "Abstract only" && status === "completed";
+    hintKind === "full_text" ? fullTextSourceLabel(source.paper?.fullTextSource) : undefined;
+  const isAbstractOnlyPaper = hintKind === "abstract_only" && status === "completed";
   // A paper whose (re-)ingest failed has to be able to retry, or the user is stuck with Rename/Delete.
   const isFailedPaper =
     source.type === "PAPER" && (status === "failed" || source.paper?.ingestionStatus === "failed");
@@ -171,7 +179,7 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
           <ItemMedia variant="icon">{getIcon()}</ItemMedia>
           <Input
             autoFocus
-            aria-label="Rename source"
+            aria-label={t("sources.renameSource")}
             value={renameValue}
             onChange={(e) => onRenameChange(e.target.value)}
             onKeyDown={handleRenameKeyDown}
@@ -193,10 +201,12 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
               {status === "processing" && (
                 <Badge variant="secondary">
                   <Spinner aria-hidden />
-                  Processing
+                  {t("sources.list.processing")}
                 </Badge>
               )}
-              {status === "failed" && <Badge variant="destructive">Failed</Badge>}
+              {status === "failed" && (
+                <Badge variant="destructive">{t("sources.list.failed")}</Badge>
+              )}
             </ItemTitle>
             <ItemDescription>
               <span id={metaId} aria-hidden className="block truncate font-sans text-xs">
@@ -224,7 +234,7 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
         <Checkbox
           checked={source.selected}
           onCheckedChange={() => onToggle(source.id)}
-          aria-label={`Include ${source.title} in chat`}
+          aria-label={t("sources.list.includeInChatAria", { title: source.title })}
         />
         {!readOnly && (
           <DropdownMenu
@@ -238,8 +248,8 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="More options"
-                title="More options"
+                aria-label={t("sources.list.moreOptions")}
+                title={t("sources.list.moreOptions")}
               >
                 <MoreVertical />
               </Button>
@@ -256,19 +266,19 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
               {canGetFullText && onFindFullText && (
                 <DropdownMenuItem onSelect={() => onFindFullText(source.id)}>
                   <Search />
-                  {isFailedPaper ? "Try again" : "Find full text"}
+                  {isFailedPaper ? t("sources.list.tryAgain") : t("sources.list.findFullText")}
                 </DropdownMenuItem>
               )}
               {canGetFullText && onUploadPdf && (
                 <DropdownMenuItem onSelect={() => onUploadPdf(source.id)}>
                   <FileUp />
-                  Upload PDF
+                  {t("sources.list.uploadPdf")}
                 </DropdownMenuItem>
               )}
               {canRemoteRefresh && (
                 <DropdownMenuItem onSelect={() => onRefreshSource(source.id)}>
                   <RefreshCw />
-                  Refresh
+                  {t("sources.refresh.confirmCta")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
@@ -278,7 +288,7 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
                 }}
               >
                 <Pencil />
-                Rename
+                {t("common.rename")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -286,7 +296,7 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
                 onSelect={() => onDelete(source.id, source.title)}
               >
                 <Trash2 />
-                Delete
+                {t("common.delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

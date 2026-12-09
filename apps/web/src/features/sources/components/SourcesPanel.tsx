@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { SourceFocusTarget } from "@/shared/types";
 import { useConfirmDialog } from "@/shared/ui/useConfirmDialog";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
@@ -76,6 +77,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
 
   // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const { t } = useI18n();
   const [isDiscoverOpen, setIsDiscoverOpen] = useState(false);
 
   const googleDriveRef = useRef<GoogleDrivePickerHandle>(null);
@@ -105,12 +107,12 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
         } catch (err) {
           console.error("Google Drive upload failed:", err);
           showError(
-            getUserFacingErrorMessage(err, `Failed to import "${file.name}" from Google Drive`)
+            getUserFacingErrorMessage(err, t("sources.drive.importFailed", { name: file.name }))
           );
         }
       }
     },
-    [noteId, ingestFromDrive, onDocumentUploaded, showError]
+    [noteId, ingestFromDrive, onDocumentUploaded, showError, t]
   );
 
   // Custom hooks
@@ -181,9 +183,9 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
   // Handlers
   const handleDeleteSource = async (sourceId: string, sourceTitle: string) => {
     const confirmed = await confirm(
-      "Delete Source",
-      `Are you sure you want to delete "${sourceTitle}"? This action cannot be undone.`,
-      { confirmText: "Delete", cancelText: "Cancel", variant: "danger" }
+      t("sources.confirm.deleteTitle"),
+      t("sources.confirm.deleteMessage", { title: sourceTitle }),
+      { confirmText: t("common.delete"), cancelText: t("common.cancel"), variant: "danger" }
     );
     if (confirmed) {
       onDeleteSource(sourceId);
@@ -194,9 +196,11 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
     const ids = sources.filter((s) => s.selected).map((s) => s.id);
     if (ids.length === 0) return;
     const confirmed = await confirm(
-      "Delete sources",
-      `Delete ${ids.length} selected source${ids.length === 1 ? "" : "s"}? This cannot be undone.`,
-      { confirmText: "Delete", cancelText: "Cancel", variant: "danger" }
+      t("sources.confirm.deleteSelectedTitle"),
+      ids.length === 1
+        ? t("sources.confirm.deleteSelectedOne")
+        : t("sources.confirm.deleteSelectedMany", { count: ids.length }),
+      { confirmText: t("common.delete"), cancelText: t("common.cancel"), variant: "danger" }
     );
     if (confirmed) {
       await onDeleteSelectedSources(ids);
@@ -209,9 +213,15 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
     if (!noteId || isRefreshingAll || !canRefreshAll) return;
     const refreshableCount = sources.filter((s) => s.remoteRefreshKind).length;
     const confirmed = await confirm(
-      "Refresh sources",
-      `Re-fetch ${refreshableCount} remote source${refreshableCount === 1 ? "" : "s"}? Web pages and Google Drive imports will be updated.`,
-      { confirmText: "Refresh", cancelText: "Cancel", variant: "default" }
+      t("sources.confirm.refreshTitle"),
+      refreshableCount === 1
+        ? t("sources.confirm.refreshOne")
+        : t("sources.confirm.refreshMany", { count: refreshableCount }),
+      {
+        confirmText: t("sources.refresh.confirmCta"),
+        cancelText: t("common.cancel"),
+        variant: "default",
+      }
     );
     if (!confirmed) return;
     setIsRefreshingAll(true);
@@ -231,24 +241,30 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
       });
       const parts: string[] = [];
       if (result.urlCount > 0) {
-        parts.push(`${result.urlCount} web page${result.urlCount === 1 ? "" : "s"} queued`);
+        parts.push(
+          result.urlCount === 1
+            ? t("sources.refresh.webOne")
+            : t("sources.refresh.webMany", { count: result.urlCount })
+        );
       }
       if (result.driveRefreshed > 0) {
-        parts.push(`${result.driveRefreshed} from Google Drive`);
+        parts.push(t("sources.refresh.drive", { count: result.driveRefreshed }));
       }
       if (result.driveSkippedNoToken > 0) {
         parts.push(
-          `${result.driveSkippedNoToken} Drive source${result.driveSkippedNoToken === 1 ? "" : "s"} skipped (sign in with Google to refresh)`
+          result.driveSkippedNoToken === 1
+            ? t("sources.refresh.driveSkippedOne")
+            : t("sources.refresh.driveSkippedMany", { count: result.driveSkippedNoToken })
         );
       }
       if (parts.length === 0) {
-        showInfo("No web or Google Drive sources to refresh in this notebook.");
+        showInfo(t("sources.refresh.none"));
       } else {
-        success(`Refresh started: ${parts.join(". ")}.`);
+        success(t("sources.refresh.started", { summary: parts.join(". ") }));
       }
     } catch (err) {
       console.error("Refresh all failed:", err);
-      showError(getUserFacingErrorMessage(err, "Failed to refresh sources"));
+      showError(getUserFacingErrorMessage(err, t("sources.refresh.failedAll")));
     } finally {
       setIsRefreshingAll(false);
     }
@@ -262,6 +278,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
     success,
     showInfo,
     showError,
+    t,
   ]);
 
   const handleRefreshSource = useCallback(
@@ -277,25 +294,25 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
           documentId: sourceId,
           accessToken,
         });
-        showInfo("Refresh started for this source.");
+        showInfo(t("sources.refresh.startedOne"));
       } catch (err) {
         console.error("Refresh source failed:", err);
-        showError(getUserFacingErrorMessage(err, "Failed to refresh source"));
+        showError(getUserFacingErrorMessage(err, t("sources.refresh.failedOne")));
       }
     },
-    [sources, refreshRemoteSource, showInfo, showError]
+    [sources, refreshRemoteSource, showInfo, showError, t]
   );
 
   const handleFindFullText = useCallback(
     async (sourceId: string) => {
       try {
         await findPaperFullText(sourceId);
-        showInfo("Looking for the full text again.");
+        showInfo(t("sources.paper.lookingFullText"));
       } catch (err) {
-        showError(getUserFacingErrorMessage(err, "Couldn't look for the full text. Try again."));
+        showError(getUserFacingErrorMessage(err, t("sources.paper.findFullTextFailed")));
       }
     },
-    [findPaperFullText, showInfo, showError]
+    [findPaperFullText, showInfo, showError, t]
   );
 
   const handleUploadPdf = useCallback((sourceId: string) => {
@@ -310,25 +327,26 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
       const documentId = pdfTargetRef.current;
       pdfTargetRef.current = null;
       if (!file || !documentId) return;
-      if (!isPdfFile(file)) return showError("Choose a PDF file.");
-      if (file.size > MAX_PAPER_PDF_BYTES) return showError("That PDF is over 50 MB.");
-      if (!(await hasPdfSignature(file).catch(() => false))) return showError("Choose a PDF file.");
-      const uploadingId = loading("Uploading the PDF…");
+      if (!isPdfFile(file)) return showError(t("sources.paper.choosePdf"));
+      if (file.size > MAX_PAPER_PDF_BYTES) return showError(t("sources.paper.pdfTooLarge"));
+      if (!(await hasPdfSignature(file).catch(() => false)))
+        return showError(t("sources.paper.choosePdf"));
+      const uploadingId = loading(t("sources.paper.uploadingPdf"));
       let notify: () => void;
       try {
         const result = await attachPaperPdf(documentId, file);
         notify = result.ok
-          ? () => showInfo("Reading the PDF you added.")
+          ? () => showInfo(t("sources.paper.readingPdf"))
           : () => showError(result.reason);
       } catch (err) {
-        const message = getUserFacingErrorMessage(err, "Couldn't add the PDF. Try again.");
+        const message = getUserFacingErrorMessage(err, t("sources.paper.attachPdfFailed"));
         notify = () => showError(message);
       } finally {
         dismiss(uploadingId);
       }
       notify();
     },
-    [attachPaperPdf, loading, dismiss, showInfo, showError]
+    [attachPaperPdf, loading, dismiss, showInfo, showError, t]
   );
 
   const handleToggleSource = (sourceId: string) => {
@@ -427,7 +445,9 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
               pdfStorageId={viewingSource?.type === "PDF" ? viewingDocument?.storageId : undefined}
               isLoading={sourceContent.isLoading(viewingSourceId ?? "")}
               error={
-                sourceContent.hasError(viewingSourceId ?? "") ? "Failed to load content" : undefined
+                sourceContent.hasError(viewingSourceId ?? "")
+                  ? t("sources.viewer.loadFailedTitle")
+                  : undefined
               }
               onDiscussTopic={onDiscussTopic}
               focus={viewerFocus?.documentId === viewingSourceId ? viewerFocus : null}

@@ -494,6 +494,7 @@ function PaperAction({
   external?: boolean;
   disabled?: boolean;
 }) {
+  const { t } = useI18n();
   if (href) {
     return (
       <Button variant="ghost" size="xs" asChild>
@@ -501,8 +502,8 @@ function PaperAction({
           href={href}
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
-          title={label === "PDF" ? "View PDF" : label}
-          aria-label={label === "PDF" ? "View PDF" : undefined}
+          title={label === "PDF" ? t("studio.lit.viewPdf") : label}
+          aria-label={label === "PDF" ? t("studio.lit.viewPdf") : undefined}
         >
           {icon}
           {label}

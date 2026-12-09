@@ -5,19 +5,21 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/compon
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { type StepFormProps, useReportBusy } from "./types";
 
 const COPY = {
   website: {
-    label: "Website URLs",
-    // The hint below the field says how to separate URLs, so the placeholder stays an example.
+    labelKey: "sources.add.link.websiteLabel" as const,
     placeholder: "https://example.com\nhttps://another-example.com",
-    hint: "Separate multiple URLs with spaces or new lines.",
+    placeholderKey: null,
+    hintKey: "sources.add.link.websiteHint" as const,
   },
   video: {
-    label: "Video URLs",
-    placeholder: "Paste URL from YouTube, TikTok, Instagram, or X...",
-    hint: "Transcripts are extracted from YouTube, TikTok, Instagram and X. Separate multiple URLs with spaces or new lines.",
+    labelKey: "sources.add.link.videoLabel" as const,
+    placeholder: null,
+    placeholderKey: "sources.add.link.videoPlaceholder" as const,
+    hintKey: "sources.add.link.videoHint" as const,
   },
 } as const;
 
@@ -28,6 +30,7 @@ interface LinkFormProps extends StepFormProps {
 }
 
 export function LinkForm({ kind, onUpload, isUploading, onDone, onBusyChange }: LinkFormProps) {
+  const { t } = useI18n();
   const { error: showError } = useToast();
   const [value, setValue] = useState("");
   const id = useId();
@@ -45,7 +48,7 @@ export function LinkForm({ kind, onUpload, isUploading, onDone, onBusyChange }: 
       .map((url) => url.trim())
       .filter((url) => url.startsWith("http://") || url.startsWith("https://"));
     if (urls.length === 0) {
-      showError("Please enter at least one valid URL (starting with http:// or https://).");
+      showError(t("sources.add.link.invalidUrl"));
       return;
     }
     setSubmitting(true);
@@ -76,28 +79,28 @@ export function LinkForm({ kind, onUpload, isUploading, onDone, onBusyChange }: 
     >
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor={id}>{copy.label}</FieldLabel>
+          <FieldLabel htmlFor={id}>{t(copy.labelKey)}</FieldLabel>
           <Textarea
             id={id}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder={copy.placeholder}
+            placeholder={copy.placeholderKey ? t(copy.placeholderKey) : copy.placeholder}
             disabled={pending}
             autoFocus
             className="h-32 resize-none"
           />
-          <FieldDescription>{copy.hint}</FieldDescription>
+          <FieldDescription>{t(copy.hintKey)}</FieldDescription>
         </Field>
       </FieldGroup>
       <div className="flex justify-end">
         <Button type="submit" disabled={!value.trim() || pending}>
           {pending ? (
             <>
-              <Spinner aria-hidden /> Adding...
+              <Spinner aria-hidden /> {t("sources.add.adding")}
             </>
           ) : (
-            "Add Sources"
+            t("sources.add.addSourcesCta")
           )}
         </Button>
       </div>

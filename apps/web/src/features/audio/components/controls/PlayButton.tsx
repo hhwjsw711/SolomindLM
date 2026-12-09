@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import { Pause, Play } from "lucide-react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 
 const playVariants = cva(
@@ -32,12 +33,13 @@ export function PlayButton({
   size = "default",
   keyShortcuts,
 }: PlayButtonProps) {
+  const { t } = useI18n();
   const iconSize = size === "sm" ? "size-4" : "size-5";
 
   return (
     <button
       type="button"
-      aria-label={isPlaying ? "Pause" : "Play"}
+      aria-label={isPlaying ? t("audio.pause") : t("audio.play")}
       aria-keyshortcuts={keyShortcuts}
       disabled={disabled}
       onClick={onToggle}

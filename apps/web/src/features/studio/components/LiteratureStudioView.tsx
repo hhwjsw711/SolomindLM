@@ -146,7 +146,7 @@ function LiteratureReportStudioShell({
   onOpenSavedReport?: (reportId: Id<"reports">) => void;
   readOnly: boolean;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const detail = useLiteratureReportDetail(reportId);
   const saveAsStudioReport = useSaveLiteratureReportAsStudioReport();
   const { success: toastSuccess, error: toastError } = useToast();
@@ -174,7 +174,10 @@ function LiteratureReportStudioShell({
             sections: detail.report.sections,
             citationIds: detail.report.citationIds,
           }}
-          toolbarLabel={literatureReportToolbarLabel(detail.report.literatureReviewSessionId)}
+          toolbarLabel={literatureReportToolbarLabel(
+            detail.report.literatureReviewSessionId,
+            locale
+          )}
           citations={detail.citations}
           workflowProvenance={detail.workflowProvenance}
           onBack={onClose}

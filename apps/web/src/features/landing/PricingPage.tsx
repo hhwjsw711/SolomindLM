@@ -1,3 +1,4 @@
+import { formatUsd, PRO_PRICE_USD, PRO_YEARLY_PER_MONTH_USD } from "@/features/billing/planPricing";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { SEOMeta } from "@/shared/seo/SEOMeta";
 import { ContentFaq } from "./components/content/ContentFaq";
@@ -25,8 +26,15 @@ export function PricingPage() {
       <SEOMeta
         pagePath={PRICING_PAGE.path}
         title={locale === "en" ? PRICING_PAGE.title : t("landing.pricingPage.seoTitle")}
-        description={PRICING_PAGE.description}
-        keywords={PRICING_PAGE.keywords}
+        description={
+          locale === "en"
+            ? PRICING_PAGE.description
+            : t("landing.pricingPage.seoDescription", {
+                yearly: formatUsd(PRO_YEARLY_PER_MONTH_USD),
+                monthly: formatUsd(PRO_PRICE_USD.monthly),
+              })
+        }
+        keywords={locale === "en" ? PRICING_PAGE.keywords : t("landing.pricingPage.seoKeywords")}
       />
       <MarketingPage closing={closing}>
         {(openSignup) => (

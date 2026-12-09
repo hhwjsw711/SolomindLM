@@ -46,7 +46,8 @@ const hoursUntil = (ms: number) => Math.max(1, Math.ceil(ms / 3_600_000));
 
 function statusForResult(
   result: Exclude<GenerateFreeDeckResult, { kind: "ok" }>,
-  t: ReturnType<typeof useI18n>["t"]
+  t: ReturnType<typeof useI18n>["t"],
+  locale: ReturnType<typeof useI18n>["locale"]
 ): Status {
   switch (result.kind) {
     case "captcha":
@@ -72,7 +73,7 @@ function statusForResult(
             signup: true,
           };
     case "invalid":
-      return { kind: "error", ...invalidTextMessage(result.error) };
+      return { kind: "error", ...invalidTextMessage(result.error, locale) };
     default:
       return {
         kind: "error",
@@ -143,7 +144,7 @@ export default function PdfToFlashcardsPage() {
     if (result?.kind === "ok") {
       setStatus({ kind: "done", deck: result.deck, sourceText: text });
     } else {
-      setStatus(statusForResult(result ?? { kind: "captcha" }, t));
+      setStatus(statusForResult(result ?? { kind: "captcha" }, t, locale));
     }
   };
 

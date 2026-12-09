@@ -1,4 +1,6 @@
 import type React from "react";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { type PromptFormat, PromptFormatPicker } from "./customize/PromptFormatPicker";
 import { StudioCustomizeDialog } from "./customize/StudioCustomizeDialog";
@@ -169,31 +171,43 @@ export const CustomizeReportModal: React.FC<CustomizeReportModalProps> = ({
   embedded = false,
   theme,
   preview = false,
-}) => (
-  <StudioCustomizeDialog
-    open={isOpen}
-    onClose={onClose}
-    embedded={embedded}
-    theme={theme}
-    preview={preview}
-    wide
-  >
-    <PromptFormatPicker
-      kind="report"
-      title="Create report"
-      description="Pick a format, or write your own instructions."
-      studioTool="report"
-      formats={ALL_FORMATS}
-      customFormat={CUSTOM_FORMAT}
-      onPick={(format) => onSelectFormat(format.id)}
-      onGenerate={(formatId, prompt) => onSelectFormat(formatId, prompt)}
-      promptLabel="Describe the report you want to create"
-      promptPlaceholder="Tell Better Memory how to structure and write your report..."
-      generateLabel="Generate Report"
-      columns={4}
-    />
-  </StudioCustomizeDialog>
-);
+}) => {
+  const { t } = useI18n();
+  const localizeFormat = (format: PromptFormat<string>): PromptFormat<string> => ({
+    ...format,
+    title: t(`studio.customize.report.format.${format.id}.title` as TranslationKey),
+    description: t(`studio.customize.report.format.${format.id}.desc` as TranslationKey),
+  });
+  const localizedCustom = localizeFormat(CUSTOM_FORMAT);
+  const localizedFormats = ALL_FORMATS.map((f) =>
+    f.id === CUSTOM_FORMAT.id ? localizedCustom : localizeFormat(f)
+  );
+  return (
+    <StudioCustomizeDialog
+      open={isOpen}
+      onClose={onClose}
+      embedded={embedded}
+      theme={theme}
+      preview={preview}
+      wide
+    >
+      <PromptFormatPicker
+        kind="report"
+        title={t("studio.customize.report.title")}
+        description={t("studio.customize.report.desc")}
+        studioTool="report"
+        formats={localizedFormats}
+        customFormat={localizedCustom}
+        onPick={(format) => onSelectFormat(format.id)}
+        onGenerate={(formatId, prompt) => onSelectFormat(formatId, prompt)}
+        promptLabel={t("studio.customize.report.prompt")}
+        promptPlaceholder={t("studio.customize.report.placeholder")}
+        generateLabel={t("studio.customize.report.cta")}
+        columns={4}
+      />
+    </StudioCustomizeDialog>
+  );
+};
 
 interface CustomizeReportModalProps {
   isOpen: boolean;

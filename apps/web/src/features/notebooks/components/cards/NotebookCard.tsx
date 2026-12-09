@@ -1,6 +1,7 @@
 import { EyeOff, FolderOpen, Globe, Settings2, Star, Trash2, Users } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card } from "@/shared/components/ui/card";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { COVER_ICON_CLASS, coverFillClass } from "@/shared/notebook/coverColor";
 import { notebookIcon } from "@/shared/notebook/notebookIcons";
 import type { NotebookItem } from "@/shared/types/index";
@@ -30,25 +31,30 @@ function useNotebookActions({
   onDeleteNotebook,
   adminActions,
 }: NotebookCardProps) {
+  const { t } = useI18n();
   const { confirm, ConfirmDialogComponent } = useConfirmDialog();
 
   const moderation: CardAction[] = [];
   if (adminActions)
     moderation.push(
       {
-        label: notebook.isFeatured ? "Unfeature" : "Feature",
+        label: notebook.isFeatured ? t("notebooks.card.unfeature") : t("notebooks.card.feature"),
         icon: Star,
         onSelect: adminActions.onToggleFeatured,
       },
       {
-        label: "Unpublish",
+        label: t("notebooks.card.unpublish"),
         icon: EyeOff,
         destructive: true,
         onSelect: async () => {
           const ok = await confirm(
-            "Unpublish notebook",
-            `Remove "${notebook.title}" from the Public tab? The owner can publish it again.`,
-            { confirmText: "Unpublish", cancelText: "Cancel", variant: "danger" }
+            t("notebooks.card.unpublishTitle"),
+            t("notebooks.card.unpublishMessage", { title: notebook.title }),
+            {
+              confirmText: t("notebooks.card.unpublish"),
+              cancelText: t("common.cancel"),
+              variant: "danger",
+            }
           );
           if (ok) adminActions.onUnpublish();
         },
@@ -57,19 +63,27 @@ function useNotebookActions({
 
   const actions: CardAction[] = [];
   if (onOpenCustomize)
-    actions.push({ label: "Customize", icon: Settings2, onSelect: onOpenCustomize });
+    actions.push({
+      label: t("notebooks.card.customize"),
+      icon: Settings2,
+      onSelect: onOpenCustomize,
+    });
   if (onOpenMoveToFolder)
-    actions.push({ label: "Move to folder", icon: FolderOpen, onSelect: onOpenMoveToFolder });
+    actions.push({
+      label: t("notebooks.card.moveToFolder"),
+      icon: FolderOpen,
+      onSelect: onOpenMoveToFolder,
+    });
   if (onDeleteNotebook)
     actions.push({
-      label: "Delete",
+      label: t("common.delete"),
       icon: Trash2,
       destructive: true,
       onSelect: async () => {
         const ok = await confirm(
-          "Delete Notebook",
-          `Are you sure you want to delete "${notebook.title}"? This action cannot be undone.`,
-          { confirmText: "Delete", cancelText: "Cancel", variant: "danger" }
+          t("notebooks.card.deleteTitle"),
+          t("notebooks.card.deleteMessage", { title: notebook.title }),
+          { confirmText: t("common.delete"), cancelText: t("common.cancel"), variant: "danger" }
         );
         if (ok) onDeleteNotebook(notebook.id);
       },
@@ -78,26 +92,27 @@ function useNotebookActions({
 }
 
 function StatusBadge({ props }: { props: NotebookCardProps }) {
+  const { t } = useI18n();
   const { notebook } = props;
   if (props.variant === "public" && notebook.isFeatured)
     return (
       <Badge variant="secondary" className="shrink-0">
         <Star aria-hidden />
-        Featured
+        {t("notebooks.card.featured")}
       </Badge>
     );
   if (notebook.isSharedNotebook)
     return (
       <Badge variant="secondary" className="shrink-0">
         <Users aria-hidden />
-        Shared
+        {t("notebooks.card.shared")}
       </Badge>
     );
   if (props.variant !== "public" && notebook.isPublic)
     return (
       <Badge variant="secondary" className="shrink-0">
         <Globe aria-hidden />
-        Public
+        {t("notebooks.card.public")}
       </Badge>
     );
   return null;
@@ -107,31 +122,36 @@ function StatusBadge({ props }: { props: NotebookCardProps }) {
 function cardMenu(
   props: NotebookCardProps,
   actions: CardAction[],
-  moderation: CardAction[]
+  moderation: CardAction[],
+  labels: { moderation: string; notebook: string }
 ): { label: string; actions: CardAction[] } | null {
-  if (moderation.length > 0) return { label: "Moderation actions", actions: moderation };
+  if (moderation.length > 0) return { label: labels.moderation, actions: moderation };
   if (props.variant === "public" || props.notebook.isSharedNotebook || actions.length === 0)
     return null;
-  return { label: "Notebook actions", actions };
+  return { label: labels.notebook, actions };
 }
 
 export function NotebookCard(props: NotebookCardProps) {
+  const { locale, t } = useI18n();
   const { notebook, viewMode, onSelectNotebook } = props;
   const { actions: ownerActions, moderation, ConfirmDialogComponent } = useNotebookActions(props);
   const actions = props.variant === "public" ? [] : ownerActions;
-  const menu = cardMenu(props, actions, moderation);
+  const menu = cardMenu(props, actions, moderation, {
+    moderation: t("notebooks.card.moderationAria"),
+    notebook: t("notebooks.card.actionsAria"),
+  });
   const Icon = notebookIcon(notebook.icon);
   const fill = coverFillClass(notebook.coverColor);
   // Public cards: author and created date; public listings don't count sources.
   const meta =
     props.variant === "public"
       ? [
-          notebook.ownerName && `by ${notebook.ownerName}`,
-          notebookMeta({ created_at: notebook.created_at }),
+          notebook.ownerName && t("notebooks.card.byAuthor", { owner: notebook.ownerName }),
+          notebookMeta({ created_at: notebook.created_at }, undefined, locale),
         ]
           .filter(Boolean)
           .join(" · ")
-      : notebookMeta(notebook);
+      : notebookMeta(notebook, undefined, locale);
   const open = () => onSelectNotebook(notebook);
 
   if (viewMode === "list") {

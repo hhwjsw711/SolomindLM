@@ -38,12 +38,12 @@ export function DiscoveryResultItem({
   onToggle,
   onAdd,
 }: DiscoveryResultItemProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const checkboxId = useId();
   const hostname = getHostname(result.url).replace(/^www\./, "");
   const title = result.title || hostname;
   const byline = formatAcademicByline(result);
-  const access = accessInfo(result);
+  const access = accessInfo(result, locale);
   const showSnippet = isSnippetMeaningful(result.title, result.snippet);
   const citations = result.metadata.citationCount;
 

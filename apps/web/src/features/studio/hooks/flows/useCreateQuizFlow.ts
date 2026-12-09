@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Note, QuizNote } from "@/shared/types/index";
 import type { QuizConfig } from "../../components/CustomizeQuizModal";
 import { useCreateQuiz } from "../../services/quizzesApi";
@@ -13,6 +14,7 @@ const QUIZ_COUNT_MAP = { fewer: 10, standard: 20, more: 30 };
 export function useCreateQuizFlow(ctx: CreateFlowContext) {
   const createQuiz = useCreateQuiz();
   const catchGenerationError = useStudioGenerationCatch();
+  const { locale, t } = useI18n();
   const { error: showErrorToast } = useToast();
 
   return useCallback(
@@ -20,29 +22,32 @@ export function useCreateQuizFlow(ctx: CreateFlowContext) {
       const selectedDocumentIds = ctx.sources.filter((s) => s.selected).map((s) => s.id);
       if (selectedDocumentIds.length === 0) {
         if (ctx.confirm) {
-          await ctx.confirm(
-            "No Sources Selected",
-            "Please select at least one source to generate a quiz",
-            { variant: "warning" }
-          );
+          await ctx.confirm(t("studio.flow.noSourcesTitle"), t("studio.flow.noSources.quiz"), {
+            variant: "warning",
+          });
         }
         return;
       }
-      const blocker = getStudioGenerationBlocker(ctx);
+      const blocker = getStudioGenerationBlocker(ctx, locale);
       if (blocker) {
         showErrorToast(blocker);
         return;
       }
-      if (!(await confirmStudioContextBudget(ctx))) {
+      if (!(await confirmStudioContextBudget(ctx, locale))) {
         return;
       }
 
       const questionCount = QUIZ_COUNT_MAP[config.count];
       const placeholderId = Math.random().toString(36).slice(2, 11);
+      const quizLabel = t("studio.tool.quiz");
+      const preview = t("studio.flow.placeholder.questionsPreview", {
+        count: questionCount,
+        meta: config.difficulty,
+      });
       const newNote: Note = {
         id: placeholderId,
-        title: "Quiz",
-        preview: `${questionCount} Questions • ${config.difficulty}`,
+        title: quizLabel,
+        preview,
         type: "quiz",
         questions: [],
         status: "generating",
@@ -64,8 +69,8 @@ export function useCreateQuizFlow(ctx: CreateFlowContext) {
         const apiNote = (resQuiz as { note?: { _id: string; title: string; status: string } }).note;
         const initialNote: QuizNote = {
           id: quizId,
-          title: apiNote?.title ?? "Quiz",
-          preview: `${questionCount} Questions • ${config.difficulty}`,
+          title: apiNote?.title ?? quizLabel,
+          preview,
           type: "quiz",
           questions: [],
           status: (apiNote?.status ?? resQuiz.status) as QuizNote["status"],
@@ -79,11 +84,11 @@ export function useCreateQuizFlow(ctx: CreateFlowContext) {
         await catchGenerationError(error, {
           placeholderId,
           onDeleteNote: ctx.onDeleteNote,
-          toastMessage: "Couldn't start the quiz. Please try again.",
+          toastMessage: t("studio.flow.startFailed.quiz"),
           devLabel: "Failed to create quiz",
         });
       }
     },
-    [ctx, createQuiz, catchGenerationError, showErrorToast]
+    [ctx, createQuiz, catchGenerationError, showErrorToast, locale, t]
   );
 }

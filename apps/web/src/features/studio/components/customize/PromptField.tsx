@@ -3,6 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import type { StudioTool } from "../../services/promptsApi";
 import { SaveAsPromptModal } from "../SaveAsPromptModal";
@@ -39,6 +40,7 @@ export function PromptField({
   autoFocus = false,
   describedBy,
 }: PromptFieldProps) {
+  const { t } = useI18n();
   const id = useId();
   const descriptionId = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -76,7 +78,7 @@ export function PromptField({
             trigger={
               <Button variant="ghost" size="sm" disabled={!value.trim()}>
                 <Bookmark data-icon="inline-start" />
-                Save as reusable prompt
+                {t("studio.prompts.saveReusable")}
               </Button>
             }
           />

@@ -88,12 +88,14 @@ type MessageListContext = { hasOlderMessages: boolean };
  * Shown at the top while older pages remain or are loading (kept through the load so the list
  * doesn't shift); reaching it loads the next page.
  */
-const MessageListHeader = ({ context }: { context?: MessageListContext }) =>
-  context?.hasOlderMessages ? (
+const MessageListHeader = ({ context }: { context?: MessageListContext }) => {
+  const { t } = useI18n();
+  return context?.hasOlderMessages ? (
     <div className="flex justify-center py-3 text-muted-foreground">
-      <Spinner aria-label="Loading earlier messages" />
+      <Spinner aria-label={t("chat.loadingEarlier")} />
     </div>
   ) : null;
+};
 const MESSAGE_LIST_COMPONENTS = { Footer: MessageListFooter, Header: MessageListHeader };
 
 /** Virtuoso's index of the first message; it only ever decreases as older pages are prepended. */
@@ -212,6 +214,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
     useState<Id<"literatureReviewSessions"> | null>(null);
   const [chatAcademicFilters, setChatAcademicFilters] =
     useSessionStorage<DiscoveryAcademicFilterState>("chat-academic-filters", {});
+  const { t } = useI18n();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [isCreatingConversation, setIsCreatingConversation] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
@@ -300,7 +303,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
   const handleAddExternalSources = useCallback(
     async (selectedSources: ExternalSource[]) => {
       if (!notebookId) {
-        toastError("Couldn't add sources. Please try again.");
+        toastError(t("chat.toast.addSourcesFailed"));
         return;
       }
       setIsAddingExternalSources(true);
@@ -316,12 +319,18 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         });
         // The mutation skips URLs already in the notebook, so ids can be shorter than the input.
         const n = ids.length;
-        success(n === 0 ? "Already in this notebook" : `Added ${n} source${n === 1 ? "" : "s"}`);
+        success(
+          n === 0
+            ? t("chat.toast.alreadyInNotebook")
+            : n === 1
+              ? t("chat.toast.addedSourcesOne")
+              : t("chat.toast.addedSourcesMany", { count: n })
+        );
         setIsExternalSourcesOpen(false);
       } catch (e) {
         console.error("Failed to add external sources:", e);
         toastError(
-          getUserFacingErrorMessage(e, "Couldn't add sources. Please try again.", {
+          getUserFacingErrorMessage(e, t("chat.toast.addSourcesFailed"), {
             fallbackOnRawError: true,
           })
         );
@@ -329,7 +338,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         setIsAddingExternalSources(false);
       }
     },
-    [notebookId, addExternalSourcesMutation, success, toastError]
+    [notebookId, addExternalSourcesMutation, success, toastError, t]
   );
   const { startLiteratureReview, isStarting: isStartingLiteratureReview } =
     useStartLiteratureReview();
@@ -349,7 +358,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         });
         if (!response.ok) {
           if (response.status === 404) {
-            toastError("Research is starting. Please retry in a moment.");
+            toastError(t("chat.toast.researchStarting"));
             return;
           }
           const data = (await response.json().catch(() => null)) as { error?: string } | null;
@@ -358,10 +367,10 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         await consumeResearchExecuteStream(response);
       } catch (err) {
         console.error("[ResearchPlan] Approve failed:", err);
-        toastError(getUserFacingErrorMessage(err, "Failed to start research execution"));
+        toastError(getUserFacingErrorMessage(err, t("chat.toast.researchStartFailed")));
       }
     },
-    [approvePlanMutation, authToken, consumeResearchExecuteStream, toastError]
+    [approvePlanMutation, authToken, consumeResearchExecuteStream, toastError, t]
   );
 
   const handleRejectResearchPlan = useCallback(
@@ -371,13 +380,13 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
       } catch (err) {
         console.error("[ResearchPlan] Reject failed:", err);
         toastError(
-          getUserFacingErrorMessage(err, "Couldn't cancel the research plan. Please try again.", {
+          getUserFacingErrorMessage(err, t("chat.toast.researchCancelFailed"), {
             fallbackOnRawError: true,
           })
         );
       }
     },
-    [rejectPlanMutation, toastError]
+    [rejectPlanMutation, toastError, t]
   );
 
   const chatInputDisabled = isSending || isLoading || remoteGenerationBlocksSend;
@@ -396,27 +405,27 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
 
   const handleExportChat = () => {
     if (messages.length === 0) {
-      toastError("No messages to export");
+      toastError(t("chat.toast.noMessagesExport"));
       return;
     }
     exportAsMarkdown(messages, notebookTitle);
-    success("Chat exported successfully");
+    success(t("chat.toast.exported"));
   };
 
   const handleSaveToNote = async () => {
     if (messages.length === 0) {
-      toastError("No messages to save");
+      toastError(t("chat.toast.noMessagesSave"));
       return;
     }
     if (!notebookId) {
-      toastError("No notebook selected");
+      toastError(t("chat.voice.noNotebook"));
       return;
     }
 
     const placeholderNote: Note = {
       id: `pending-save-${Date.now()}`,
-      title: "Saved chat",
-      preview: "Note · Saved Chat",
+      title: t("chat.toast.savedChatTitle"),
+      preview: t("chat.toast.savedChatPreview"),
       type: "note",
       noteType: "chat",
       status: "generating",
@@ -453,12 +462,12 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
       try {
         await updateNotebook(notebookId, { chatSettings: settings });
         if (!opts?.silentSuccess) {
-          success("Chat settings saved");
+          success(t("chat.toast.settingsSaved"));
         }
         setIsConfigModalOpen(false);
       } catch (e) {
         toastError(
-          getUserFacingErrorMessage(e, "Failed to save chat settings", {
+          getUserFacingErrorMessage(e, t("chat.toast.settingsSaveFailed"), {
             fallbackOnRawError: true,
           })
         );
@@ -466,7 +475,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         setIsSavingConfig(false);
       }
     },
-    [notebookId, updateNotebook, success, toastError]
+    [notebookId, updateNotebook, success, toastError, t]
   );
 
   // --- Citation popover ---
@@ -519,18 +528,20 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
             ],
           });
           // The mutation skips URLs already in the notebook.
-          success(ids.length === 0 ? "Already in this notebook" : "Added to notebook");
+          success(
+            ids.length === 0 ? t("chat.toast.alreadyInNotebook") : t("chat.toast.addedToNotebook")
+          );
         } catch (e) {
           console.error("Failed to add external source:", e);
           toastError(
-            getUserFacingErrorMessage(e, "Couldn't add this source. Please try again.", {
+            getUserFacingErrorMessage(e, t("chat.toast.addSourceFailed"), {
               fallbackOnRawError: true,
             })
           );
         }
       };
     },
-    [notebookId, readOnly, addExternalSourcesMutation, success, toastError]
+    [notebookId, readOnly, addExternalSourcesMutation, success, toastError, t]
   );
 
   const isReferenceAbstractOnly = useCallback(
@@ -576,13 +587,11 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         onSelectConversation?.(id);
         setHistoryOpen(false);
       } else {
-        toastError(
-          "Could not start a new chat. Wait for the notebook to finish loading, then try again."
-        );
+        toastError(t("chat.toast.newChatNotReady"));
       }
     } catch (err) {
       toastError(
-        getUserFacingErrorMessage(err, "Failed to create conversation", {
+        getUserFacingErrorMessage(err, t("chat.toast.createConversationFailed"), {
           fallbackOnRawError: true,
         })
       );
@@ -596,6 +605,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
     toastError,
     closeCitation,
     setComposerMode,
+    t,
   ]);
 
   // --- Message handlers ---
@@ -610,10 +620,10 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
         // Only clear this copy; a newer copy of another message keeps its "Copied" state.
         setTimeout(() => setCopiedMessageId((id) => (id === message.id ? null : id)), 2000);
       } catch {
-        toastError("Couldn't copy message");
+        toastError(t("chat.toast.copyMessageFailed"));
       }
     },
-    [toastError]
+    [toastError, t]
   );
 
   const validateNotebookSourcesForSend = useCallback(() => {
@@ -622,11 +632,11 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
     const completed = sources?.filter((s) => s.status === "completed") ?? [];
     const selectedCompleted = completed.filter((s) => s.selected);
     if (selectedCompleted.length === 0) {
-      toastError("Please select at least one source before asking a question");
+      toastError(t("chat.toast.selectSourceBeforeAsk"));
       return false;
     }
     return true;
-  }, [composerMode, channelsForChatSend, sources, toastError]);
+  }, [composerMode, channelsForChatSend, sources, toastError, t]);
 
   const handleComposerModeChange = useCallback(
     (next: ChatComposerMode) => {
@@ -692,7 +702,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
           return;
         }
         toastError(
-          getUserFacingErrorMessage(err, "Failed to start literature review. Please try again.", {
+          getUserFacingErrorMessage(err, t("chat.toast.litReviewStartFailed"), {
             fallbackOnRawError: true,
           })
         );
@@ -722,6 +732,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
     messages.length,
     onCreateConversation,
     onSelectConversation,
+    t,
   ]);
 
   const handleSendChip = useCallback(
@@ -785,7 +796,6 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
   const isInputDisabled =
     chatInputDisabled || isLiteratureReviewActive || isStartingLiteratureReview;
 
-  const { t } = useI18n();
   const newChatLabel = isCreatingConversation
     ? t("chat.creating")
     : messages.length === 0

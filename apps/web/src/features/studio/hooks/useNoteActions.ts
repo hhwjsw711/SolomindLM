@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { isFlashcardNote, isReportNote, isUserNote, Note } from "@/shared/types/index";
 import { downloadBlob } from "@/shared/utils/downloadFile";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
@@ -54,6 +55,7 @@ export const useNoteActions = ({
   onDeleteNote,
   confirm,
 }: UseNoteActionsProps): UseNoteActionsResult => {
+  const { t } = useI18n();
   const { error: toastError } = useToast();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -126,16 +128,22 @@ export const useNoteActions = ({
   }, [activeNote]);
 
   // Get user note body as plain text (content or messages formatted)
-  const getUserNoteBody = useCallback((note: Note): string => {
-    if (!isUserNote(note)) return "";
-    if (note.content && note.content.trim()) return note.content;
-    if (note.messages && note.messages.length > 0) {
-      return note.messages
-        .map((m) => `${m.role === "user" ? "You" : "Assistant"}: ${m.content}`)
-        .join("\n\n");
-    }
-    return "";
-  }, []);
+  const getUserNoteBody = useCallback(
+    (note: Note): string => {
+      if (!isUserNote(note)) return "";
+      if (note.content && note.content.trim()) return note.content;
+      if (note.messages && note.messages.length > 0) {
+        return note.messages
+          .map(
+            (m) =>
+              `${m.role === "user" ? t("studio.note.roleYou") : t("studio.note.roleAssistant")}: ${m.content}`
+          )
+          .join("\n\n");
+      }
+      return "";
+    },
+    [t]
+  );
 
   // Copy user note to clipboard
   const handleCopyUserNote = useCallback(async () => {
@@ -163,15 +171,15 @@ export const useNoteActions = ({
   const handleDeleteNote = useCallback(
     async (note: Note) => {
       const confirmed = await confirm(
-        "Delete Note",
-        `Are you sure you want to delete "${note.title}"? This action cannot be undone.`,
-        { confirmText: "Delete", cancelText: "Cancel", variant: "danger" }
+        t("studio.note.deleteTitle"),
+        t("studio.note.deleteMessage", { title: note.title }),
+        { confirmText: t("common.delete"), cancelText: t("common.cancel"), variant: "danger" }
       );
       if (confirmed) {
         onDeleteNote(note.id);
       }
     },
-    [confirm, onDeleteNote]
+    [confirm, onDeleteNote, t]
   );
 
   // Export flashcards as CSV
@@ -183,13 +191,11 @@ export const useNoteActions = ({
       await exportFlashcardsCSV(activeNote.id, activeNote.title, activeNote.flashcards);
     } catch (error) {
       console.error("Failed to export flashcards:", error);
-      toastError(
-        getUserFacingErrorMessage(error, "Failed to export flashcards. Please try again.")
-      );
+      toastError(getUserFacingErrorMessage(error, t("studio.note.exportFlashcardsFailed")));
     } finally {
       setIsExporting(false);
     }
-  }, [activeNote, toastError]);
+  }, [activeNote, toastError, t]);
 
   return {
     editingId,

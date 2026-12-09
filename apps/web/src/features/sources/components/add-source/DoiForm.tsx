@@ -18,6 +18,7 @@ import {
   InputGroupInput,
 } from "@/shared/components/ui/input-group";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useResolveDoi, useUpload } from "../../services/documentsApi";
 import { type StepFormProps, useReportBusy } from "./types";
@@ -40,6 +41,7 @@ interface DoiFormProps extends StepFormProps {
 }
 
 export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
+  const { t } = useI18n();
   const [doi, setDoi] = useState("");
   const [isResolving, setIsResolving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -62,14 +64,14 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
       if (result) {
         setPreview(result);
       } else {
-        setError("Could not resolve DOI. Please check the DOI and try again.");
+        setError(t("sources.add.doi.notFound"));
       }
     } catch (err) {
-      setError(getUserFacingErrorMessage(err, "Failed to resolve DOI. Try again."));
+      setError(getUserFacingErrorMessage(err, t("sources.add.doi.resolveFailed")));
     } finally {
       setIsResolving(false);
     }
-  }, [doi, resolveDoi]);
+  }, [doi, resolveDoi, t]);
 
   const handleAddToNotebook = useCallback(async () => {
     if (!preview) return;
@@ -86,11 +88,11 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
       });
       onDone();
     } catch (err) {
-      setError(getUserFacingErrorMessage(err, "Failed to add paper"));
+      setError(getUserFacingErrorMessage(err, t("sources.add.addPaperFailed")));
     } finally {
       setIsUploading(false);
     }
-  }, [preview, doi, notebookId, upload, onDone]);
+  }, [preview, doi, notebookId, upload, onDone, t]);
 
   const meta = [preview?.venue, preview?.publicationYear, preview?.doi && `DOI ${preview.doi}`]
     .filter(Boolean)
@@ -99,7 +101,7 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
   return (
     <div className="flex flex-col gap-6">
       <Field>
-        <FieldLabel htmlFor={id}>DOI or arXiv ID</FieldLabel>
+        <FieldLabel htmlFor={id}>{t("sources.add.doi.label")}</FieldLabel>
         <InputGroup>
           <InputGroupInput
             id={id}
@@ -117,7 +119,7 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
                 void handleResolve();
               }
             }}
-            placeholder="e.g., 10.1038/s41586-020-2649-2 or 2005.11401"
+            placeholder={t("sources.add.doi.placeholder")}
             autoFocus
             disabled={isResolving || isUploading}
           />
@@ -126,7 +128,7 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
               onClick={() => void handleResolve()}
               disabled={!doi.trim() || isResolving || isUploading}
             >
-              {isResolving ? <Spinner aria-hidden /> : <Search />} Resolve
+              {isResolving ? <Spinner aria-hidden /> : <Search />} {t("sources.add.doi.resolve")}
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
@@ -140,7 +142,7 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
       {preview && (
         <Card>
           <CardHeader>
-            <CardTitle>{preview.title || "Untitled Paper"}</CardTitle>
+            <CardTitle>{preview.title || t("sources.add.doi.untitledPaper")}</CardTitle>
             {preview.authors.length > 0 && (
               <CardDescription>{preview.authors.join(", ")}</CardDescription>
             )}
@@ -162,10 +164,10 @@ export function DoiForm({ notebookId, onDone, onBusyChange }: DoiFormProps) {
           <Button onClick={() => void handleAddToNotebook()} disabled={isUploading}>
             {isUploading ? (
               <>
-                <Spinner aria-hidden /> Adding...
+                <Spinner aria-hidden /> {t("sources.add.adding")}
               </>
             ) : (
-              "Add to notebook"
+              t("sources.add.addToNotebook")
             )}
           </Button>
         </div>

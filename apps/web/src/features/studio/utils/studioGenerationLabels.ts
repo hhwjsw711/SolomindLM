@@ -1,3 +1,5 @@
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 import type { Note, StudioGenerationMetadata } from "@/shared/types/index";
 
 /**
@@ -32,10 +34,13 @@ export interface StudioGeneratingListLines {
 /**
  * Copy for the Studio saved-note row while `status === 'generating'`.
  */
-export function getStudioGeneratingListLines(note: Note): StudioGeneratingListLines {
+export function getStudioGeneratingListLines(
+  note: Note,
+  locale: UiLocale = "en"
+): StudioGeneratingListLines {
   const meta = "metadata" in note ? note.metadata : undefined;
   const gen = pickStudioGenerationFields(meta);
-  const primary = gen.currentStep?.trim() || "Starting…";
+  const primary = gen.currentStep?.trim() || translate(locale, "studio.gen.starting");
   const progressPercent =
     typeof gen.progress === "number" && gen.progress >= 0 && gen.progress <= 100
       ? Math.round(gen.progress)

@@ -1,4 +1,7 @@
 /** A box count: a whole number, or null while the field is blank. */
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
+
 export type Count = number | null;
 
 export type ExclusionReason = { id: string; label: string; count: Count };
@@ -142,18 +145,31 @@ type PrismaWarningField =
 
 export type PrismaWarning = { field: PrismaWarningField; message: string };
 
-function assessedMismatch(sought: Count, notRetrieved: Count, assessed: Count): string | null {
+function assessedMismatch(
+  sought: Count,
+  notRetrieved: Count,
+  assessed: Count,
+  locale: UiLocale
+): string | null {
   if (sought === null || assessed === null) return null;
   const expected = sought - (notRetrieved ?? 0);
   if (expected === assessed) return null;
-  return `Sought ${sought} − not retrieved ${notRetrieved ?? 0} = ${expected}, but reports assessed is ${assessed}.`;
+  return translate(locale, "tools.prisma.warn.assessedMismatch", {
+    sought,
+    notRetrieved: notRetrieved ?? 0,
+    expected,
+    assessed,
+  });
 }
 
 /**
  * Arithmetic checks within one unit (records, or reports). They only warn: the diagram always draws
  * what was typed. Blank parts of a sum count as 0; a check runs once both sides have a number.
  */
-export function checkPrismaCounts(state: PrismaFlowState): PrismaWarning[] {
+export function checkPrismaCounts(
+  state: PrismaFlowState,
+  locale: UiLocale = "en"
+): PrismaWarning[] {
   const { main, other, otherMethods } = state;
   const warnings: PrismaWarning[] = [];
 
@@ -166,21 +182,28 @@ export function checkPrismaCounts(state: PrismaFlowState): PrismaWarning[] {
   ) {
     warnings.push({
       field: "recordsScreened",
-      message: `Identified ${identified} − removed ${removed} = ${identified - removed}, but records screened is ${main.recordsScreened}.`,
+      message: translate(locale, "tools.prisma.warn.recordsScreened", {
+        identified,
+        removed,
+        expected: identified - removed,
+        screened: main.recordsScreened,
+      }),
     });
   }
 
   const mainAssessed = assessedMismatch(
     main.reportsSought,
     main.reportsNotRetrieved,
-    main.reportsAssessed
+    main.reportsAssessed,
+    locale
   );
   if (mainAssessed) warnings.push({ field: "reportsAssessed", message: mainAssessed });
   if (otherMethods) {
     const otherAssessed = assessedMismatch(
       other.reportsSought,
       other.reportsNotRetrieved,
-      other.reportsAssessed
+      other.reportsAssessed,
+      locale
     );
     if (otherAssessed) warnings.push({ field: "otherReportsAssessed", message: otherAssessed });
   }
@@ -197,7 +220,12 @@ export function checkPrismaCounts(state: PrismaFlowState): PrismaWarning[] {
   ) {
     warnings.push({
       field: "reportsIncluded",
-      message: `Assessed ${assessed} − excluded ${excluded} = ${assessed - excluded}, but reports of included studies is ${main.reportsIncluded}.`,
+      message: translate(locale, "tools.prisma.warn.reportsIncluded", {
+        assessed,
+        excluded,
+        expected: assessed - excluded,
+        included: main.reportsIncluded,
+      }),
     });
   }
 

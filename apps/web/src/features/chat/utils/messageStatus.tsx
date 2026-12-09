@@ -1,6 +1,8 @@
 import { Brain, Check, FileText, ListOrdered, PenLine, Search, Sparkles } from "lucide-react";
 import React from "react";
 import { Spinner } from "@/shared/components/ui/spinner";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 
 export function getStatusIcon(status?: string): React.ReactNode {
   switch (status) {
@@ -29,28 +31,28 @@ export function getStatusIcon(status?: string): React.ReactNode {
   }
 }
 
-export function getStatusMessage(status?: string): string | null {
+export function getStatusMessage(status?: string, locale: UiLocale = "en"): string | null {
   switch (status) {
     case "searching":
-      return "Searching sources";
+      return translate(locale, "chat.status.searching");
     case "reading":
-      return "Reading sources";
+      return translate(locale, "chat.status.reading");
     case "planning":
-      return "Planning";
+      return translate(locale, "chat.status.planning");
     case "thinking":
-      return "Thinking";
+      return translate(locale, "chat.status.thinking");
     case "generating":
-      return "Generating response";
+      return translate(locale, "chat.status.generating");
     case "writing":
-      return "Writing answer";
+      return translate(locale, "chat.status.writing");
     case "retrieving":
-      return "Retrieving passages";
+      return translate(locale, "chat.status.retrieving");
     case "embedding":
-      return "Embedding query";
+      return translate(locale, "chat.status.embedding");
     case "ranking":
-      return "Ranking results";
+      return translate(locale, "chat.status.ranking");
     case "completed":
-      return "Response complete";
+      return translate(locale, "chat.status.completed");
     default:
       return status ? status.replace(/_/g, " ") : null;
   }

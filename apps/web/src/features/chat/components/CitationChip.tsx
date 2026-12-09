@@ -1,3 +1,4 @@
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { RefHandlers } from "../utils/messageRendering.utils";
 
 /**
@@ -13,10 +14,12 @@ export function CitationChip({
   messageId: string;
   handlers?: RefHandlers;
 }) {
+  const { t } = useI18n();
+  const label = t("chat.citation.referenceLabel", { id: refId });
   if (!handlers) {
     return (
       <span
-        title={`Reference ${refId}`}
+        title={label}
         className="mx-1 inline-flex size-5 items-center justify-center rounded-full bg-primary align-middle font-sans text-xs font-bold text-primary-foreground"
       >
         {refId}
@@ -31,8 +34,8 @@ export function CitationChip({
       data-citation-chip=""
       data-cite-message-id={messageId}
       data-ref-id={refId}
-      title={`Reference ${refId}`}
-      aria-label={`Reference ${refId}`}
+      title={label}
+      aria-label={label}
       onPointerEnter={(e) =>
         e.pointerType === "mouse" && handlers.onRefEnter(refId, messageId, e.currentTarget)
       }

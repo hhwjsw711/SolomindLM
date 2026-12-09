@@ -2,6 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/shared/components/ui/field";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
 import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { InfographicStyleThumbnail } from "./customize/InfographicStyleThumbnail";
@@ -138,8 +139,10 @@ function InfographicForm({ onGenerate }: { onGenerate: (config: InfographicConfi
             {VISUAL_STYLES.map((style) => (
               <OptionCard
                 key={style.id}
-                title={style.label}
-                description={style.hint}
+                title={t(`studio.customize.infographic.style.${style.id}.label` as TranslationKey)}
+                description={t(
+                  `studio.customize.infographic.style.${style.id}.hint` as TranslationKey
+                )}
                 selected={visualStyle === style.id}
                 onSelect={() => setVisualStyle(style.id)}
                 media={<InfographicStyleThumbnail styleId={style.id} />}

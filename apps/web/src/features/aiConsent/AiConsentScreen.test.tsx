@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { ToastContext, type ToastContextValue } from "@/shared/contexts/useToast";
+import { I18nProvider } from "@/shared/i18n/I18nContext";
 import { AiConsentScreen } from "./AiConsentScreen";
 import { AI_CONSENT_VERSION, AI_PROVIDERS } from "./aiConsentCopy";
 
@@ -90,6 +91,24 @@ describe("AiConsentScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Not now" }));
     expect(decline).toHaveBeenCalledWith({});
     await waitFor(() => expect(onDeclined).toHaveBeenCalled());
+  });
+
+  test("renders Chinese headings, provider disclosures, and buttons in zh-CN", () => {
+    render(
+      <MemoryRouter>
+        <I18nProvider initialLocale="zh-CN">
+          <ToastContext.Provider value={makeToast()}>
+            <AiConsentScreen />
+          </ToastContext.Provider>
+        </I18nProvider>
+      </MemoryRouter>
+    );
+    expect(screen.getByRole("heading", { name: "Better Memory 如何使用 AI" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "允许并继续" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "暂不" })).toBeInTheDocument();
+    for (const provider of AI_PROVIDERS) {
+      expect(screen.getByText(provider.name)).toBeInTheDocument();
+    }
   });
 
   test("a failed grant shows an error and lets the user retry", async () => {

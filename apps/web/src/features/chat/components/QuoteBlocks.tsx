@@ -2,9 +2,11 @@ import { X } from "lucide-react";
 import React from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { useSelectionQuotes } from "../contexts/SelectionQuoteContext";
 
 export const QuoteBlocks: React.FC = () => {
+  const { t } = useI18n();
   const { quotes, removeQuote } = useSelectionQuotes();
 
   if (quotes.length === 0) return null;
@@ -20,7 +22,7 @@ export const QuoteBlocks: React.FC = () => {
               size="icon-sm"
               onClick={() => removeQuote(quote.id)}
               className="absolute top-0 left-0 z-10 size-5 -translate-x-1/2 -translate-y-1/2"
-              aria-label="Remove quote"
+              aria-label={t("chat.quote.removeAria")}
             >
               <X className="size-2.5" strokeWidth={2.5} />
             </Button>

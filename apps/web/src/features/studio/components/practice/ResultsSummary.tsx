@@ -1,5 +1,6 @@
 import type React from "react";
 import { Card } from "@/shared/components/ui/card";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { Burst } from "../../motion/Burst";
@@ -10,11 +11,11 @@ import type { QuestionState } from "./types";
 const RADIUS = 64;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-const RESULT_LABEL: Record<QuestionState, string> = {
-  correct: "correct",
-  partial: "partly correct",
-  incorrect: "incorrect",
-  answered: "answered, not graded",
+const RESULT_LABEL_KEY: Record<QuestionState, TranslationKey> = {
+  correct: "studio.practice.result.correct",
+  partial: "studio.practice.result.partial",
+  incorrect: "studio.practice.result.incorrect",
+  answered: "studio.practice.result.answered",
 };
 
 const CHIP: Record<QuestionState, string> = {
@@ -52,7 +53,7 @@ export function ResultsSummary({
   children,
   actions,
 }: ResultsSummaryProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const shown = useCountUp(value);
   const ring = useCountUp(Math.round(fraction * 1000), 1100) / 1000;
 
@@ -94,7 +95,7 @@ export function ResultsSummary({
           </div>
           <div className="space-y-1">
             <h3 className="font-display text-2xl font-semibold">{title}</h3>
-            <p className="font-display text-lg text-primary">{scoreHeadline(fraction)}</p>
+            <p className="font-display text-lg text-primary">{scoreHeadline(fraction, locale)}</p>
             {children}
           </div>
           {questions.length > 0 ? (
@@ -108,7 +109,12 @@ export function ResultsSummary({
                   key={position}
                   type="button"
                   data-state={question.state ?? "unanswered"}
-                  aria-label={`Question ${position + 1}, ${question.state ? RESULT_LABEL[question.state] : "not answered"}. Review`}
+                  aria-label={t("studio.practice.reviewItemAria", {
+                    number: position + 1,
+                    status: question.state
+                      ? t(RESULT_LABEL_KEY[question.state])
+                      : t("studio.practice.result.unanswered"),
+                  })}
                   onClick={question.onReview}
                   className={cn(
                     "flex size-8 items-center justify-center rounded-lg font-sans text-xs font-semibold outline-hidden transition-transform animate-in fade-in slide-in-from-bottom-2 duration-300 focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-px",

@@ -331,19 +331,19 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
               {ACADEMIC_FIELD_GROUPS.map((group) => {
                 const more = group.moreItems ?? [];
                 const moreOpen = moreOpenByGroup[group.id] ?? false;
-                const mainShown = group.items.filter((it) => matchesField(it.label));
-                const extraShown = moreOpen ? more.filter((it) => matchesField(it.label)) : [];
+                const itemMatches = (it: (typeof group.items)[number]) =>
+                  matchesField(t(it.labelKey)) || matchesField(it.label);
+                const mainShown = group.items.filter(itemMatches);
+                const extraShown = moreOpen ? more.filter(itemMatches) : [];
                 const showSeeMore =
-                  more.length > 0 &&
-                  !moreOpen &&
-                  (!qnorm || more.some((it) => matchesField(it.label)));
+                  more.length > 0 && !moreOpen && (!qnorm || more.some(itemMatches));
                 const showLess = more.length > 0 && moreOpen;
 
                 if (mainShown.length === 0 && extraShown.length === 0 && !showSeeMore) return null;
 
                 return (
                   <div key={group.id} className="flex flex-col gap-2">
-                    <p className="text-xs font-medium text-muted-foreground">{group.label}</p>
+                    <p className="text-xs font-medium text-muted-foreground">{t(group.labelKey)}</p>
                     {[...mainShown, ...extraShown].map((it) => {
                       const checkboxId = `${id}-field-${it.id}`;
                       return (
@@ -353,7 +353,7 @@ export const AcademicDiscoveryFiltersSection: FC<AcademicDiscoveryFiltersSection
                             checked={selectedFields.has(it.id)}
                             onCheckedChange={() => toggleField(it.id)}
                           />
-                          <FieldLabel htmlFor={checkboxId}>{it.label}</FieldLabel>
+                          <FieldLabel htmlFor={checkboxId}>{t(it.labelKey)}</FieldLabel>
                         </Field>
                       );
                     })}

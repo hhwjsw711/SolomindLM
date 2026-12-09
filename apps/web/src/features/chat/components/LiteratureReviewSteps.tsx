@@ -62,6 +62,7 @@ export const LiteratureReviewSteps: React.FC<LiteratureReviewStepsProps> = ({
   onOpenRankedPapers,
   onOpenScreeningDecisions,
 }) => {
+  const { t } = useI18n();
   const [expandedSteps, setExpandedSteps] = useState<Set<number>>(() => {
     const initial = new Set<number>();
     steps.forEach((_, idx) => {
@@ -108,7 +109,7 @@ export const LiteratureReviewSteps: React.FC<LiteratureReviewStepsProps> = ({
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Spinner />
-        <span>Starting research...</span>
+        <span>{t("research.steps.starting")}</span>
       </div>
     );
   }

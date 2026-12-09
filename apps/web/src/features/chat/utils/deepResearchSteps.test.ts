@@ -56,4 +56,19 @@ describe("mapDeepResearchSteps", () => {
 
     expect(steps).toHaveLength(0);
   });
+
+  it("localizes step titles and descriptions in zh-CN", () => {
+    const steps = mapDeepResearchSteps(
+      [
+        { stepType: "searching", status: "completed" },
+        { stepType: "generating_report", status: "running" },
+      ],
+      [],
+      "zh-CN"
+    );
+
+    expect(steps).toHaveLength(2);
+    expect(steps[0]?.title).toBe("收集资料来源");
+    expect(steps[1]?.title).toBe("综合生成研究回答");
+  });
 });

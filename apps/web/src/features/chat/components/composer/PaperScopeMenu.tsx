@@ -15,23 +15,23 @@ type PaperScopeMenuProps = {
 
 /** Literature review: include the user's selected papers alongside a database search, or alone. */
 export function PaperScopeMenu({ value, paperCount, onChange, disabled }: PaperScopeMenuProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const options = useMemo<ComposerRadioOption<PaperScope>[]>(
     () => [
       {
         id: "papers_and_search",
-        title: paperScopeLabel("papers_and_search", paperCount),
+        title: paperScopeLabel("papers_and_search", paperCount, locale),
         description: t("chat.paperScope.andSearchDesc"),
         icon: Library,
       },
       {
         id: "papers_only",
-        title: paperScopeLabel("papers_only", paperCount),
+        title: paperScopeLabel("papers_only", paperCount, locale),
         description: t("chat.paperScope.onlyDesc"),
         icon: FileStack,
       },
     ],
-    [paperCount, t]
+    [locale, paperCount, t]
   );
   return (
     <ComposerRadioMenu

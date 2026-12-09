@@ -34,6 +34,7 @@ interface ReportMarkdownEditorProps {
 }
 
 const ReportMarkdownEditor: React.FC<ReportMarkdownEditorProps> = ({ note, onSave, onCancel }) => {
+  const { t } = useI18n();
   const [draftContent, setDraftContent] = useState(note.content ?? "");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -54,11 +55,11 @@ const ReportMarkdownEditor: React.FC<ReportMarkdownEditorProps> = ({ note, onSav
     <div className="flex flex-col h-full bg-background">
       <div className="flex items-center justify-end gap-2 p-3 border-b border-border bg-card/50 shrink-0">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isSaving}>
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button type="button" size="sm" onClick={handleSave} disabled={isSaving}>
           <Save />
-          {isSaving ? "Saving…" : "Save"}
+          {isSaving ? t("studio.reportEditor.saving") : t("common.save")}
         </Button>
       </div>
       <div className="flex-1 min-h-0 p-4">
@@ -66,7 +67,7 @@ const ReportMarkdownEditor: React.FC<ReportMarkdownEditorProps> = ({ note, onSav
           value={draftContent}
           onChange={(e) => setDraftContent(e.target.value)}
           className="w-full h-full min-h-50 p-4 rounded-lg border border-border bg-card text-foreground font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          placeholder="Write your report in Markdown..."
+          placeholder={t("studio.reportEditor.placeholder")}
           spellCheck={false}
         />
       </div>

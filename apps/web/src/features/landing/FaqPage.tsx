@@ -19,8 +19,8 @@ export function FaqPage() {
       <SEOMeta
         pagePath="/faq"
         title={locale === "en" ? "FAQ | Better Memory" : t("landing.faqPage.seoTitle")}
-        description="Answers about Better Memory study tools, research workflows, pricing, privacy, and how to get started with notebooks and sources."
-        keywords="Better Memory FAQ, study tools help, research assistant questions, pricing limits, AI learning"
+        description={t("landing.faqPage.seoDescription")}
+        keywords={t("landing.faqPage.seoKeywords")}
       />
       <MarketingPage closing={closing}>
         {() => (

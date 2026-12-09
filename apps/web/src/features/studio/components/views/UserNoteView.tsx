@@ -3,6 +3,7 @@ import React, { lazy, Suspense } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { UserNote } from "@/shared/types/index";
 import { sanitizeMarkdown } from "@/shared/utils";
 
@@ -16,11 +17,17 @@ export interface UserNoteViewProps {
 }
 
 export const UserNoteView: React.FC<UserNoteViewProps> = ({ note, onBack }) => {
+  const { t } = useI18n();
   return (
     <div className="flex h-full flex-col bg-background">
       {onBack && (
         <div className="sticky top-0 z-20 flex items-center gap-2 bg-background/80 px-2 py-2 backdrop-blur-sm md:hidden">
-          <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Back to Studio">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label={t("studio.backToStudio")}
+          >
             <ArrowLeft />
           </Button>
           <span className="truncate text-sm font-semibold">{note.title}</span>
@@ -50,7 +57,7 @@ export const UserNoteView: React.FC<UserNoteViewProps> = ({ note, onBack }) => {
               <EmptyMedia variant="icon">
                 <FileText />
               </EmptyMedia>
-              <EmptyTitle>Empty note</EmptyTitle>
+              <EmptyTitle>{t("studio.userNote.empty")}</EmptyTitle>
             </EmptyHeader>
           </Empty>
         )}

@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/compon
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useUpload } from "../../services/documentsApi";
 import { type StepFormProps, useReportBusy } from "./types";
@@ -16,6 +17,7 @@ interface ManualPaperFormProps extends StepFormProps {
 }
 
 export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPaperFormProps) {
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [authors, setAuthors] = useState("");
   const [abstract, setAbstract] = useState("");
@@ -62,11 +64,11 @@ export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPape
       });
       onDone();
     } catch (err) {
-      setError(getUserFacingErrorMessage(err, "Failed to add paper"));
+      setError(getUserFacingErrorMessage(err, t("sources.add.addPaperFailed")));
     } finally {
       setIsUploading(false);
     }
-  }, [isValid, title, authors, abstract, doi, venue, year, pdfUrl, notebookId, upload, onDone]);
+  }, [isValid, title, authors, abstract, doi, venue, year, pdfUrl, notebookId, upload, onDone, t]);
 
   return (
     <form
@@ -80,7 +82,7 @@ export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPape
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor={`${baseId}-title`}>
-            Title{" "}
+            {t("sources.add.manual.titleLabel")}{" "}
             <span aria-hidden className="text-destructive">
               *
             </span>
@@ -89,7 +91,7 @@ export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPape
             id={`${baseId}-title`}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Paper title"
+            placeholder={t("sources.add.manual.titlePlaceholder")}
             aria-required="true"
             autoFocus
             disabled={isUploading}
@@ -97,7 +99,7 @@ export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPape
         </Field>
         <Field>
           <FieldLabel htmlFor={`${baseId}-authors`}>
-            Authors{" "}
+            {t("sources.add.manual.authorsLabel")}{" "}
             <span aria-hidden className="text-destructive">
               *
             </span>
@@ -106,57 +108,61 @@ export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPape
             id={`${baseId}-authors`}
             value={authors}
             onChange={(e) => setAuthors(e.target.value)}
-            placeholder="Author names, comma-separated"
+            placeholder={t("sources.add.manual.authorsPlaceholder")}
             aria-required="true"
             disabled={isUploading}
           />
-          <FieldDescription>Separate authors with commas</FieldDescription>
+          <FieldDescription>{t("sources.add.manual.authorsHint")}</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor={`${baseId}-abstract`}>Abstract</FieldLabel>
+          <FieldLabel htmlFor={`${baseId}-abstract`}>
+            {t("sources.add.manual.abstractLabel")}
+          </FieldLabel>
           <Textarea
             id={`${baseId}-abstract`}
             rows={4}
             value={abstract}
             onChange={(e) => setAbstract(e.target.value)}
-            placeholder="Paper abstract"
+            placeholder={t("sources.add.manual.abstractPlaceholder")}
             disabled={isUploading}
           />
         </Field>
         <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2">
           <Field>
-            <FieldLabel htmlFor={`${baseId}-doi`}>DOI</FieldLabel>
+            <FieldLabel htmlFor={`${baseId}-doi`}>{t("sources.add.manual.doiLabel")}</FieldLabel>
             <Input
               id={`${baseId}-doi`}
               value={doi}
               onChange={(e) => setDoi(e.target.value)}
-              placeholder="e.g., 10.1038/s41586-020-2649-2"
+              placeholder={t("sources.add.manual.doiPlaceholder")}
               disabled={isUploading}
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor={`${baseId}-venue`}>Venue</FieldLabel>
+            <FieldLabel htmlFor={`${baseId}-venue`}>
+              {t("sources.add.manual.venueLabel")}
+            </FieldLabel>
             <Input
               id={`${baseId}-venue`}
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              placeholder="Journal or conference"
+              placeholder={t("sources.add.manual.venuePlaceholder")}
               disabled={isUploading}
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor={`${baseId}-year`}>Year</FieldLabel>
+            <FieldLabel htmlFor={`${baseId}-year`}>{t("sources.add.manual.yearLabel")}</FieldLabel>
             <Input
               id={`${baseId}-year`}
               inputMode="numeric"
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              placeholder="Publication year"
+              placeholder={t("sources.add.manual.yearPlaceholder")}
               disabled={isUploading}
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor={`${baseId}-pdf`}>PDF URL</FieldLabel>
+            <FieldLabel htmlFor={`${baseId}-pdf`}>{t("sources.add.manual.pdfUrlLabel")}</FieldLabel>
             <Input
               id={`${baseId}-pdf`}
               type="url"
@@ -178,10 +184,10 @@ export function ManualPaperForm({ notebookId, onDone, onBusyChange }: ManualPape
         <Button type="submit" disabled={!isValid || isUploading}>
           {isUploading ? (
             <>
-              <Spinner aria-hidden /> Adding...
+              <Spinner aria-hidden /> {t("sources.add.adding")}
             </>
           ) : (
-            "Add Paper"
+            t("sources.add.addPaperCta")
           )}
         </Button>
       </div>

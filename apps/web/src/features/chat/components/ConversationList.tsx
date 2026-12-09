@@ -92,7 +92,7 @@ export function ConversationList({
   const handleStartRename = (conv: Doc<"conversations">) => {
     renameSettledRef.current = false;
     setEditingId(conv._id);
-    setEditTitle((conv.title as string | undefined) ?? "New Chat");
+    setEditTitle((conv.title as string | undefined) ?? t("chat.newChat"));
   };
 
   const handleCancelRename = () => {
@@ -114,7 +114,7 @@ export function ConversationList({
       await onRename(id, editTitle.trim());
     } catch (err) {
       toast.error(
-        getUserFacingErrorMessage(err, "Failed to rename thread", { fallbackOnRawError: true })
+        getUserFacingErrorMessage(err, t("chat.threads.renameFailed"), { fallbackOnRawError: true })
       );
     }
     closeIfStillEditing();
@@ -128,7 +128,7 @@ export function ConversationList({
       await onDelete(id);
     } catch (err) {
       toast.error(
-        getUserFacingErrorMessage(err, "Failed to delete thread", { fallbackOnRawError: true })
+        getUserFacingErrorMessage(err, t("chat.threads.deleteFailed"), { fallbackOnRawError: true })
       );
     }
   };
@@ -137,14 +137,14 @@ export function ConversationList({
     const isActive = conv._id === activeConversationId;
     const isEditing = conv._id === editingId;
     const isPinned = pinnedIds?.has(conv._id) ?? false;
-    const title = (conv.title as string | undefined) ?? "New chat";
+    const title = (conv.title as string | undefined) ?? t("chat.newChat");
 
     if (isEditing) {
       return (
         <div key={conv._id} className="flex items-center gap-1 px-1.5 py-0.5">
           <Input
             ref={editInputRef}
-            aria-label="Rename thread"
+            aria-label={t("chat.threads.renameAria")}
             data-rename-input
             value={editTitle}
             onChange={(e) => setEditTitle(e.target.value)}
@@ -167,7 +167,7 @@ export function ConversationList({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Save name"
+              aria-label={t("chat.threads.saveNameAria")}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => void handleFinishRename()}
             >
@@ -177,7 +177,7 @@ export function ConversationList({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Cancel rename"
+              aria-label={t("chat.threads.cancelRenameAria")}
               onMouseDown={(e) => e.preventDefault()}
               onClick={handleCancelRename}
             >
@@ -222,7 +222,7 @@ export function ConversationList({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Thread actions for ${title}`}
+                aria-label={t("chat.threads.actionsAria", { title })}
               >
                 <MoreVertical />
               </Button>

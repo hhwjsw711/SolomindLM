@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Note, WrittenQuestionsNote } from "@/shared/types/index";
 import type { WrittenQuestionsConfig } from "../../components/CustomizeWrittenQuestionsModal";
 import { useCreateWrittenQuestions } from "../../services/writtenQuestionsApi";
@@ -13,6 +14,7 @@ const WQ_COUNT_MAP = { fewer: 5, standard: 10, more: 15 };
 export function useCreateWrittenQuestionsFlow(ctx: CreateFlowContext) {
   const createWrittenQuestions = useCreateWrittenQuestions();
   const catchGenerationError = useStudioGenerationCatch();
+  const { locale, t } = useI18n();
   const { error: showErrorToast } = useToast();
 
   return useCallback(
@@ -21,28 +23,33 @@ export function useCreateWrittenQuestionsFlow(ctx: CreateFlowContext) {
       if (selectedDocumentIds.length === 0) {
         if (ctx.confirm) {
           await ctx.confirm(
-            "No Sources Selected",
-            "Please select at least one source to generate written questions",
+            t("studio.flow.noSourcesTitle"),
+            t("studio.flow.noSources.writtenQuestions"),
             { variant: "warning" }
           );
         }
         return;
       }
-      const blocker = getStudioGenerationBlocker(ctx);
+      const blocker = getStudioGenerationBlocker(ctx, locale);
       if (blocker) {
         showErrorToast(blocker);
         return;
       }
-      if (!(await confirmStudioContextBudget(ctx))) {
+      if (!(await confirmStudioContextBudget(ctx, locale))) {
         return;
       }
 
       const questionCount = WQ_COUNT_MAP[config.count];
       const placeholderId = Math.random().toString(36).slice(2, 11);
+      const wqLabel = t("studio.tool.writtenQuestions");
+      const preview = t("studio.flow.placeholder.questionsPreview", {
+        count: questionCount,
+        meta: config.questionType,
+      });
       const newNote: Note = {
         id: placeholderId,
-        title: "Written Questions",
-        preview: `${questionCount} Questions • ${config.questionType}`,
+        title: wqLabel,
+        preview,
         type: "writtenQuestions",
         questions: [],
         status: "generating",
@@ -71,8 +78,8 @@ export function useCreateWrittenQuestionsFlow(ctx: CreateFlowContext) {
         const apiNote = (resWQ as { note?: { _id: string; title: string; status: string } }).note;
         const initialNote: WrittenQuestionsNote = {
           id: writtenQuestionsId,
-          title: apiNote?.title ?? "Written Questions",
-          preview: `${questionCount} Questions • ${config.questionType}`,
+          title: apiNote?.title ?? wqLabel,
+          preview,
           type: "writtenQuestions",
           questions: [],
           status: (apiNote?.status ?? resWQ.status) as WrittenQuestionsNote["status"],
@@ -91,11 +98,11 @@ export function useCreateWrittenQuestionsFlow(ctx: CreateFlowContext) {
         await catchGenerationError(error, {
           placeholderId,
           onDeleteNote: ctx.onDeleteNote,
-          toastMessage: "Couldn't start written questions. Please try again.",
+          toastMessage: t("studio.flow.startFailed.writtenQuestions"),
           devLabel: "Failed to create written questions",
         });
       }
     },
-    [ctx, createWrittenQuestions, catchGenerationError, showErrorToast]
+    [ctx, createWrittenQuestions, catchGenerationError, showErrorToast, locale, t]
   );
 }

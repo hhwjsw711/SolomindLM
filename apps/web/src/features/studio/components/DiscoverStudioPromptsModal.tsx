@@ -57,6 +57,8 @@ import {
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { useToast } from "@/shared/contexts/useToast";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
   type PromptSortBy,
@@ -86,21 +88,21 @@ interface DiscoverStudioPromptsModalProps {
   focusAfterApply?: () => HTMLElement | null;
 }
 
-const SORT_OPTIONS: { value: PromptSortBy; label: string }[] = [
-  { value: "saves", label: "Most saved" },
-  { value: "rating", label: "Highest rated" },
-  { value: "newest", label: "Newest" },
+const SORT_OPTIONS: { value: PromptSortBy; labelKey: TranslationKey }[] = [
+  { value: "saves", labelKey: "studio.prompts.sort.saves" },
+  { value: "rating", labelKey: "studio.prompts.sort.rating" },
+  { value: "newest", labelKey: "studio.prompts.sort.newest" },
 ];
 
-const TOOL_LABELS: Record<StudioTool, string> = {
-  report: "Reports",
-  spreadsheet: "Spreadsheets",
-  infographic: "Infographics",
-  flashcards: "Flashcards",
-  quiz: "Quizzes",
-  audio: "Audio",
-  writtenQuestions: "Written Questions",
-  mindmap: "Mind Maps",
+const TOOL_LABEL_KEYS: Record<StudioTool, TranslationKey> = {
+  report: "studio.prompts.tool.report",
+  spreadsheet: "studio.prompts.tool.spreadsheet",
+  infographic: "studio.prompts.tool.infographic",
+  flashcards: "studio.prompts.tool.flashcards",
+  quiz: "studio.prompts.tool.quiz",
+  audio: "studio.prompts.tool.audio",
+  writtenQuestions: "studio.prompts.tool.writtenQuestions",
+  mindmap: "studio.prompts.tool.mindmap",
 };
 
 function truncate(text: string, max: number): string {
@@ -120,6 +122,7 @@ export function DiscoverStudioPromptsModal({
   trigger,
   focusAfterApply,
 }: DiscoverStudioPromptsModalProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const theme = useStudioDialogTheme();
   const appliedRef = useRef(false);
@@ -149,9 +152,11 @@ export function DiscoverStudioPromptsModal({
         onCloseAutoFocus={handleCloseAutoFocus}
       >
         <div className="flex flex-col gap-1 px-6 pt-6 pr-12">
-          <p className="font-sans text-xs text-muted-foreground">{TOOL_LABELS[studioTool]}</p>
-          <DialogTitle>Prompt library</DialogTitle>
-          <DialogDescription>Use a prompt someone shared, or one you saved.</DialogDescription>
+          <p className="font-sans text-xs text-muted-foreground">
+            {t(TOOL_LABEL_KEYS[studioTool])}
+          </p>
+          <DialogTitle>{t("studio.prompts.libraryTitle")}</DialogTitle>
+          <DialogDescription>{t("studio.prompts.libraryDesc")}</DialogDescription>
         </div>
         <PromptLibrary studioTool={studioTool} onApply={apply} />
       </DialogContent>
@@ -167,6 +172,7 @@ function PromptLibrary({
   studioTool: StudioTool;
   onApply: (promptText: string) => void;
 }) {
+  const { t } = useI18n();
   const [tab, setTab] = useState<"public" | "my">("public");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<PromptSortBy>("saves");
@@ -181,11 +187,11 @@ function PromptLibrary({
       <TabsList variant="line" className="mx-6">
         <TabsTrigger value="public" data-testid="discover-prompts-tab-public">
           <Library />
-          Public
+          {t("studio.prompts.tabPublic")}
         </TabsTrigger>
         <TabsTrigger value="my" data-testid="discover-prompts-tab-my" ref={myTabRef}>
           <Bookmark />
-          My Prompts
+          {t("studio.prompts.tabMy")}
         </TabsTrigger>
       </TabsList>
       <TabsContent value="public" className="flex min-h-0 flex-col">
@@ -197,19 +203,19 @@ function PromptLibrary({
             <InputGroupInput
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search prompts..."
-              aria-label="Search prompts"
+              placeholder={t("studio.prompts.searchPlaceholder")}
+              aria-label={t("studio.prompts.searchAria")}
             />
           </InputGroup>
           <Select value={sortBy} onValueChange={(value) => setSortBy(value as PromptSortBy)}>
-            <SelectTrigger aria-label="Sort prompts">
+            <SelectTrigger aria-label={t("studio.prompts.sortAria")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent position="popper" align="end">
               <SelectGroup>
                 {SORT_OPTIONS.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
-                    {option.label}
+                    {t(option.labelKey)}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -278,6 +284,7 @@ function PublicPromptsList({
   searchQuery: string;
   onApply: (promptText: string) => void;
 }) {
+  const { t } = useI18n();
   const trimmedQuery = searchQuery.trim() || undefined;
   const result = usePublicPrompts(studioTool, sortBy, trimmedQuery);
   const savePrompt = useSavePublicPrompt();
@@ -285,7 +292,7 @@ function PublicPromptsList({
   const reportPrompt = useReportPrompt();
   const run = usePromptAction();
 
-  if (result === undefined) return <LoadingPrompts label="Loading prompts..." />;
+  if (result === undefined) return <LoadingPrompts label={t("studio.prompts.loadingPublic")} />;
   const prompts = (result.page as PublicPrompt[] | undefined) ?? [];
   if (prompts.length === 0) {
     return (
@@ -295,7 +302,7 @@ function PublicPromptsList({
             <MessageSquareQuote />
           </EmptyMedia>
           <EmptyTitle>
-            {trimmedQuery ? "No prompts match your search" : "No public prompts yet for this tool"}
+            {trimmedQuery ? t("studio.prompts.emptySearch") : t("studio.prompts.emptyPublic")}
           </EmptyTitle>
         </EmptyHeader>
       </Empty>
@@ -311,19 +318,23 @@ function PublicPromptsList({
             onSave={() =>
               void run(
                 () => savePrompt(prompt._id),
-                "Prompt saved to your library",
-                "Failed to save prompt"
+                t("studio.prompts.savedToast"),
+                t("studio.prompts.saveFailed")
               )
             }
             onRate={(rating) =>
               void run(
                 () => ratePrompt(prompt._id, rating),
-                "Rating submitted",
-                "Failed to rate prompt"
+                t("studio.prompts.ratedToast"),
+                t("studio.prompts.rateFailed")
               )
             }
             onReport={() =>
-              void run(() => reportPrompt(prompt._id), "Prompt reported", "Failed to report prompt")
+              void run(
+                () => reportPrompt(prompt._id),
+                t("studio.prompts.reportedToast"),
+                t("studio.prompts.reportFailed")
+              )
             }
           />
         </li>
@@ -345,6 +356,7 @@ function PublicPromptCard({
   onRate: (rating: number) => void;
   onReport: () => void;
 }) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<"actions" | "rating" | "reporting">("actions");
   const done = () => setMode("actions");
   const rateTrigger = useRef<HTMLButtonElement>(null);
@@ -368,13 +380,15 @@ function PublicPromptCard({
   if (mode === "rating") {
     footer = (
       <div ref={modeControls} className="flex flex-wrap items-center gap-1">
-        <span className="mr-1 font-sans text-xs text-muted-foreground">Rate:</span>
+        <span className="mr-1 font-sans text-xs text-muted-foreground">
+          {t("studio.prompts.rateLabel")}
+        </span>
         {[1, 2, 3, 4, 5].map((rating) => (
           <Button
             key={rating}
             variant="ghost"
             size="icon-sm"
-            aria-label={`Rate ${rating} out of 5`}
+            aria-label={t("studio.prompts.rateOutOf5Aria", { rating })}
             onClick={() => {
               onRate(rating);
               done();
@@ -384,14 +398,16 @@ function PublicPromptCard({
           </Button>
         ))}
         <Button variant="ghost" size="xs" onClick={done}>
-          Cancel
+          {t("common.cancel")}
         </Button>
       </div>
     );
   } else if (mode === "reporting") {
     footer = (
       <div ref={modeControls} className="flex flex-wrap items-center gap-2">
-        <span className="font-sans text-xs text-muted-foreground">Report this prompt?</span>
+        <span className="font-sans text-xs text-muted-foreground">
+          {t("studio.prompts.reportConfirm")}
+        </span>
         <Button
           variant="ghost-destructive"
           size="xs"
@@ -400,10 +416,10 @@ function PublicPromptCard({
             done();
           }}
         >
-          Confirm
+          {t("common.confirm")}
         </Button>
         <Button variant="ghost" size="xs" onClick={done}>
-          Cancel
+          {t("common.cancel")}
         </Button>
       </div>
     );
@@ -414,27 +430,27 @@ function PublicPromptCard({
           <span className="inline-flex items-center gap-1">
             <Bookmark aria-hidden className="size-3" />
             {formatCount(prompt.saveCount)}
-            <span className="sr-only"> saves</span>
+            <span className="sr-only">{t("studio.prompts.savesSr")}</span>
           </span>
           <span className="inline-flex items-center gap-1">
             <Star aria-hidden className="size-3" />
             {prompt.ratingAverage?.toFixed(1) ?? "—"}
-            <span className="sr-only"> average rating</span>
+            <span className="sr-only">{t("studio.prompts.avgRatingSr")}</span>
           </span>
         </div>
         <ItemActions>
           <Button variant="secondary" size="xs" onClick={onUse}>
-            Use
+            {t("studio.prompts.use")}
           </Button>
           <Button variant="ghost" size="xs" onClick={onSave}>
             <Bookmark data-icon="inline-start" />
-            Save
+            {t("studio.prompts.save")}
           </Button>
           <Button
             ref={rateTrigger}
             variant="ghost"
             size="icon-sm"
-            aria-label="Rate this prompt"
+            aria-label={t("studio.prompts.rateAria")}
             onClick={() => setMode("rating")}
           >
             <Star />
@@ -443,7 +459,7 @@ function PublicPromptCard({
             ref={reportTrigger}
             variant="ghost"
             size="icon-sm"
-            aria-label="Report this prompt"
+            aria-label={t("studio.prompts.reportAria")}
             onClick={() => setMode("reporting")}
           >
             <Flag />
@@ -477,6 +493,7 @@ function MyPromptsList({
   /** The My Prompts tab: where focus lands after deleting the last prompt. */
   tabRef: React.RefObject<HTMLButtonElement | null>;
 }) {
+  const { t } = useI18n();
   const result = useMyPrompts(studioTool);
   const publishPrompt = usePublishPrompt();
   const unpublishPrompt = useUnpublishPrompt();
@@ -491,7 +508,7 @@ function MyPromptsList({
   // delete (whose row is about to go), the next row's delete button, or the tab.
   const returnFocusTo = useRef<HTMLElement | null>(null);
 
-  if (result === undefined) return <LoadingPrompts label="Loading your prompts..." />;
+  if (result === undefined) return <LoadingPrompts label={t("studio.prompts.loadingMy")} />;
   const prompts = (result.page as PublicPrompt[] | undefined) ?? [];
   if (prompts.length === 0) {
     return (
@@ -500,8 +517,8 @@ function MyPromptsList({
           <EmptyMedia variant="icon">
             <Bookmark />
           </EmptyMedia>
-          <EmptyTitle>You haven&apos;t saved any prompts yet</EmptyTitle>
-          <EmptyDescription>Browse the Public tab to discover and save prompts</EmptyDescription>
+          <EmptyTitle>{t("studio.prompts.emptyMyTitle")}</EmptyTitle>
+          <EmptyDescription>{t("studio.prompts.emptyMyDesc")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -515,15 +532,19 @@ function MyPromptsList({
               <ItemContent>
                 <ItemTitle>
                   <span className="line-clamp-1">{prompt.title}</span>
-                  {prompt.visibility === "public" && <Badge variant="secondary">Public</Badge>}
-                  {prompt.sourcePromptId && <Badge variant="outline">Saved copy</Badge>}
+                  {prompt.visibility === "public" && (
+                    <Badge variant="secondary">{t("studio.prompts.badgePublic")}</Badge>
+                  )}
+                  {prompt.sourcePromptId && (
+                    <Badge variant="outline">{t("studio.prompts.badgeSavedCopy")}</Badge>
+                  )}
                 </ItemTitle>
                 <PromptPreview text={prompt.promptText} />
               </ItemContent>
               <ItemFooter>
                 <ItemActions>
                   <Button variant="secondary" size="xs" onClick={() => onApply(prompt.promptText)}>
-                    Use
+                    {t("studio.prompts.use")}
                   </Button>
                   {prompt.visibility === "private" ? (
                     <Button
@@ -532,13 +553,13 @@ function MyPromptsList({
                       onClick={() =>
                         void run(
                           () => publishPrompt(prompt._id),
-                          "Prompt published",
-                          "Failed to publish"
+                          t("studio.prompts.publishedToast"),
+                          t("studio.prompts.publishFailed")
                         )
                       }
                     >
                       <Eye data-icon="inline-start" />
-                      Publish
+                      {t("studio.prompts.publish")}
                     </Button>
                   ) : (
                     <Button
@@ -547,13 +568,13 @@ function MyPromptsList({
                       onClick={() =>
                         void run(
                           () => unpublishPrompt(prompt._id),
-                          "Prompt unpublished",
-                          "Failed to unpublish"
+                          t("studio.prompts.unpublishedToast"),
+                          t("studio.prompts.unpublishFailed")
                         )
                       }
                     >
                       <EyeOff data-icon="inline-start" />
-                      Unpublish
+                      {t("studio.prompts.unpublish")}
                     </Button>
                   )}
                 </ItemActions>
@@ -564,7 +585,7 @@ function MyPromptsList({
                   }}
                   variant="ghost-destructive"
                   size="icon-sm"
-                  aria-label="Delete prompt"
+                  aria-label={t("studio.prompts.deleteAria")}
                   onClick={(e) => {
                     returnFocusTo.current = e.currentTarget;
                     setPendingDelete(prompt);
@@ -587,14 +608,13 @@ function MyPromptsList({
           }}
         >
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this prompt?</AlertDialogTitle>
+            <AlertDialogTitle>{t("studio.prompts.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              &ldquo;{pendingDelete?.title}&rdquo; is removed from your library. This can&apos;t be
-              undone.
+              {t("studio.prompts.deleteDesc", { title: pendingDelete?.title ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -604,10 +624,14 @@ function MyPromptsList({
                 returnFocusTo.current =
                   (neighbour && deleteButtons.current.get(neighbour._id)) ?? tabRef.current;
                 const id = pendingDelete._id;
-                void run(() => deletePrompt(id), "Prompt deleted", "Failed to delete");
+                void run(
+                  () => deletePrompt(id),
+                  t("studio.prompts.deletedToast"),
+                  t("studio.prompts.deleteFailed")
+                );
               }}
             >
-              Delete
+              {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

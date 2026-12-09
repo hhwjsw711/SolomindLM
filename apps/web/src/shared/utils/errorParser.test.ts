@@ -1,7 +1,9 @@
+import { type DailyFeature, PRO_FEATURE_LIMITS } from "@convex/_lib/errors";
 import { ConvexError } from "convex/values";
 import { describe, expect, it } from "vitest";
 import {
   getServiceErrorMessage,
+  getUpgradeMessage,
   getUserFacingErrorMessage,
   isUnauthenticatedError,
   parseAppError,
@@ -207,5 +209,28 @@ describe("isUnauthenticatedError", () => {
       isUnauthenticatedError(new ConvexError({ code: "FORBIDDEN", message: "Not your notebook" }))
     ).toBe(false);
     expect(isUnauthenticatedError(new Error("Network error"))).toBe(false);
+  });
+});
+
+describe("zh-CN upgrade messages", () => {
+  it("avoids duplicated Chinese measure words for every daily feature limit", () => {
+    const features = Object.keys(PRO_FEATURE_LIMITS) as DailyFeature[];
+
+    for (const feature of features) {
+      const msg = getUpgradeMessage(
+        {
+          isLimitError: true,
+          code: "RATE_LIMIT_EXCEEDED",
+          limitType: "daily",
+          feature,
+          current: 5,
+          limit: 5,
+          isPro: false,
+        },
+        "zh-CN"
+      );
+      expect(msg).not.toMatch(/次[次组个份篇]/);
+      expect(msg).not.toContain("{{");
+    }
   });
 });

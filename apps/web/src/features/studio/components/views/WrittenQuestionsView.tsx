@@ -282,7 +282,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
     return (
       <div className="flex flex-col h-full items-center justify-center p-8">
         <div className="text-center space-y-4">
-          <p className="text-muted-foreground">No questions available</p>
+          <p className="text-muted-foreground">{t("studio.practice.noQuestions")}</p>
         </div>
       </div>
     );
@@ -342,7 +342,12 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       // Grading takes seconds: only speak and move focus if the learner is still on this
       // question and isn't typing elsewhere (a focus jump onto Next could trigger Finish).
       if (currentQuestionIdRef.current === submittedId) {
-        setAnnouncement(`Graded: ${result.score} of ${result.maxScore} points.`);
+        setAnnouncement(
+          t("studio.written.announceGraded", {
+            score: result.score,
+            maxScore: result.maxScore,
+          })
+        );
         const active = document.activeElement;
         if (!active || active === document.body || active === submitButtonRef.current) {
           // Submit is about to disappear; keep keyboard focus on the way forward.
@@ -357,7 +362,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       }
     } catch (error) {
       console.error("Failed to submit answer:", error);
-      toast.error(getUserFacingErrorMessage(error, "Failed to submit answer"));
+      toast.error(getUserFacingErrorMessage(error, t("studio.written.submitFailed")));
     } finally {
       setIsSubmitting(false);
       setGradingId(null);
@@ -491,7 +496,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       }
     } catch (error) {
       console.error("Failed to reset answers:", error);
-      toast.error(getUserFacingErrorMessage(error, "Couldn't reset your answers. Try again."));
+      toast.error(getUserFacingErrorMessage(error, t("studio.practice.resetError")));
     } finally {
       setIsResetting(false);
     }
@@ -525,13 +530,16 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
             <Spinner className="size-8" />
           </span>
           <p className="text-muted-foreground">
-            Grading your answers… {gradingAll.done} of {gradingAll.total}
+            {t("studio.written.gradingProgress", {
+              done: gradingAll.done,
+              total: gradingAll.total,
+            })}
           </p>
           <Progress
             value={gradingAll.total > 0 ? (gradingAll.done / gradingAll.total) * 100 : null}
             size="sm"
             glint
-            aria-label="Grading progress"
+            aria-label={t("studio.written.gradingProgressAria")}
             className="w-48"
           />
           <Button
@@ -547,7 +555,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
             }}
             disabled={gradingAll.stopping}
           >
-            {gradingAll.stopping ? "Stopping…" : "Stop grading"}
+            {gradingAll.stopping ? t("studio.written.stopping") : t("studio.written.stopGrading")}
           </Button>
         </div>
       </div>
@@ -563,7 +571,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
 
     return (
       <ResultsSummary
-        title="Assessment Complete!"
+        title={t("studio.written.completeTitle")}
         fraction={percentage / 100}
         value={percentage}
         valueSuffix="%"
@@ -575,30 +583,30 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
           <>
             <Button variant="secondary" className="flex-1" onClick={reviewAnswers}>
               <Eye />
-              Review
+              {t("studio.practice.review")}
             </Button>
             <Button className="flex-1" onClick={resetQuestions} disabled={isResetting}>
               {isResetting ? <Spinner /> : <RotateCcw />}
-              {isResetting ? "Resetting…" : "Try Again"}
+              {isResetting ? t("studio.practice.resetting") : t("studio.practice.tryAgain")}
             </Button>
           </>
         }
       >
         <p className="text-muted-foreground">
-          You scored {score} out of {maxScore} points
+          {t("studio.written.scoredSummary", { score, maxScore })}
         </p>
         <p className="text-xs text-muted-foreground">
-          Graded {gradedCount} of {totalCount} questions
+          {t("studio.written.gradedSummary", { graded: gradedCount, total: totalCount })}
         </p>
         {gradedCount < totalCount && (
-          <p className="text-xs text-muted-foreground">Ungraded questions count as 0.</p>
+          <p className="text-xs text-muted-foreground">{t("studio.written.ungradedNote")}</p>
         )}
         {gradingAll.limitReason ? (
           <p className="text-xs text-warning-muted-foreground">{gradingAll.limitReason}</p>
         ) : (
           gradingAll.failed > 0 && (
             <p className="text-xs text-warning-muted-foreground">
-              {gradingAll.failed} answer(s) couldn't be graded — press Finish again to retry.
+              {t("studio.written.failedCount", { count: gradingAll.failed })}
             </p>
           )
         )}
@@ -613,7 +621,12 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
       {/* Mobile Back Button */}
       {onBack && (
         <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/80 p-4 backdrop-blur-sm md:hidden">
-          <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Back to Studio">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label={t("studio.backToStudio")}
+          >
             <ArrowLeft />
           </Button>
           <span className="truncate text-sm font-semibold text-foreground">{note.title}</span>
@@ -625,10 +638,8 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
           {reviewMode && (
             <Alert variant="warning" role="note" className="mb-6">
               <Eye />
-              <AlertTitle>Review Mode</AlertTitle>
-              <AlertDescription>
-                You are viewing your previous answers. Editing is disabled.
-              </AlertDescription>
+              <AlertTitle>{t("studio.practice.reviewModeTitle")}</AlertTitle>
+              <AlertDescription>{t("studio.written.reviewModeDesc")}</AlertDescription>
             </Alert>
           )}
 
@@ -640,7 +651,10 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
               trailing={
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="whitespace-nowrap">
-                    {answeredCount} of {totalCount} answered
+                    {t("studio.written.answeredCount", {
+                      answered: answeredCount,
+                      total: totalCount,
+                    })}
                   </span>
                   <StreakChip streak={streak} />
                 </span>
@@ -652,10 +666,12 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
           <div className="mb-4">
             <Badge variant="secondary">
               <MessageSquareText />
-              {currentQuestion.questionType === "short" ? "Short answer" : "Essay"}
+              {currentQuestion.questionType === "short"
+                ? t("studio.written.shortAnswer")
+                : t("studio.written.essay")}
               {currentQuestion.questionType === "short" ? null : (
                 <span className="text-muted-foreground">
-                  · {currentQuestion.rubric.maxPoints} pts
+                  {t("studio.written.pointsBadge", { points: currentQuestion.rubric.maxPoints })}
                 </span>
               )}
             </Badge>
@@ -711,8 +727,8 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                     onChange={(e) => handleAnswerChange(e.target.value)}
                     placeholder={
                       currentQuestion.questionType === "short"
-                        ? "Type your short answer here (1-3 sentences)..."
-                        : "Type your detailed answer here..."
+                        ? t("studio.written.shortPlaceholder")
+                        : t("studio.written.essayPlaceholder")
                     }
                     disabled={reviewMode}
                     data-answered={isAnswered ? "true" : undefined}
@@ -726,8 +742,12 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                   ) : null}
                 </div>
                 <div className="mt-2 flex shrink-0 items-center justify-between font-mono text-xs text-muted-foreground">
-                  <span>{currentAnswer.length} characters</span>
-                  <span>{currentAnswer.split(/\s+/).filter(Boolean).length} words</span>
+                  <span>{t("studio.written.charCount", { count: currentAnswer.length })}</span>
+                  <span>
+                    {t("studio.written.wordCount", {
+                      count: currentAnswer.split(/\s+/).filter(Boolean).length,
+                    })}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -739,7 +759,9 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                     <div className="flex items-center gap-3">
                       <CheckCircle2 className="size-6 text-primary" />
                       <div>
-                        <span className="text-sm font-semibold text-primary">Answer Graded</span>
+                        <span className="text-sm font-semibold text-primary">
+                          {t("studio.written.answerGraded")}
+                        </span>
                         <div className="mt-0.5 text-2xl font-bold tabular-nums text-primary">
                           <GradedScore
                             score={currentGradedResult.score}
@@ -847,7 +869,7 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
               onClick={handlePrev}
               disabled={currentIndex === 0}
             >
-              {t("common.previous")}
+              {t("studio.practice.previous")}
             </Button>
             <span className={cn("inline-flex", isGraded && !reviewMode && "animate-studio-nudge")}>
               <Button
@@ -856,7 +878,9 @@ export const WrittenQuestionsView: React.FC<WrittenQuestionsViewProps> = ({
                 className="whitespace-nowrap sm:min-w-25"
                 onClick={handleNext}
               >
-                {currentIndex === questions.length - 1 ? t("common.finish") : t("common.next")}
+                {currentIndex === questions.length - 1
+                  ? t("common.finish")
+                  : t("studio.practice.next")}
               </Button>
             </span>
           </div>

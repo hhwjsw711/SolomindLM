@@ -175,7 +175,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
     const streakBefore = streak;
     record(correct);
     if (correct) setCelebrated({ question: currentIndex, option: index });
-    setAnnouncement(correct ? "Correct." : "Incorrect. The correct answer is marked.");
+    setAnnouncement(
+      correct ? t("studio.quiz.announceCorrect") : t("studio.quiz.announceIncorrect")
+    );
     focusNextPending.current = true;
 
     // Submit to server in the background
@@ -240,7 +242,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
       }
     } catch (error) {
       console.error("Failed to reset answers:", error);
-      toast.error(getUserFacingErrorMessage(error, "Couldn't reset your answers. Try again."));
+      toast.error(getUserFacingErrorMessage(error, t("studio.practice.resetError")));
     } finally {
       setIsResetting(false);
     }
@@ -265,17 +267,19 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
   if (questions.length === 0)
     return (
       <div className="flex h-full flex-col items-center justify-center space-y-4 p-8 text-center">
-        <p className="font-serif italic text-muted-foreground">No questions available</p>
+        <p className="font-serif italic text-muted-foreground">
+          {t("studio.practice.noQuestions")}
+        </p>
       </div>
     );
 
   if (showResults) {
     return (
       <ResultsSummary
-        title="Quiz Complete!"
+        title={t("studio.quiz.completeTitle")}
         fraction={score / questions.length}
         value={score}
-        caption={`of ${questions.length}`}
+        caption={t("studio.quiz.ofTotal", { total: questions.length })}
         questions={questionStates.map((state, position) => ({
           state,
           onReview: () => reviewQuestion(position),
@@ -284,17 +288,17 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
           <>
             <Button variant="secondary" className="flex-1" onClick={() => reviewQuestion(0)}>
               <Eye />
-              Review
+              {t("studio.practice.review")}
             </Button>
             <Button className="flex-1" onClick={resetQuiz} disabled={isResetting}>
               {isResetting ? <Spinner /> : <RotateCcw />}
-              {isResetting ? "Resetting…" : "Try Again"}
+              {isResetting ? t("studio.practice.resetting") : t("studio.practice.tryAgain")}
             </Button>
           </>
         }
       >
         <p className="text-muted-foreground">
-          You scored {score} out of {questions.length}
+          {t("studio.quiz.scoredSummary", { score, total: questions.length })}
         </p>
       </ResultsSummary>
     );
@@ -304,7 +308,12 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
     <div className="relative flex h-full flex-col bg-background animate-in fade-in slide-in-from-right-4 duration-300">
       {onBack && (
         <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/80 p-4 backdrop-blur-sm md:hidden">
-          <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Back to Studio">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onBack}
+            aria-label={t("studio.backToStudio")}
+          >
             <ArrowLeft />
           </Button>
           <span className="truncate text-sm font-semibold text-foreground">{note.title}</span>
@@ -315,10 +324,8 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
           {reviewMode && (
             <Alert variant="warning" role="note">
               <Eye />
-              <AlertTitle>Review Mode</AlertTitle>
-              <AlertDescription>
-                You are viewing your previous answers. Selection is disabled.
-              </AlertDescription>
+              <AlertTitle>{t("studio.practice.reviewModeTitle")}</AlertTitle>
+              <AlertDescription>{t("studio.quiz.reviewModeDesc")}</AlertDescription>
             </Alert>
           )}
 
@@ -432,7 +439,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
               onClick={handlePrev}
               disabled={currentIndex === 0}
             >
-              {t("common.previous")}
+              {t("studio.practice.previous")}
             </Button>
             <span
               className={cn("inline-flex", isAnswered && !reviewMode && "animate-studio-nudge")}
@@ -443,7 +450,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ note, onNoteUpdate, onBack }
                 className="whitespace-nowrap sm:min-w-25"
                 onClick={handleNext}
               >
-                {currentIndex === questions.length - 1 ? t("common.finish") : t("common.next")}
+                {currentIndex === questions.length - 1
+                  ? t("common.finish")
+                  : t("studio.practice.next")}
               </Button>
             </span>
           </div>

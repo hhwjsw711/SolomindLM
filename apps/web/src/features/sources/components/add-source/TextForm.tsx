@@ -6,6 +6,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/compon
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { type StepFormProps, useReportBusy } from "./types";
 
 interface TextFormProps extends StepFormProps {
@@ -15,6 +16,7 @@ interface TextFormProps extends StepFormProps {
 }
 
 export function TextForm({ onUpload, isUploading, onDone, onBusyChange }: TextFormProps) {
+  const { t } = useI18n();
   const [value, setValue] = useState("");
   const [title, setTitle] = useState("");
   const id = useId();
@@ -55,25 +57,25 @@ export function TextForm({ onUpload, isUploading, onDone, onBusyChange }: TextFo
     >
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor={titleId}>Title (optional)</FieldLabel>
+          <FieldLabel htmlFor={titleId}>{t("sources.add.text.titleLabel")}</FieldLabel>
           <Input
             id={titleId}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={TEXT_TITLE_MAX_LENGTH}
-            placeholder="e.g. Lecture 3 notes"
+            placeholder={t("sources.add.text.titlePlaceholder")}
             disabled={pending}
           />
-          <FieldDescription>Leave blank and a title is written from the text.</FieldDescription>
+          <FieldDescription>{t("sources.add.text.titleHint")}</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor={id}>Text</FieldLabel>
+          <FieldLabel htmlFor={id}>{t("sources.add.text.bodyLabel")}</FieldLabel>
           <Textarea
             id={id}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Paste your text here..."
+            placeholder={t("sources.add.text.bodyPlaceholder")}
             disabled={pending}
             autoFocus
             className="h-48 resize-none"
@@ -84,10 +86,10 @@ export function TextForm({ onUpload, isUploading, onDone, onBusyChange }: TextFo
         <Button type="submit" disabled={!value.trim() || pending}>
           {pending ? (
             <>
-              <Spinner aria-hidden /> Adding...
+              <Spinner aria-hidden /> {t("sources.add.adding")}
             </>
           ) : (
-            "Add Source"
+            t("sources.add.addSourceCta")
           )}
         </Button>
       </div>

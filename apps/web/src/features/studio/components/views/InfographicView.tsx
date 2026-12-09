@@ -9,6 +9,7 @@ import {
 } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { InfographicNote } from "@/shared/types/index";
 import { cn } from "@/shared/utils/cn";
 
@@ -31,6 +32,7 @@ export const InfographicView: React.FC<InfographicViewProps> = ({
   registerControls,
   onFullscreenChange,
 }) => {
+  const { t } = useI18n();
   const [isFullscreen, setIsFullscreen] = useState(false);
   // Keyed by URL so a regenerated image starts blurred again and a past error doesn't stick.
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
@@ -100,7 +102,7 @@ export const InfographicView: React.FC<InfographicViewProps> = ({
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
         <Spinner className="size-8" />
-        <p className="italic text-muted-foreground">Generating your infographic…</p>
+        <p className="italic text-muted-foreground">{t("studio.infographic.generating")}</p>
         {note.metadata?.currentStep && (
           <p className="font-sans text-xs text-muted-foreground">{note.metadata.currentStep}</p>
         )}
@@ -116,9 +118,9 @@ export const InfographicView: React.FC<InfographicViewProps> = ({
           <EmptyMedia variant="icon">
             <ImageOff />
           </EmptyMedia>
-          <EmptyTitle>Infographic unavailable</EmptyTitle>
+          <EmptyTitle>{t("studio.infographic.unavailable")}</EmptyTitle>
           <EmptyDescription>
-            {note.metadata?.error || "The image could not be loaded"}
+            {note.metadata?.error || t("studio.infographic.loadError")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -150,7 +152,7 @@ export const InfographicView: React.FC<InfographicViewProps> = ({
           {note.imageUrl && (
             <img
               src={note.imageUrl}
-              alt={note.title || "Infographic"}
+              alt={note.title || t("studio.tool.infographic")}
               className={cn(
                 "relative size-full object-contain transition duration-700 ease-out motion-reduce:blur-none motion-reduce:scale-100",
                 loaded ? "scale-100 opacity-100 blur-none" : "scale-105 opacity-0 blur-md"

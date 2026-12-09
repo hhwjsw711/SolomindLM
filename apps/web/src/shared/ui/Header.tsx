@@ -128,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
         ref={spanRef}
         className="absolute opacity-0 pointer-events-none text-lg font-display font-bold whitespace-pre"
       >
-        {inputValue || "Enter title"}
+        {inputValue || t("header.enterTitle")}
       </span>
 
       {/* Left Section: logo (Go to Home) separate from notebook name (rename) */}
@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <img
             src="/logo.png"
-            alt="Better Memory Logo"
+            alt={t("header.logoAlt")}
             className="w-8 h-8 object-contain"
             onError={(e) => {
               // Fallback to 'N' if image doesn't exist

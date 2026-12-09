@@ -50,7 +50,7 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
     references,
     clarificationResponse,
   }) => {
-    const { t } = useI18n();
+    const { locale, t } = useI18n();
     const triggerId = useId();
     const hardGroundingChecks = useMemo(
       () => groundingChecks.filter((g) => !g.soft),
@@ -159,7 +159,7 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
         return { headerPrimary: historicalDetail.trim(), headerMeta: null as string | null };
       }
 
-      const fallback = getStatusMessage(currentPhase);
+      const fallback = getStatusMessage(currentPhase, locale);
       return {
         headerPrimary: fallback ?? t("chat.activity.working"),
         headerMeta: null as string | null,
@@ -176,6 +176,7 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
       aggregatedSources.length,
       references?.length,
       isStreaming,
+      locale,
       t,
     ]);
 
@@ -289,7 +290,9 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
                                   href={src.openUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  aria-label={`Open ${src.title} in a new tab`}
+                                  aria-label={t("chat.activity.openInNewTabAria", {
+                                    title: src.title,
+                                  })}
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   {src.badgeLabel}

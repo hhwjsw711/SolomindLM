@@ -1,9 +1,16 @@
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { GRID_CLASS } from "./gridClass";
 
 export function GridSkeleton({ count = 8 }: { count?: number }) {
+  const { t } = useI18n();
   return (
-    <div className={GRID_CLASS} role="status" aria-busy="true" aria-label="Loading notebooks">
+    <div
+      className={GRID_CLASS}
+      role="status"
+      aria-busy="true"
+      aria-label={t("notebooks.loadingAria")}
+    >
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}

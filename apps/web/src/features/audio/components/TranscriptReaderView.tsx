@@ -4,15 +4,17 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import type { ReaderLine } from "../transcript/transcriptLines";
 
 const SCROLL_KEYS = new Set(["PageUp", "PageDown", "ArrowUp", "ArrowDown", "Home", "End"]);
 
-const SPEAKERS = {
-  host_a: { label: "Host 1", className: "text-studio-audio" },
-  host_b: { label: "Host 2", className: "text-primary" },
-} as const;
+const SPEAKERS: Record<"host_a" | "host_b", { labelKey: TranslationKey; className: string }> = {
+  host_a: { labelKey: "audio.host1", className: "text-studio-audio" },
+  host_b: { labelKey: "audio.host2", className: "text-primary" },
+};
 
 export interface TranscriptReaderProps {
   lines: ReaderLine[];
@@ -41,6 +43,7 @@ export function TranscriptReaderView({
   syncing = false,
   onSeek,
 }: TranscriptReaderProps) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const [following, setFollowing] = useState(true);
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -151,24 +154,27 @@ export function TranscriptReaderView({
           <EmptyMedia variant="icon">
             <FileText />
           </EmptyMedia>
-          <EmptyTitle>No transcript</EmptyTitle>
+          <EmptyTitle>{t("audio.noTranscript")}</EmptyTitle>
         </EmptyHeader>
       </Empty>
     );
   }
 
   return (
-    <section aria-label="Transcript" className="relative flex min-h-0 flex-1 flex-col">
+    <section
+      aria-label={t("audio.transcriptAria")}
+      className="relative flex min-h-0 flex-1 flex-col"
+    >
       {/* Siblings of the scroller, not children: the fade mask would dim them too. */}
       {approximate && (
         <div className="absolute top-2 right-4 z-10">
           {syncing ? (
-            <Badge variant="secondary" title="Matching the transcript to the audio">
-              Syncing…
+            <Badge variant="secondary" title={t("audio.syncingTitle")}>
+              {t("audio.syncing")}
             </Badge>
           ) : (
-            <Badge variant="secondary" title="Timings are estimated for this older overview">
-              Approximate sync
+            <Badge variant="secondary" title={t("audio.approxSyncTitle")}>
+              {t("audio.approxSync")}
             </Badge>
           )}
         </div>
@@ -230,7 +236,7 @@ export function TranscriptReaderView({
                     speaker.className
                   )}
                 >
-                  {speaker.label}
+                  {t(speaker.labelKey)}
                 </span>
               )}
               <span className="block font-serif text-xl leading-snug font-semibold text-foreground md:text-2xl">
@@ -246,7 +252,7 @@ export function TranscriptReaderView({
         <div className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 animate-in duration-200 ease-out fade-in slide-in-from-bottom-2">
           <Button size="sm" variant="secondary" onClick={rejoin}>
             <LocateFixed />
-            Follow along
+            {t("audio.followAlong")}
           </Button>
         </div>
       )}

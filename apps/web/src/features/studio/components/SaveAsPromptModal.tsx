@@ -24,6 +24,8 @@ import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useToast } from "@/shared/contexts/useToast";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { type StudioTool, useCreatePrompt, usePublishPrompt } from "../services/promptsApi";
 import { useStudioDialogTheme } from "./customize/dialogContext";
@@ -50,15 +52,15 @@ type SaveAsPromptTriggerProps =
 
 type SaveAsPromptModalProps = SaveAsPromptBaseProps & SaveAsPromptTriggerProps;
 
-const TOOL_LABELS: Record<StudioTool, string> = {
-  report: "Reports",
-  spreadsheet: "Spreadsheets",
-  infographic: "Infographics",
-  flashcards: "Flashcards",
-  quiz: "Quizzes",
-  audio: "Audio",
-  writtenQuestions: "Written Questions",
-  mindmap: "Mind Maps",
+const TOOL_LABEL_KEYS: Record<StudioTool, TranslationKey> = {
+  report: "studio.prompts.tool.report",
+  spreadsheet: "studio.prompts.tool.spreadsheet",
+  infographic: "studio.prompts.tool.infographic",
+  flashcards: "studio.prompts.tool.flashcards",
+  quiz: "studio.prompts.tool.quiz",
+  audio: "studio.prompts.tool.audio",
+  writtenQuestions: "studio.prompts.tool.writtenQuestions",
+  mindmap: "studio.prompts.tool.mindmap",
 };
 
 const TITLE_MAX = 100;
@@ -125,16 +127,17 @@ function SavePromptForm({
   const [isSaving, setIsSaving] = useState(false);
   const createPrompt = useCreatePrompt();
   const publishPrompt = usePublishPrompt();
+  const { t } = useI18n();
   const { success, error: showError } = useToast();
   const id = useId();
 
   const handleSave = async () => {
     if (!title.trim()) {
-      showError("Please enter a title");
+      showError(t("studio.prompts.saveModal.titleRequired"));
       return;
     }
     if (!promptText.trim()) {
-      showError("Please enter prompt text");
+      showError(t("studio.prompts.saveModal.textRequired"));
       return;
     }
     setIsSaving(true);
@@ -149,13 +152,13 @@ function SavePromptForm({
       });
       if (makePublic && promptId) {
         await publishPrompt(promptId);
-        success("Prompt saved and published to the library!");
+        success(t("studio.prompts.saveModal.savedAndPublished"));
       } else {
-        success("Prompt saved to your library!");
+        success(t("studio.prompts.saveModal.savedLocal"));
       }
       onClose();
     } catch (err) {
-      showError(getUserFacingErrorMessage(err, "Failed to save prompt"));
+      showError(getUserFacingErrorMessage(err, t("studio.prompts.saveFailed")));
     } finally {
       setIsSaving(false);
     }
@@ -169,16 +172,16 @@ function SavePromptForm({
             data-testid="save-as-prompt-tool-label"
             className="font-sans text-xs text-muted-foreground"
           >
-            {TOOL_LABELS[studioTool]}
+            {t(TOOL_LABEL_KEYS[studioTool])}
           </p>
-          <DialogTitle>Save as Prompt</DialogTitle>
-          <DialogDescription>Keep it in your library to reuse later.</DialogDescription>
+          <DialogTitle>{t("studio.prompts.saveModal.title")}</DialogTitle>
+          <DialogDescription>{t("studio.prompts.saveModal.desc")}</DialogDescription>
         </div>
         <DialogClose asChild>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Close"
+            aria-label={t("common.close")}
             data-testid="save-as-prompt-close"
           >
             <X />
@@ -190,7 +193,7 @@ function SavePromptForm({
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor={`${id}-title`}>
-              Title{" "}
+              {t("studio.prompts.saveModal.titleLabel")}{" "}
               <span aria-hidden className="text-destructive">
                 *
               </span>
@@ -199,26 +202,28 @@ function SavePromptForm({
               id={`${id}-title`}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Focus on key concepts for exam prep"
+              placeholder={t("studio.prompts.saveModal.titlePlaceholder")}
               maxLength={TITLE_MAX}
               required
             />
             <CharacterCount length={title.length} max={TITLE_MAX} />
           </Field>
           <Field>
-            <FieldLabel htmlFor={`${id}-description`}>Description (optional)</FieldLabel>
+            <FieldLabel htmlFor={`${id}-description`}>
+              {t("studio.prompts.saveModal.descLabel")}
+            </FieldLabel>
             <Input
               id={`${id}-description`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Briefly describe what this prompt does..."
+              placeholder={t("studio.prompts.saveModal.descPlaceholder")}
               maxLength={DESCRIPTION_MAX}
             />
             <CharacterCount length={description.length} max={DESCRIPTION_MAX} />
           </Field>
           <Field>
             <FieldLabel htmlFor={`${id}-prompt`}>
-              Prompt text{" "}
+              {t("studio.prompts.saveModal.textLabel")}{" "}
               <span aria-hidden className="text-destructive">
                 *
               </span>
@@ -227,7 +232,7 @@ function SavePromptForm({
               id={`${id}-prompt`}
               value={promptText}
               onChange={(e) => setPromptText(e.target.value)}
-              placeholder="Enter your custom prompt..."
+              placeholder={t("studio.prompts.saveModal.textPlaceholder")}
               maxLength={PROMPT_MAX}
               className="h-32 resize-none"
             />
@@ -241,21 +246,20 @@ function SavePromptForm({
               onCheckedChange={(checked) => setMakePublic(checked === true)}
             />
             <FieldContent>
-              <FieldLabel htmlFor={`${id}-public`}>Share in the public library</FieldLabel>
+              <FieldLabel htmlFor={`${id}-public`}>
+                {t("studio.prompts.saveModal.sharePublic")}
+              </FieldLabel>
               <FieldDescription>
                 {makePublic
-                  ? "Anyone can discover and use this prompt"
-                  : "Only you can see and use this prompt"}
+                  ? t("studio.prompts.saveModal.sharePublicDesc")
+                  : t("studio.prompts.saveModal.privateDesc")}
               </FieldDescription>
             </FieldContent>
           </Field>
           {makePublic && (
             <Alert>
               <Eye />
-              <AlertDescription>
-                Your prompt will be visible in the public library. Other users can save and rate it.
-                You can always unpublish it later from the "My Prompts" tab.
-              </AlertDescription>
+              <AlertDescription>{t("studio.prompts.saveModal.publicAlert")}</AlertDescription>
             </Alert>
           )}
         </FieldGroup>
@@ -264,7 +268,7 @@ function SavePromptForm({
       <div className="px-6 pt-2 pb-6">
         <DialogFooter>
           <Button variant="ghost" onClick={onClose} disabled={isSaving}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             onClick={() => void handleSave()}
@@ -275,7 +279,9 @@ function SavePromptForm({
             ) : (
               <Bookmark data-icon="inline-start" />
             )}
-            {isSaving ? "Saving..." : "Save Prompt"}
+            {isSaving
+              ? t("studio.prompts.saveModal.saving")
+              : t("studio.prompts.saveModal.saveCta")}
           </Button>
         </DialogFooter>
       </div>

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/shared/contexts/useToast";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { DEFAULT_COVER_COLOR } from "@/shared/notebook/coverColor";
 import { DEFAULT_NOTEBOOK_ICON } from "@/shared/notebook/notebookIcons";
 import { NotebookItem } from "@/shared/types/index";
@@ -28,6 +29,7 @@ export function useNotebookCRUD({
   const createNotebook = useCreateNotebook();
   const updateNotebook = useUpdateNotebook();
   const deleteNotebook = useDeleteNotebook();
+  const { t } = useI18n();
   const { handleLimitError } = useLimitErrorToast();
   const { error: toastError } = useToast();
 
@@ -41,13 +43,13 @@ export function useNotebookCRUD({
 
   const handleCreateNotebook = useCallback(async () => {
     if (!isAuthenticated || !user) {
-      onRequireAuth?.("Sign in to create a notebook.");
+      onRequireAuth?.(t("notebooks.auth.create"));
       return;
     }
 
     try {
       const newNotebook = await createNotebook({
-        title: "Untitled Notebook",
+        title: t("notebooks.untitled"),
         coverColor: DEFAULT_COVER_COLOR,
         icon: DEFAULT_NOTEBOOK_ICON,
       });
@@ -56,7 +58,7 @@ export function useNotebookCRUD({
       console.error("Failed to create notebook:", error);
       const handled = await handleLimitError(error);
       if (!handled.isLimitError) {
-        notifyError(error, "Failed to create notebook");
+        notifyError(error, t("notebooks.error.create"));
       }
     }
   }, [
@@ -67,12 +69,13 @@ export function useNotebookCRUD({
     handleLimitError,
     notifyError,
     onRequireAuth,
+    t,
   ]);
 
   const handleUpdateNotebook = useCallback(
     async (id: string, updates: Partial<NotebookItem>) => {
       if (!isAuthenticated || !user) {
-        onRequireAuth?.("Sign in to update notebooks.");
+        onRequireAuth?.(t("notebooks.auth.update"));
         return;
       }
 
@@ -88,7 +91,7 @@ export function useNotebookCRUD({
           setNotebookTitle(updates.title);
         }
       } catch (error) {
-        notifyError(error, "Failed to update notebook");
+        notifyError(error, t("notebooks.error.update"));
       }
     },
     [
@@ -99,13 +102,14 @@ export function useNotebookCRUD({
       setNotebookTitle,
       notifyError,
       onRequireAuth,
+      t,
     ]
   );
 
   const handleDeleteNotebook = useCallback(
     async (id: string) => {
       if (!isAuthenticated || !user) {
-        onRequireAuth?.("Sign in to delete notebooks.");
+        onRequireAuth?.(t("notebooks.auth.delete"));
         return;
       }
 
@@ -115,10 +119,19 @@ export function useNotebookCRUD({
           navigate(isNativeShell() ? "/home" : "/");
         }
       } catch (error) {
-        notifyError(error, "Failed to delete notebook");
+        notifyError(error, t("notebooks.error.delete"));
       }
     },
-    [isAuthenticated, user, deleteNotebook, activeNotebookId, navigate, notifyError, onRequireAuth]
+    [
+      isAuthenticated,
+      user,
+      deleteNotebook,
+      activeNotebookId,
+      navigate,
+      notifyError,
+      onRequireAuth,
+      t,
+    ]
   );
 
   return useMemo(

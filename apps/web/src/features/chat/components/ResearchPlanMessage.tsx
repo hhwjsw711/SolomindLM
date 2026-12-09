@@ -64,7 +64,7 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
   onOpenTable,
   onOpenReport,
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [submitting, setSubmitting] = useState(false);
 
   const plan = useResearchPlan(planId);
@@ -105,8 +105,8 @@ export const ResearchPlanMessage: React.FC<ResearchPlanMessageProps> = ({
 
   const steps = useMemo(() => {
     if (!stepsData) return [];
-    return mapDeepResearchSteps(stepsData, displaySubQuestions);
-  }, [stepsData, displaySubQuestions]);
+    return mapDeepResearchSteps(stepsData, displaySubQuestions, locale);
+  }, [stepsData, displaySubQuestions, locale]);
 
   const loadingFromServer = plan === undefined && displaySubQuestions.length === 0;
   const missingPlan = plan === null && displaySubQuestions.length === 0;

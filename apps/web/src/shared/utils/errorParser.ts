@@ -526,7 +526,7 @@ export function getServiceErrorMessage(
       return translate(locale, "error.service.storageFailed", { operation: parsed.operation });
     case "input_validation":
       if (locale === "en" && parsed.detail) return parsed.detail;
-      return parsed.detail || translate(locale, "error.service.invalidInput");
+      return translate(locale, "error.service.invalidInput");
     case "endpoint":
       if (locale !== "en") {
         if (parsed.code === "UNAUTHENTICATED") {

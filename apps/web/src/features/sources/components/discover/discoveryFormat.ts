@@ -1,3 +1,5 @@
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 import type { Source, UnifiedDiscoveryResult } from "@/shared/types/index";
 import { normalizeSourceUrlForNotebookMatch } from "@/shared/utils/sourceUrlMatch";
 
@@ -58,20 +60,22 @@ export function relevanceLevel(score: number): RelevanceLevel {
 }
 
 /** Access hint aligned with notebook `fulltextStatus` copy. Labels and titles match the old chips. */
-export function accessInfo(r: UnifiedDiscoveryResult): { label: string; title?: string } | null {
+export function accessInfo(
+  r: UnifiedDiscoveryResult,
+  locale: UiLocale = "en"
+): { label: string; title?: string } | null {
   if (r.sourceType !== "academic") return null;
   if (r.metadata.pdfUrl?.trim()) {
     return {
-      label: "OA PDF",
-      title:
-        "An open-access PDF is available. We try to ingest it; some repositories block automated downloads.",
+      label: translate(locale, "discover.access.oaPdf"),
+      title: translate(locale, "discover.access.oaPdfTitle"),
     };
   }
-  if (r.metadata.openAccess) return { label: "Open access" };
+  if (r.metadata.openAccess) return { label: translate(locale, "discover.access.openAccess") };
   if (r.metadata.landingPageUrl?.trim() || r.metadata.doi?.trim()) {
-    return { label: "External access" };
+    return { label: translate(locale, "discover.access.externalAccess") };
   }
-  return { label: "Metadata only" };
+  return { label: translate(locale, "discover.access.metadataOnly") };
 }
 
 /** Keys (normalized URL, OpenAlex id, DOI) identifying what the notebook already holds. */

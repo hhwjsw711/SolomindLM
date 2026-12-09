@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 
 // ── Types ────────────────────────────────────────────────────────────────
@@ -60,28 +61,31 @@ export const CitationStylePicker: React.FC<CitationStylePickerProps> = ({
   disabled = false,
   className,
   id,
-}) => (
-  <Select
-    value={value}
-    onValueChange={(next) => onChange(next as CitationStyle)}
-    disabled={disabled}
-  >
-    <SelectTrigger
-      id={id}
-      // With an id, a visible FieldLabel names it; an aria-label would override that label.
-      aria-label={id ? undefined : "Select citation style"}
-      className={cn("w-full", className)}
+}) => {
+  const { t } = useI18n();
+  return (
+    <Select
+      value={value}
+      onValueChange={(next) => onChange(next as CitationStyle)}
+      disabled={disabled}
     >
-      <SelectValue />
-    </SelectTrigger>
-    <SelectContent position="popper" align="end">
-      <SelectGroup>
-        {STYLE_OPTIONS.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectGroup>
-    </SelectContent>
-  </Select>
-);
+      <SelectTrigger
+        id={id}
+        // With an id, a visible FieldLabel names it; an aria-label would override that label.
+        aria-label={id ? undefined : t("studio.citationStyle.selectAria")}
+        className={cn("w-full", className)}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent position="popper" align="end">
+        <SelectGroup>
+          {STYLE_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+};

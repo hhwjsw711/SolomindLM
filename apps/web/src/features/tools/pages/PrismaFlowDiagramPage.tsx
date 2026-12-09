@@ -38,7 +38,7 @@ export default function PrismaFlowDiagramPage() {
   const [authOpen, setAuthOpen] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const toast = useToast();
-  const warnings = useMemo(() => checkPrismaCounts(state), [state]);
+  const warnings = useMemo(() => checkPrismaCounts(state, locale), [state, locale]);
 
   // Keep the diagram in the URL so a reload or a shared link reopens it. Written on every change,
   // not debounced: a link clicked right after typing must not leave the last edit out of history.

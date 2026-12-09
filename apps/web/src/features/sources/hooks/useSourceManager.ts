@@ -1,6 +1,7 @@
 import type { DocumentSummary } from "@convex/documents/listSummary";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { Source } from "@/shared/types/index";
 import { documentToSource } from "@/shared/utils/documentToSource";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
@@ -28,6 +29,7 @@ interface UseSourceManagerProps {
 }
 
 export function useSourceManager({ documents, notebookId }: UseSourceManagerProps) {
+  const { t } = useI18n();
   const [sources, setSources] = useState<Source[]>([]);
   const sourcesRef = useRef<Source[]>([]);
   useEffect(() => {
@@ -120,13 +122,13 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
             return [...prev.slice(0, at), removed, ...prev.slice(at)];
           });
         }
-        showError(getUserFacingErrorMessage(error, "Failed to delete source"));
+        showError(getUserFacingErrorMessage(error, t("sources.manager.deleteFailed")));
       } finally {
         // A Convex mutation resolves after its result reaches the client's queries.
         deletingIdsRef.current.delete(sourceId);
       }
     },
-    [deleteDocumentMutation, showError]
+    [deleteDocumentMutation, showError, t]
   );
 
   const handleDeleteSelectedSources = useCallback(
@@ -136,10 +138,10 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
         await removeManyDocuments(ids);
       } catch (error) {
         console.error("Failed to delete sources:", error);
-        showError(getUserFacingErrorMessage(error, "Failed to delete sources"));
+        showError(getUserFacingErrorMessage(error, t("sources.manager.deleteManyFailed")));
       }
     },
-    [removeManyDocuments, showError]
+    [removeManyDocuments, showError, t]
   );
 
   const handleRenameSource = useCallback(
@@ -155,10 +157,10 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
             prev.map((s) => (s.id === sourceId ? { ...s, title: previousTitle } : s))
           );
         }
-        showError(getUserFacingErrorMessage(error, "Failed to rename source"));
+        showError(getUserFacingErrorMessage(error, t("sources.manager.renameFailed")));
       }
     },
-    [updateDocument, showError]
+    [updateDocument, showError, t]
   );
 
   return useMemo(

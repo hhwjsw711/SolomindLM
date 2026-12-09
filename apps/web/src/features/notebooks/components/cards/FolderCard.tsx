@@ -1,5 +1,6 @@
 import { Settings2, Trash2 } from "lucide-react";
 import { Card } from "@/shared/components/ui/card";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { COVER_ICON_CLASS, coverFillClass } from "@/shared/notebook/coverColor";
 import { folderIcon } from "@/shared/notebook/notebookIcons";
 import type { FolderItem } from "@/shared/types/index";
@@ -24,24 +25,29 @@ export function FolderCard({
   onOpenFolderCustomize,
   onDeleteFolder,
 }: FolderCardProps) {
+  const { locale, t } = useI18n();
   const { confirm, ConfirmDialogComponent } = useConfirmDialog();
   const Icon = folderIcon(folder.icon);
   const fill = coverFillClass(folder.color);
-  const meta = folderMeta(folder);
+  const meta = folderMeta(folder, locale);
   const menu = (
     <CardActionsMenu
-      label="Folder actions"
+      label={t("notebooks.card.folderActionsAria")}
       actions={[
-        { label: "Customize", icon: Settings2, onSelect: onOpenFolderCustomize },
+        { label: t("notebooks.card.customize"), icon: Settings2, onSelect: onOpenFolderCustomize },
         {
-          label: "Delete",
+          label: t("common.delete"),
           icon: Trash2,
           destructive: true,
           onSelect: async () => {
             const ok = await confirm(
-              "Delete Folder",
-              `Are you sure you want to delete "${folder.name}"? This will also remove all notebooks inside this folder.`,
-              { confirmText: "Delete", cancelText: "Cancel", variant: "danger" }
+              t("notebooks.card.deleteFolderTitle"),
+              t("notebooks.card.deleteFolderMessage", { name: folder.name }),
+              {
+                confirmText: t("common.delete"),
+                cancelText: t("common.cancel"),
+                variant: "danger",
+              }
             );
             if (ok) onDeleteFolder(folder.id);
           },

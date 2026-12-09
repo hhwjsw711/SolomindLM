@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { SpreadsheetNote } from "@/shared/types/index";
 import { downloadBlob } from "@/shared/utils/downloadFile";
 import { useSaveSpreadsheetData } from "../../services/spreadsheetsApi";
@@ -33,11 +34,11 @@ function downloadCsv(grid: Grid, title: string) {
   downloadBlob(blob, `${safeFileName(title)}.csv`);
 }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown, fallback: string): string {
   if (typeof error === "object" && error !== null) {
-    return (error as { message?: string }).message || "An unknown error occurred";
+    return (error as { message?: string }).message || fallback;
   }
-  return typeof error === "string" && error ? error : "An unknown error occurred";
+  return typeof error === "string" && error ? error : fallback;
 }
 
 /**
@@ -62,6 +63,7 @@ export const SpreadsheetView: React.FC<SpreadsheetViewProps> = ({ note, readOnly
 );
 
 function SpreadsheetSheet({ note, readOnly: viewerReadOnly = false }: SpreadsheetViewProps) {
+  const { t } = useI18n();
   const readOnly = viewerReadOnly || note.status !== "completed";
   const isFailed = note.status === "failed";
 
@@ -128,7 +130,7 @@ function SpreadsheetSheet({ note, readOnly: viewerReadOnly = false }: Spreadshee
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="Download CSV"
+          aria-label={t("studio.sheet.downloadCsvAria")}
           disabled={!hasTable}
           onClick={() => downloadCsv(grid, note.title)}
         >
@@ -140,8 +142,10 @@ function SpreadsheetSheet({ note, readOnly: viewerReadOnly = false }: Spreadshee
         <div className="px-4 pb-3">
           <Alert variant="destructive">
             <XCircle />
-            <AlertTitle>Spreadsheet generation failed</AlertTitle>
-            <AlertDescription>{errorMessage(note.metadata?.error)}</AlertDescription>
+            <AlertTitle>{t("studio.sheet.failedTitle")}</AlertTitle>
+            <AlertDescription>
+              {errorMessage(note.metadata?.error, t("studio.lit.unknownError"))}
+            </AlertDescription>
           </Alert>
         </div>
       )}
@@ -155,7 +159,7 @@ function SpreadsheetSheet({ note, readOnly: viewerReadOnly = false }: Spreadshee
           <EmptyHeader>
             <EmptyMedia variant="icon">{isFailed ? <XCircle /> : <Table2 />}</EmptyMedia>
             <EmptyTitle>
-              {isFailed ? "Spreadsheet generation failed" : "No data to display"}
+              {isFailed ? t("studio.sheet.failedTitle") : t("studio.sheet.noData")}
             </EmptyTitle>
           </EmptyHeader>
         </Empty>
@@ -163,7 +167,7 @@ function SpreadsheetSheet({ note, readOnly: viewerReadOnly = false }: Spreadshee
 
       {hasTable && !readOnly && (
         <p className="hidden px-4 pb-3 font-sans text-xs text-muted-foreground md:block">
-          Click a cell, then type to edit · Enter, Tab and the arrow keys move · Esc cancels
+          {t("studio.sheet.keyboardHint")}
         </p>
       )}
     </div>

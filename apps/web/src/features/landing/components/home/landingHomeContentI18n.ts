@@ -1,3 +1,10 @@
+import {
+  type DailyFeature,
+  type FeatureLimit,
+  FREE_FEATURE_LIMITS,
+  type LimitWindow,
+  PRO_FEATURE_LIMITS,
+} from "@convex/_lib/errors";
 import { FREE_PLAN_FEATURES, PRO_PLAN_FEATURES } from "@/features/billing/planFeatures";
 import { formatUsd, PRO_PRICE_USD } from "@/features/billing/planPricing";
 import type { UiLocale } from "@/shared/i18n/locales";
@@ -21,7 +28,7 @@ const ZH_SOURCE_LABELS: Record<string, string> = {
   Audio: "音频录音",
   Scans: "扫描件",
   "Research papers": "学术论文",
-  "Google Drive": "Google 云端硬盘",
+  "Google Drive": "Google Drive",
 };
 
 const ZH_STUDIO_TILES: Record<string, { title: string; description: string }> = {
@@ -34,7 +41,7 @@ const ZH_STUDIO_TILES: Record<string, { title: string; description: string }> = 
   Flashcards: { title: "记忆闪卡", description: "基于资料自动生成的间隔重复闪卡" },
   Quiz: { title: "互动测验", description: "每道选择题都附带详细原理解析" },
   Infographic: { title: "信息图", description: "将复杂要点提炼成一目了然的视觉图表" },
-  "Written questions": { title: "简答题练习", description: "开放式作答并获得对照资料的即时反馈" },
+  "Written questions": { title: "问答题", description: "开放式作答并获得对照资料的即时反馈" },
   Spreadsheets: { title: "电子表格", description: "从资料中提取结构化对比表格" },
   "Shared notebooks": { title: "共享笔记本", description: "通过链接协作或复制他人公开笔记本" },
 };
@@ -54,45 +61,53 @@ const ZH_AUDIENCES: Record<
 > = {
   students: {
     tab: "学生",
-    heading: "从课件到真正掌握，一站搞定。",
-    body: "上传讲义、教材和课堂录音，围绕资料提问，并用间隔重复闪卡和测验备考。",
-    steps: ["上传本周的课件与笔记", "生成带详细解析的闪卡和测验", "在遗忘临界点按节奏高效复习"],
-    linkLabel: "探索学生学习工具",
-    notebookTitle: "神经科学 204 期中复习",
-    notebookMeta: "8 个来源 · 今日待复习 24 张闪卡",
-    outputLabels: ["记忆闪卡", "模拟测验", "音频复盘"],
+    heading: "九天冲刺，十四讲课程，一本搞定。",
+    body: "将整门课程的资料放进同一个笔记本，随时针对没听懂的地方提问，并基于你的课件自动生成复习材料。",
+    steps: [
+      "上传整门课程的课件、阅读材料与录音",
+      "随时对没理解的概念提问并核对出处",
+      "用记忆闪卡和模拟测验高效备考",
+    ],
+    linkLabel: "学生版 Better Memory",
+    notebookTitle: "经济学 101 · 期中复习",
+    notebookMeta: "14 个来源 · 今日已编辑",
+    outputLabels: ["62 张闪卡", "模拟测验", "思维导图", "音频复盘"],
+  },
+  medical: {
+    tab: "医学生",
+    heading: "知识点太密，容不得半点蒙混。",
+    body: "把高密度医学讲义转化为在遗忘临界点推送的间隔重复闪卡，并用问答题检验你的临床推理而非死记硬背。",
+    steps: [
+      "导入本周讲义与对应教材章节",
+      "生成闪卡组并按每日待复习计划巩固",
+      "作答问答题并对照原始课件获得批改反馈",
+    ],
+    linkLabel: "医学生专属闪卡",
+    notebookTitle: "药理学 · 第 6 周",
+    notebookMeta: "5 个来源 · 2 小时前编辑",
+    outputLabels: ["24 张闪卡 · 12 张待复习", "问答题", "8 分钟音频复盘"],
   },
   researchers: {
     tab: "科研人员",
-    heading: "更快阅读文献，结论有据可查。",
-    body: "检索学术论文、导入 DOI / BibTeX，筛选文献并生成带 PRISMA 流程图的文献综述。",
+    heading: "从 200 篇论文中筛出真正关键的 12 篇。",
+    body: "检索并导入学术论文，记录可追溯的纳入与排除理由，并按指定引文格式起草文献综述。",
     steps: [
-      "检索并导入相关研究论文",
-      "逐篇筛选并记录纳入/排除理由",
-      "生成带引用的综述报告与对比表",
+      "检索论文，或通过 DOI、BibTeX 与 Zotero 导入",
+      "逐篇筛选并记录清晰的纳入与排除理由",
+      "生成附带 PRISMA 流程图的文献综述草稿",
     ],
-    linkLabel: "探索科研工作流",
-    notebookTitle: "临床试验系统综述",
-    notebookMeta: "42 篇论文 · 已附 PRISMA 流程图",
-    outputLabels: ["文献综述", "研究对比表", "深度研究"],
-  },
-  medical: {
-    tab: "医学与法律",
-    heading: "面对海量专业资料，不漏关键细节。",
-    body: "将厚重的诊疗指南、判例和讲义放进同一个笔记本，每个回答都直接定位到原文段落。",
-    steps: ["导入教材章节、指南与案例", "针对复杂概念提问并核对出处", "用简答题检验临床或法理表达"],
-    linkLabel: "探索简答题练习",
-    notebookTitle: "心血管病学与指南精读",
-    notebookMeta: "14 个来源 · 3 份学习指南",
-    outputLabels: ["简答题", "思维导图", "学习报告"],
+    linkLabel: "AI 文献综述",
+    notebookTitle: "学位论文 · 第二章",
+    notebookMeta: "48 篇论文 · 昨日已编辑",
+    outputLabels: ["文献对比表", "综述草稿 · APA 7", "深度研究"],
   },
   professionals: {
     tab: "职场人士",
-    heading: "快速产出简报，每条数据可溯源。",
+    heading: "快速产出简报，每条结论有据可查。",
     body: "丢进行业报告和长文档，快速生成附带引用的简报，随时点击核对原始页面。",
     steps: [
-      "添加行业报告、PPT 与网页链接",
-      "按需生成结构化简报或对比表",
+      "添加行业报告、演示文稿与网页链接",
+      "按需生成指定格式的结构化简报",
       "一键分享笔记本给团队成员",
     ],
     linkLabel: "基于来源生成报告",
@@ -102,19 +117,78 @@ const ZH_AUDIENCES: Record<
   },
 };
 
-const ZH_FREE_FEATURES = [
-  "最多 5 个笔记本，每个最多 20 个来源",
-  "每日无限基础对话与来源引用",
-  "闪卡、测验、思维导图、报告与音频概览",
-  "基础文献检索与免费导出工具",
-];
+function getWindowLabel(locale: UiLocale, window: LimitWindow): string {
+  if (window === "day") return translate(locale, "billing.window.day");
+  if (window === "week") return translate(locale, "billing.window.week");
+  return translate(locale, "billing.window.month");
+}
 
-const ZH_PRO_FEATURES = [
-  "最多 200 个笔记本，每个最多 200 个来源",
-  "更高频次的深度研究、文献综述与 AI 生成配额",
-  "优先访问高级推理模型与全部 Studio 工具",
-  "完整引文格式导出与高配额 PDF / 音频处理",
-];
+function requireLimit(limit: FeatureLimit | null, feature: DailyFeature): FeatureLimit {
+  if (!limit) throw new Error(`${feature} has no Free limit`);
+  return limit;
+}
+
+function getLocalizedFreeFeatures(locale: UiLocale): string[] {
+  const chat = requireLimit(FREE_FEATURE_LIMITS.chat, "chat");
+  const flashcard = requireLimit(FREE_FEATURE_LIMITS.flashcard, "flashcard");
+  const audio = requireLimit(FREE_FEATURE_LIMITS.audio, "audio");
+  const litReview = requireLimit(FREE_FEATURE_LIMITS.literatureReview, "literatureReview");
+  return [
+    translate(locale, "billing.feature.freeNotebooks"),
+    translate(locale, "billing.feature.chatMessages", {
+      count: chat.rate,
+      window: getWindowLabel(locale, chat.window),
+    }),
+    translate(locale, "billing.feature.freeStudioTools", {
+      count: flashcard.rate,
+      window: getWindowLabel(locale, flashcard.window),
+    }),
+    translate(locale, "billing.feature.audioRecaps", {
+      count: audio.rate,
+      window: getWindowLabel(locale, audio.window),
+    }),
+    translate(locale, "billing.feature.freeLitReview", {
+      count: litReview.rate,
+      window: getWindowLabel(locale, litReview.window),
+    }),
+  ];
+}
+
+function getLocalizedProFeatures(locale: UiLocale): string[] {
+  const chat = PRO_FEATURE_LIMITS.chat;
+  const flashcard = PRO_FEATURE_LIMITS.flashcard;
+  const audio = PRO_FEATURE_LIMITS.audio;
+  const litReview = PRO_FEATURE_LIMITS.literatureReview;
+  const deepResearch = PRO_FEATURE_LIMITS.deepResearch;
+  const infographic = PRO_FEATURE_LIMITS.infographic;
+  return [
+    translate(locale, "billing.feature.proNotebooks"),
+    translate(locale, "billing.feature.chatMessages", {
+      count: chat.rate,
+      window: getWindowLabel(locale, chat.window),
+    }),
+    translate(locale, "billing.feature.proStudioTools", {
+      count: flashcard.rate,
+      window: getWindowLabel(locale, flashcard.window),
+    }),
+    translate(locale, "billing.feature.audioRecaps", {
+      count: audio.rate,
+      window: getWindowLabel(locale, audio.window),
+    }),
+    translate(locale, "billing.feature.proLitReviews", {
+      count: litReview.rate,
+      window: getWindowLabel(locale, litReview.window),
+    }),
+    translate(locale, "billing.feature.deepResearch", {
+      count: deepResearch.rate,
+      window: getWindowLabel(locale, deepResearch.window),
+    }),
+    translate(locale, "billing.feature.infographics", {
+      count: infographic.rate,
+      window: getWindowLabel(locale, infographic.window),
+    }),
+  ];
+}
 
 export function getLocalizedSourceTypes(locale: UiLocale): SourceType[] {
   if (locale === "en") return SOURCE_TYPES;
@@ -174,7 +248,7 @@ export function getLocalizedPlans(locale: UiLocale): Plan[] {
             annual: translate(locale, "landing.pricing.freePeriod"),
             monthly: translate(locale, "landing.pricing.freePeriod"),
           },
-          features: ZH_FREE_FEATURES,
+          features: getLocalizedFreeFeatures(locale),
           cta: translate(locale, "landing.pricing.freeCta"),
         }
       : {
@@ -187,7 +261,7 @@ export function getLocalizedPlans(locale: UiLocale): Plan[] {
             }),
             monthly: translate(locale, "landing.pricing.proMonthlyPeriod"),
           },
-          features: ZH_PRO_FEATURES,
+          features: getLocalizedProFeatures(locale),
           cta: translate(locale, "landing.pricing.proCta"),
         }
   );

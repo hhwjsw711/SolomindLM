@@ -156,7 +156,11 @@ export function CoverCustomizeDialog({
               {iconNames.map((iconName) => {
                 const Icon = COVER_ICONS[iconName];
                 return (
-                  <ToggleGroupItem key={iconName} value={iconName} aria-label={`${iconName} icon`}>
+                  <ToggleGroupItem
+                    key={iconName}
+                    value={iconName}
+                    aria-label={t("modal.cover.iconAria", { name: iconName })}
+                  >
                     <Icon />
                   </ToggleGroupItem>
                 );

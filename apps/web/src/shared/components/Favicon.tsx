@@ -1,5 +1,6 @@
 import { Globe } from "lucide-react";
 import React, { useMemo, useState } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 function extractHostname(url: string): string | null {
   try {
@@ -33,6 +34,7 @@ export const Favicon: React.FC<FaviconProps> = ({
   fallback,
   fit = "contain",
 }) => {
+  const { t } = useI18n();
   const [error, setError] = useState(false);
 
   const hostname = useMemo(() => (url ? extractHostname(url) : null), [url]);
@@ -52,7 +54,7 @@ export const Favicon: React.FC<FaviconProps> = ({
   return (
     <img
       src={src}
-      alt={hostname ? `${hostname} favicon` : "Site favicon"}
+      alt={hostname ? t("common.hostFavicon", { hostname }) : t("common.siteFavicon")}
       width={size}
       height={size}
       loading="lazy"

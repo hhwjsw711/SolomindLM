@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 export const PLAYBACK_RATES = [1, 1.25, 1.5, 2] as const;
@@ -27,6 +28,7 @@ export function formatAudioTime(seconds: number): string {
 }
 
 export function useAudioPlayer(sourceUrl: string | null | undefined) {
+  const { t } = useI18n();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -149,9 +151,9 @@ export function useAudioPlayer(sourceUrl: string | null | undefined) {
 
       await audio.play();
     } catch (playError) {
-      setError(getUserFacingErrorMessage(playError, "Audio playback failed"));
+      setError(getUserFacingErrorMessage(playError, t("audio.playbackFailed")));
     }
-  }, [sourceUrl]);
+  }, [sourceUrl, t]);
 
   const pause = useCallback(() => {
     audioRef.current?.pause();

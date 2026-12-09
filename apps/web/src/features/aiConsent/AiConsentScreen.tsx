@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { AiProviderList } from "./AiProviderList";
 import { AI_CONSENT_VERSION } from "./aiConsentCopy";
 
@@ -14,6 +15,7 @@ interface AiConsentScreenProps {
 
 /** App Store guidelines 5.1.1(i) / 5.1.2(i): what is sent, to whom, and permission first. */
 export function AiConsentScreen({ onDeclined }: AiConsentScreenProps) {
+  const { t } = useI18n();
   const grant = useMutation(api.userPreferences.index.grantAiConsent);
   const decline = useMutation(api.userPreferences.index.declineAiConsent);
   const { showError } = useServiceErrorToast();
@@ -45,24 +47,21 @@ export function AiConsentScreen({ onDeclined }: AiConsentScreenProps) {
   return (
     <main className="flex min-h-dvh w-full justify-center bg-background px-4 py-8">
       <div className="flex w-full max-w-md flex-col gap-5">
-        <h1 className="font-display text-2xl text-foreground">How Better Memory uses AI</h1>
-        <p className="text-muted-foreground">
-          To answer your questions and build study materials, Better Memory sends some of your
-          content to these services:
-        </p>
+        <h1 className="font-display text-2xl text-foreground">{t("aiConsent.screen.title")}</h1>
+        <p className="text-muted-foreground">{t("aiConsent.screen.intro")}</p>
         <AiProviderList />
         <p className="text-sm text-muted-foreground">
-          Change this any time in the menu.{" "}
+          {t("aiConsent.screen.footerPrefix")}{" "}
           <Link to="/privacy" className="text-link underline">
-            Privacy policy
+            {t("aiConsent.screen.privacyPolicy")}
           </Link>
         </p>
         <div className="flex flex-col gap-2">
           <Button size="lg" onClick={handleAllow} disabled={pending !== null}>
-            Allow and continue
+            {t("aiConsent.screen.allow")}
           </Button>
           <Button size="lg" variant="secondary" onClick={handleDecline} disabled={pending !== null}>
-            Not now
+            {t("aiConsent.screen.notNow")}
           </Button>
         </div>
       </div>

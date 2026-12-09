@@ -1,4 +1,6 @@
 import type { PaperScope } from "@convex/literatureReview/notebookPapers";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 import type { Source } from "@/shared/types";
 
 /**
@@ -13,9 +15,19 @@ export function selectedNotebookPaperIds(sources: readonly Source[]): string[] {
     .map((s) => s.id);
 }
 
-export function paperScopeLabel(scope: PaperScope, paperCount: number): string {
-  const papers = paperCount === 1 ? "paper" : `${paperCount} papers`;
-  return scope === "papers_only" ? `Only your ${papers}` : `Your ${papers} + search`;
+export function paperScopeLabel(
+  scope: PaperScope,
+  paperCount: number,
+  locale: UiLocale = "en"
+): string {
+  if (scope === "papers_only") {
+    return paperCount === 1
+      ? translate(locale, "research.papers.scopeOnlyOne")
+      : translate(locale, "research.papers.scopeOnlyMany", { count: paperCount });
+  }
+  return paperCount === 1
+    ? translate(locale, "research.papers.scopeAndSearchOne")
+    : translate(locale, "research.papers.scopeAndSearchMany", { count: paperCount });
 }
 
 interface IncludedRowLike {
@@ -39,14 +51,21 @@ export function countNotebookAndSearchPapers(rows: readonly IncludedRowLike[]): 
 }
 
 /** How the completion message counts the included papers. */
-export function includedPapersPhrase({
-  notebook,
-  search,
-}: {
-  notebook: number;
-  search: number;
-}): string {
-  if (notebook === 0) return `${search} papers`;
-  if (search === 0) return notebook === 1 ? "your paper" : `your ${notebook} papers`;
-  return `${notebook} of your papers + ${search} from search`;
+export function includedPapersPhrase(
+  {
+    notebook,
+    search,
+  }: {
+    notebook: number;
+    search: number;
+  },
+  locale: UiLocale = "en"
+): string {
+  if (notebook === 0) return translate(locale, "research.papers.includedSearchOnly", { search });
+  if (search === 0) {
+    return notebook === 1
+      ? translate(locale, "research.papers.includedNotebookOnlyOne")
+      : translate(locale, "research.papers.includedNotebookOnlyMany", { notebook });
+  }
+  return translate(locale, "research.papers.includedBoth", { notebook, search });
 }

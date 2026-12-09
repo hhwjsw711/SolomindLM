@@ -9,6 +9,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useToast } from "@/shared/contexts/useToast";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
 import { useI18n } from "@/shared/i18n/useI18n";
 import type { Message } from "@/shared/types/index";
 import {
@@ -43,51 +44,46 @@ const VISIBLE_LITERATURE_STEP_TYPES = new Set([
   "populating",
 ]);
 
-const stepConfig: Record<string, { title: string; description: string }> = {
+const stepKeys: Record<string, { title: TranslationKey; description: TranslationKey }> = {
   planning: {
-    title: "Planning Research",
-    description: "Defining search strategy and sub-questions...",
+    title: "research.step.planning.title",
+    description: "research.step.planning.desc",
   },
   searching: {
-    title: "Searching relevant studies",
-    description:
-      "Run structured searches based on the question to gather high-quality and relevant studies.",
+    title: "research.step.searching.title",
+    description: "research.step.searching.desc",
   },
   deduplicating: {
-    title: "Removing Duplicates",
-    description: "Consolidating results across searches...",
+    title: "research.step.deduplicating.title",
+    description: "research.step.deduplicating.desc",
   },
   ranking: {
-    title: "Ranking candidate papers",
-    description:
-      "Refine and rank the most relevant studies based on their quality, impact, and relevance to your question.",
+    title: "research.step.ranking.title",
+    description: "research.step.ranking.desc",
   },
   screening: {
-    title: "Screening the selected studies",
-    description:
-      "Review papers against the eligibility criteria and record clear include/exclude decisions.",
+    title: "research.step.screening.title",
+    description: "research.step.screening.desc",
   },
   extracting: {
-    title: "Extracting data and structuring the evidence",
-    description:
-      "Extract the required information from included studies and organize it into a consistent format.",
+    title: "research.step.extracting.title",
+    description: "research.step.extracting.desc",
   },
   populating: {
-    title: "Populating extracted data into cells",
-    description:
-      "Analyze each study and extract key insights to fill in the table cells with relevant information.",
+    title: "research.step.populating.title",
+    description: "research.step.populating.desc",
   },
   generating_report: {
-    title: "Generating Report",
-    description: "Writing literature review and synthesis...",
+    title: "research.step.generating_report.title",
+    description: "research.step.generating_report.desc",
   },
   awaiting_user_input: {
-    title: "Awaiting Input",
-    description: "Waiting for user approval or guidance...",
+    title: "research.step.awaiting_user_input.title",
+    description: "research.step.awaiting_user_input.desc",
   },
   awaiting_columns: {
-    title: "Confirming Columns",
-    description: "Review and customize the suggested extraction columns",
+    title: "research.step.awaiting_columns.title",
+    description: "research.step.awaiting_columns.desc",
   },
 };
 
@@ -106,7 +102,7 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
   onOpenRankedPapers,
   onOpenScreeningDecisions,
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const lr = message.literatureReview;
   const sessionId = (lr?.sessionId ?? null) as Id<"literatureReviewSessions"> | null;
 
@@ -207,15 +203,15 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
         return {
           type: step.stepType,
           status: step.status as ResearchStep["status"],
-          title: stepConfig[step.stepType]?.title || step.stepType,
-          description: stepConfig[step.stepType]?.description || "",
+          title: stepKeys[step.stepType] ? t(stepKeys[step.stepType].title) : step.stepType,
+          description: stepKeys[step.stepType] ? t(stepKeys[step.stepType].description) : "",
           details: step.details,
           searchQueries: resolvedQueries,
           papersFound: resolvedPapersFound,
           prismaCounts,
         };
       });
-  }, [stepsData]);
+  }, [stepsData, t]);
 
   const reportPreview = useMemo(() => {
     if (!report) return null;
@@ -234,11 +230,11 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
     } catch (err) {
       // Keep the edited columns so the user can retry.
       console.error("[LiteratureReview] Confirm columns failed:", err);
-      toastError("Couldn't confirm the columns. Please try again.");
+      toastError(t("research.lr.confirmColumnsError"));
     } finally {
       setIsConfirmingColumns(false);
     }
-  }, [confirmColumnsMutation, sessionId, suggestedColumns, toastError]);
+  }, [confirmColumnsMutation, sessionId, suggestedColumns, toastError, t]);
 
   const handleRetry = useCallback(async () => {
     setIsRetrying(true);
@@ -248,12 +244,12 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
       console.error("[LiteratureReview] Retry failed:", err);
       // Retry and in-progress caps explain themselves; "try again" would just fail again.
       if (!(await handleLimitError(err)).isLimitError) {
-        toastError("Couldn't retry the literature review. Please try again.");
+        toastError(t("research.lr.retryError"));
       }
     } finally {
       setIsRetrying(false);
     }
-  }, [retryMutation, sessionId, toastError, handleLimitError]);
+  }, [retryMutation, sessionId, toastError, handleLimitError, t]);
 
   if (!lr) return null;
 
@@ -294,7 +290,11 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
           columns={suggestedColumns}
           paperScopeSummary={
             notebookPaperCount > 0
-              ? paperScopeLabel(session?.paperScope ?? "papers_and_search", notebookPaperCount)
+              ? paperScopeLabel(
+                  session?.paperScope ?? "papers_and_search",
+                  notebookPaperCount,
+                  locale
+                )
               : undefined
           }
           isConfirming={isConfirmingColumns}
@@ -330,7 +330,7 @@ export const LiteratureReviewMessage: React.FC<LiteratureReviewMessageProps> = (
         <div className="mt-8 text-base leading-relaxed text-foreground">
           <p>
             {t("research.lr.summaryPrefix")}
-            <strong>{includedPapersPhrase(includedPapers)}</strong>
+            <strong>{includedPapersPhrase(includedPapers, locale)}</strong>
             {t("research.lr.summaryAnd")}
             <strong>{t("research.lr.summaryCols", { count: visibleColumnCount })}</strong>
             {report ? t("research.lr.summaryWithReport") : t("research.lr.summaryTableOnly")}

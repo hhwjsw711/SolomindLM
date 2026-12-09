@@ -4,13 +4,9 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/useAuth";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { parseLimitError, parseServiceError } from "@/shared/utils/errorParser";
 import { clearPendingDeck, readPendingDeck } from "../lib/pendingDeck";
-
-const NOTEBOOK_LIMIT_MESSAGE =
-  "You've reached your notebook limit. Your flashcards weren't saved — export them from the free tool instead.";
-const SAVE_FAILED_MESSAGE =
-  "We couldn't save your flashcards. Export them from the free tool instead.";
 
 /** claimDeck is not idempotent: one claim at a time across every mounted claimer. */
 let claimInFlight = false;
@@ -25,6 +21,7 @@ let claimInFlight = false;
  */
 export function useClaimPendingDeck(onSettled?: () => void): void {
   const { isAuthenticated } = useAuth();
+  const { t } = useI18n();
   const claimDeck = useMutation(api.freeTools.claimDeck.claimDeck);
   const navigate = useNavigate();
   const toast = useToast();
@@ -50,11 +47,15 @@ export function useClaimPendingDeck(onSettled?: () => void): void {
         const limit = parseLimitError(error);
         const rejected = parseServiceError(error)?.kind === "input_validation";
         if (limit || rejected) clearPendingDeck();
-        toast.error(limit?.limitType === "notebook" ? NOTEBOOK_LIMIT_MESSAGE : SAVE_FAILED_MESSAGE);
+        toast.error(
+          limit?.limitType === "notebook"
+            ? t("tools.flashcards.claim.notebookLimit")
+            : t("tools.flashcards.claim.saveFailed")
+        );
       })
       .finally(() => {
         claimInFlight = false;
         onSettledRef.current?.();
       });
-  }, [isAuthenticated, claimDeck, navigate, toast]);
+  }, [isAuthenticated, claimDeck, navigate, toast, t]);
 }

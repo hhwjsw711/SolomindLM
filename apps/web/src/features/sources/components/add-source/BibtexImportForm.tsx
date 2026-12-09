@@ -24,6 +24,7 @@ import {
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { splitNewPapers } from "../../lib/paperDedupe";
 import {
@@ -78,6 +79,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
 
   // Each file choice or paste parse takes a new number; only the latest may write results, so a
   // slow earlier read or parse can't land on top of a newer one.
+  const { t } = useI18n();
   const requestRef = useRef(0);
 
   const handleParse = useCallback(
@@ -99,12 +101,12 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
         setSelected(new Set(result.papers.map((_paper: ParsedPaper, i: number) => i)));
       } catch (err) {
         if (request !== requestRef.current) return;
-        setError(getUserFacingErrorMessage(err, "Failed to parse bibliography"));
+        setError(getUserFacingErrorMessage(err, t("sources.add.bibtex.parseFailed")));
       } finally {
         if (request === requestRef.current) setIsParsing(false);
       }
     },
-    [parseBibliography]
+    [parseBibliography, t]
   );
 
   const handleFile = useCallback(
@@ -125,10 +127,10 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
         void handleParse(text, request);
       } catch (err) {
         if (request !== requestRef.current) return;
-        setError(getUserFacingErrorMessage(err, "Failed to read file"));
+        setError(getUserFacingErrorMessage(err, t("sources.add.bibtex.readFailed")));
       }
     },
-    [handleParse]
+    [handleParse, t]
   );
 
   // `existing` is undefined while the dedupe query loads; importing then could add duplicates.
@@ -154,7 +156,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
       const papersWithTitle = chosenIndices.map((i) => {
         const p = papers[i];
         return {
-          title: p.title || "Untitled",
+          title: p.title || t("sources.add.bibtex.untitled"),
           abstract: p.abstract || "",
           authors: p.authors || [],
           doi: p.doi,
@@ -168,11 +170,11 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
       await bulkUpload({ notebookId, papers: papersWithTitle });
       onDone();
     } catch (err) {
-      setError(getUserFacingErrorMessage(err, "Failed to import papers"));
+      setError(getUserFacingErrorMessage(err, t("sources.add.bibtex.importFailed")));
     } finally {
       setIsImporting(false);
     }
-  }, [chosenIndices, checking, papers, notebookId, bulkUpload, onDone]);
+  }, [chosenIndices, checking, papers, notebookId, bulkUpload, onDone, t]);
 
   const togglePaper = useCallback((index: number) => {
     setSelected((prev) => {
@@ -196,20 +198,18 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm text-muted-foreground">
-        In Zotero or Mendeley, export your library as BibTeX (.bib), then upload it here.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("sources.add.bibtex.intro")}</p>
       <Tabs defaultValue="file">
         <TabsList>
           <TabsTrigger value="file" autoFocus>
-            Upload file
+            {t("sources.add.bibtex.tabUpload")}
           </TabsTrigger>
-          <TabsTrigger value="paste">Paste text</TabsTrigger>
+          <TabsTrigger value="paste">{t("sources.add.bibtex.tabPaste")}</TabsTrigger>
         </TabsList>
         <TabsContent value="file">
           <PaperFileDrop
             accept=".bib,.ris"
-            hint="A BibTeX (.bib) or RIS (.ris) file"
+            hint={t("sources.add.bibtex.fileHint")}
             fileName={fileName}
             disabled={busy}
             onFile={(file) => void handleFile(file)}
@@ -218,7 +218,9 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
         <TabsContent value="paste">
           <div className="flex flex-col gap-3">
             <Field>
-              <FieldLabel htmlFor={`${baseId}-paste`}>Bibliography</FieldLabel>
+              <FieldLabel htmlFor={`${baseId}-paste`}>
+                {t("sources.add.bibtex.fieldLabel")}
+              </FieldLabel>
               <Textarea
                 id={`${baseId}-paste`}
                 rows={8}
@@ -235,7 +237,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
                 onClick={() => void handleParse(pasteContent)}
                 disabled={!pasteContent.trim() || busy}
               >
-                {isParsing && <Spinner aria-hidden />} Parse bibliography
+                {isParsing && <Spinner aria-hidden />} {t("sources.add.bibtex.parseCta")}
               </Button>
             </div>
           </div>
@@ -247,7 +249,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
           role="status"
           className="flex items-center gap-2 font-sans text-sm text-muted-foreground"
         >
-          <Spinner aria-hidden /> Parsing bibliography...
+          <Spinner aria-hidden /> {t("sources.add.bibtex.parsing")}
         </p>
       )}
 
@@ -256,7 +258,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
           role="status"
           className="flex items-center gap-2 font-sans text-sm text-muted-foreground"
         >
-          <Spinner aria-hidden /> Checking your notebook...
+          <Spinner aria-hidden /> {t("sources.add.bibtex.checking")}
         </p>
       )}
 
@@ -270,7 +272,7 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
       {warnings.length > 0 && (
         <Alert variant="warning">
           <AlertCircle />
-          <AlertTitle>Some entries had problems</AlertTitle>
+          <AlertTitle>{t("sources.add.bibtex.warningsTitle")}</AlertTitle>
           <AlertDescription>
             <ul className="list-disc pl-4">
               {warnings.map((w, i) => (
@@ -283,12 +285,26 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
 
       {stats && (
         <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary">{stats.total} found</Badge>
-          <Badge variant="outline">{stats.withDoi} with DOI</Badge>
-          {stats.withoutDoi > 0 && <Badge variant="outline">{stats.withoutDoi} missing DOI</Badge>}
-          {stats.malformed > 0 && <Badge variant="outline">{stats.malformed} skipped</Badge>}
+          <Badge variant="secondary">
+            {t("sources.add.bibtex.foundCount", { count: stats.total })}
+          </Badge>
+          <Badge variant="outline">
+            {t("sources.add.bibtex.withDoiCount", { count: stats.withDoi })}
+          </Badge>
+          {stats.withoutDoi > 0 && (
+            <Badge variant="outline">
+              {t("sources.add.bibtex.missingDoiCount", { count: stats.withoutDoi })}
+            </Badge>
+          )}
+          {stats.malformed > 0 && (
+            <Badge variant="outline">
+              {t("sources.add.bibtex.skippedCount", { count: stats.malformed })}
+            </Badge>
+          )}
           {duplicates.size > 0 && (
-            <Badge variant="outline">{duplicates.size} already in notebook</Badge>
+            <Badge variant="outline">
+              {t("sources.add.bibtex.alreadyInNotebookCount", { count: duplicates.size })}
+            </Badge>
           )}
         </div>
       )}
@@ -297,8 +313,9 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
         <Alert variant="warning">
           <AlertCircle />
           <AlertDescription>
-            {withoutDoiCount} paper{withoutDoiCount !== 1 ? "s" : ""} missing DOI. These may have
-            limited metadata.
+            {withoutDoiCount === 1
+              ? t("sources.add.bibtex.missingDoiOne")
+              : t("sources.add.bibtex.missingDoiMany", { count: withoutDoiCount })}
           </AlertDescription>
         </Alert>
       )}
@@ -309,10 +326,8 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
             <EmptyMedia variant="icon">
               <Library />
             </EmptyMedia>
-            <EmptyTitle>Nothing new to import</EmptyTitle>
-            <EmptyDescription>
-              All papers from this file are already in your notebook.
-            </EmptyDescription>
+            <EmptyTitle>{t("sources.add.bibtex.nothingNewTitle")}</EmptyTitle>
+            <EmptyDescription>{t("sources.add.bibtex.nothingNewDesc")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}
@@ -321,16 +336,19 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between font-sans text-sm text-muted-foreground">
             <span>
-              {chosenIndices.length} of {freshIndices.length} selected
+              {t("sources.add.bibtex.selectedSummary", {
+                selected: chosenIndices.length,
+                total: freshIndices.length,
+              })}
             </span>
             <Button type="button" variant="ghost" size="sm" onClick={toggleAll}>
-              {allSelected ? "Deselect all" : "Select all"}
+              {allSelected ? t("sources.deselectAll") : t("sources.selectAll")}
             </Button>
           </div>
           <div className="max-h-64 overflow-y-auto">
             <ItemGroup variant="grouped">
               {papers.map((p, i) => {
-                const title = p.title || "Untitled";
+                const title = p.title || t("sources.add.bibtex.untitled");
                 const inNotebook = duplicates.has(i);
                 return (
                   <div key={i} role="listitem">
@@ -346,7 +364,9 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
                             disabled={inNotebook}
                             onCheckedChange={() => togglePaper(i)}
                             aria-label={
-                              inNotebook ? `${title}, already in notebook` : `Include ${title}`
+                              inNotebook
+                                ? t("sources.add.bibtex.alreadyInNotebookAria", { title })
+                                : t("sources.add.bibtex.includeAria", { title })
                             }
                           />
                         </ItemMedia>
@@ -361,8 +381,16 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
                           </ItemDescription>
                           {(inNotebook || !p.doi) && (
                             <div className="flex flex-wrap gap-1">
-                              {inNotebook && <Badge variant="outline">In notebook</Badge>}
-                              {!p.doi && <Badge variant="outline">No DOI</Badge>}
+                              {inNotebook && (
+                                <Badge variant="outline">
+                                  {t("sources.add.bibtex.inNotebookBadge")}
+                                </Badge>
+                              )}
+                              {!p.doi && (
+                                <Badge variant="outline">
+                                  {t("sources.add.bibtex.noDoiBadge")}
+                                </Badge>
+                              )}
                             </div>
                           )}
                         </ItemContent>
@@ -381,10 +409,12 @@ export function BibtexImportForm({ notebookId, onDone, onBusyChange }: BibtexImp
             >
               {isImporting ? (
                 <>
-                  <Spinner aria-hidden /> Importing...
+                  <Spinner aria-hidden /> {t("sources.add.bibtex.importing")}
                 </>
+              ) : chosenIndices.length === 1 ? (
+                t("sources.add.bibtex.importOne")
               ) : (
-                `Import ${chosenIndices.length} selected paper${chosenIndices.length === 1 ? "" : "s"}`
+                t("sources.add.bibtex.importMany", { count: chosenIndices.length })
               )}
             </Button>
           </div>

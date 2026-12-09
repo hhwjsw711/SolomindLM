@@ -3,6 +3,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import type { PaperScope } from "@convex/literatureReview/notebookPapers";
 import { useMutation } from "convex/react";
 import { useCallback, useState } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 type LiteratureReviewSearchOptions = {
@@ -42,6 +43,7 @@ export interface UseStartLiteratureReviewReturn {
 }
 
 export function useStartLiteratureReview(): UseStartLiteratureReviewReturn {
+  const { t } = useI18n();
   const [isStarting, setIsStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,14 +74,14 @@ export function useStartLiteratureReview(): UseStartLiteratureReviewReturn {
           conversationId: result.conversationId as Id<"conversations">,
         };
       } catch (err) {
-        const message = getUserFacingErrorMessage(err, "Failed to start literature review");
+        const message = getUserFacingErrorMessage(err, t("chat.litReview.startFailed"));
         setError(message);
         throw err;
       } finally {
         setIsStarting(false);
       }
     },
-    [startMutation]
+    [startMutation, t]
   );
 
   return { startLiteratureReview, isStarting, error };

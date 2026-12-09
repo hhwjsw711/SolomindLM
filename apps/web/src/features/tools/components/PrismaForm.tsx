@@ -92,16 +92,18 @@ function CountField({ id, label, value, onChange, warning }: CountFieldProps) {
 }
 
 type ReasonsEditorProps = {
-  /** Prefixes accessible names so the two columns' rows stay distinct ("Other methods reason 1"). */
-  namePrefix?: string;
+  /** Distinguishes accessible names for the "other methods" column ("Other methods reason 1"). */
+  otherMethodsColumn?: boolean;
   reasons: ExclusionReason[];
   onChange: (reasons: ExclusionReason[]) => void;
 };
 
-function ReasonsEditor({ namePrefix, reasons, onChange }: ReasonsEditorProps) {
+function ReasonsEditor({ otherMethodsColumn, reasons, onChange }: ReasonsEditorProps) {
   const { t } = useI18n();
   const name = (index: number) =>
-    namePrefix ? `${namePrefix} reason ${index + 1}` : `Reason ${index + 1}`;
+    otherMethodsColumn
+      ? t("tools.prisma.otherReasonAria", { index: index + 1 })
+      : t("tools.prisma.reasonAria", { index: index + 1 });
   const update = (id: string, patch: Partial<ExclusionReason>) =>
     onChange(reasons.map((reason) => (reason.id === id ? { ...reason, ...patch } : reason)));
 
@@ -118,7 +120,7 @@ function ReasonsEditor({ namePrefix, reasons, onChange }: ReasonsEditorProps) {
             onChange={(event) => update(reason.id, { label: event.target.value })}
           />
           <Input
-            aria-label={`${name(index)} count`}
+            aria-label={t("tools.prisma.reasonCountAria", { name: name(index) })}
             className="w-24 shrink-0"
             inputMode="numeric"
             autoComplete="off"
@@ -132,7 +134,7 @@ function ReasonsEditor({ namePrefix, reasons, onChange }: ReasonsEditorProps) {
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Remove ${name(index).toLowerCase()}`}
+            aria-label={t("tools.prisma.removeReasonAria", { name: name(index).toLowerCase() })}
             onClick={() => onChange(reasons.filter((r) => r.id !== reason.id))}
           >
             <X />
@@ -232,7 +234,7 @@ export function PrismaForm({ state, warnings, onChange }: PrismaFormProps) {
             ))}
           </div>
           <ReasonsEditor
-            namePrefix="Other methods"
+            otherMethodsColumn
             reasons={state.otherReasons}
             onChange={(otherReasons) => onChange({ ...state, otherReasons })}
           />

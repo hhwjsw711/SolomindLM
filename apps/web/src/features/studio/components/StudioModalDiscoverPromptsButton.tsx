@@ -1,5 +1,6 @@
 import { Compass } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioTool } from "../services/promptsApi";
 import { DiscoverStudioPromptsModal } from "./DiscoverStudioPromptsModal";
 
@@ -16,6 +17,7 @@ export function StudioModalDiscoverPromptsButton({
   onApplyPrompt,
   focusAfterApply,
 }: StudioModalDiscoverPromptsButtonProps) {
+  const { t } = useI18n();
   return (
     <DiscoverStudioPromptsModal
       studioTool={studioTool}
@@ -25,7 +27,7 @@ export function StudioModalDiscoverPromptsButton({
         <Button variant="outline" size="sm">
           <Compass data-icon="inline-start" />
           {/* Icon-only on phones, where the dialog header is narrow; the name stays for screen readers. */}
-          <span className="max-sm:sr-only">Discover Prompts</span>
+          <span className="max-sm:sr-only">{t("studio.prompts.discover")}</span>
         </Button>
       }
     />

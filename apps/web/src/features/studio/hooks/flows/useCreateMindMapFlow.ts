@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { MindMapNote, Note } from "@/shared/types/index";
 import type { MindMapConfig } from "../../components/CustomizeMindMapModal";
 import { useCreateMindMap } from "../../services/mindMapApi";
@@ -11,6 +12,7 @@ import type { CreateFlowContext } from "./types";
 export function useCreateMindMapFlow(ctx: CreateFlowContext) {
   const createMindMap = useCreateMindMap();
   const catchGenerationError = useStudioGenerationCatch();
+  const { locale, t } = useI18n();
   const { error: showErrorToast } = useToast();
 
   return useCallback(
@@ -18,28 +20,27 @@ export function useCreateMindMapFlow(ctx: CreateFlowContext) {
       const selectedDocumentIds = ctx.sources.filter((s) => s.selected).map((s) => s.id);
       if (selectedDocumentIds.length === 0) {
         if (ctx.confirm) {
-          await ctx.confirm(
-            "No Sources Selected",
-            "Please select at least one source to generate a mind map",
-            { variant: "warning" }
-          );
+          await ctx.confirm(t("studio.flow.noSourcesTitle"), t("studio.flow.noSources.mindmap"), {
+            variant: "warning",
+          });
         }
         return;
       }
-      const blocker = getStudioGenerationBlocker(ctx);
+      const blocker = getStudioGenerationBlocker(ctx, locale);
       if (blocker) {
         showErrorToast(blocker);
         return;
       }
-      if (!(await confirmStudioContextBudget(ctx))) {
+      if (!(await confirmStudioContextBudget(ctx, locale))) {
         return;
       }
 
       const placeholderId = Math.random().toString(36).slice(2, 11);
+      const mindMapLabel = t("studio.tool.mindmap");
       const newNote: Note = {
         id: placeholderId,
-        title: "Mind Map",
-        preview: "Mind Map",
+        title: mindMapLabel,
+        preview: mindMapLabel,
         type: "mindmap",
         content: "",
         mindMapData: { nodeData: { id: "root", topic: "", children: [] } },
@@ -53,14 +54,14 @@ export function useCreateMindMapFlow(ctx: CreateFlowContext) {
         const { mindMapId, mindmap } = await createMindMap({
           notebookId: ctx.notebookId!,
           documentIds: selectedDocumentIds,
-          title: "Mind Map",
+          title: mindMapLabel,
           customPrompt: config.customPrompt.trim() || undefined,
         });
 
         const initialNote: MindMapNote = {
           id: mindmap.id ?? mindMapId,
           title: mindmap.title,
-          preview: "Mind Map",
+          preview: mindMapLabel,
           type: "mindmap",
           content: typeof mindmap.content === "string" ? mindmap.content : "",
           status: (mindmap.status ?? "generating") as MindMapNote["status"],
@@ -75,11 +76,11 @@ export function useCreateMindMapFlow(ctx: CreateFlowContext) {
         await catchGenerationError(error, {
           placeholderId,
           onDeleteNote: ctx.onDeleteNote,
-          toastMessage: "Couldn't start the mind map. Please try again.",
+          toastMessage: t("studio.flow.startFailed.mindmap"),
           devLabel: "Failed to create mind map",
         });
       }
     },
-    [ctx, createMindMap, catchGenerationError, showErrorToast]
+    [ctx, createMindMap, catchGenerationError, showErrorToast, locale, t]
   );
 }

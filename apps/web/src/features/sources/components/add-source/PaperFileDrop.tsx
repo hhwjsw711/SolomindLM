@@ -1,6 +1,7 @@
 import { FileUp } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 interface PaperFileDropProps {
   accept: string;
@@ -22,6 +23,7 @@ export function PaperFileDrop({
   autoFocus,
   onFile,
 }: PaperFileDropProps) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-hairline bg-muted/40 px-6 py-8 text-center">
@@ -45,7 +47,7 @@ export function PaperFileDrop({
         autoFocus={autoFocus}
         onClick={() => inputRef.current?.click()}
       >
-        <FileUp /> {fileName ? "Choose another file" : "Choose file"}
+        <FileUp /> {fileName ? t("sources.add.chooseAnotherFile") : t("sources.add.chooseFile")}
       </Button>
       <p aria-live="polite" className="font-sans text-sm text-muted-foreground">
         {fileName ?? hint}

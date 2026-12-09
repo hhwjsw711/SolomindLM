@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 const skipVariants = cva(
   "group inline-flex shrink-0 items-center justify-center rounded-full bg-transparent text-foreground transition-colors duration-150 ease-out outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
@@ -45,7 +46,8 @@ export function SkipButton({
   size = "default",
   keyShortcuts,
 }: SkipButtonProps) {
-  const label = direction === "back" ? "Back 10 seconds" : "Forward 10 seconds";
+  const { t } = useI18n();
+  const label = direction === "back" ? t("audio.skipBack") : t("audio.skipForward");
 
   return (
     <button

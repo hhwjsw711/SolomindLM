@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { type Expansion, OutlineItem, type TreeContext } from "./MindMapOutlineItem";
 import {
   askPrompt,
@@ -57,6 +58,7 @@ export function MindMapOutline({ title, root, onAsk, askDisabled = false }: Mind
   const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const busyId = useId();
+  const { t } = useI18n();
   const busy = Boolean(onAsk) && askDisabled;
 
   useEffect(
@@ -122,7 +124,7 @@ export function MindMapOutline({ title, root, onAsk, askDisabled = false }: Mind
       clearTimeout(copiedTimer.current);
       copiedTimer.current = setTimeout(() => setCopied(false), COPIED_MS);
     } catch {
-      toastError("Couldn't copy the mind map");
+      toastError(t("studio.mindmap.copyError"));
     }
   };
 
@@ -197,16 +199,16 @@ export function MindMapOutline({ title, root, onAsk, askDisabled = false }: Mind
       {/* No title of its own: the Studio header above already shows it. */}
       <div className="sticky top-0 z-10 flex items-center justify-end gap-2 bg-card px-4 py-2">
         <Button type="button" variant="ghost" size="sm" onClick={expandAll}>
-          Expand all
+          {t("studio.mindmap.expandAll")}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={collapseAll}>
-          Collapse all
+          {t("studio.mindmap.collapseAll")}
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={copied ? "Copied" : "Copy as Markdown"}
+          aria-label={copied ? t("studio.lit.copied") : t("studio.mindmap.copyMarkdownAria")}
           onClick={copy}
         >
           {copied ? <Check /> : <Copy />}
@@ -215,7 +217,7 @@ export function MindMapOutline({ title, root, onAsk, askDisabled = false }: Mind
       {/* Outside the tree, which may only hold treeitems; every treeitem points here while busy. */}
       {busy && (
         <span id={busyId} className="sr-only">
-          Wait for the chat to finish answering
+          {t("studio.mindmap.waitForChat")}
         </span>
       )}
       <div

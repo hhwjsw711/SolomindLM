@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import type React from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { Burst } from "../../motion/Burst";
 
@@ -54,6 +55,7 @@ export function QuizOption({
   onSelect,
   children,
 }: QuizOptionProps) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -66,8 +68,12 @@ export function QuizOption({
         {String.fromCharCode(65 + position)}
       </span>
       <span className="min-w-0 flex-1">{children}</span>
-      {state === "correct" ? <span className="sr-only">Correct answer</span> : null}
-      {state === "incorrect" ? <span className="sr-only">Your answer, incorrect</span> : null}
+      {state === "correct" ? (
+        <span className="sr-only">{t("studio.practice.correctAnswerSr")}</span>
+      ) : null}
+      {state === "incorrect" ? (
+        <span className="sr-only">{t("studio.practice.incorrectAnswerSr")}</span>
+      ) : null}
       {state === "correct" || state === "incorrect" ? <ResultMark state={state} /> : null}
       {celebrate ? <Burst /> : null}
     </button>

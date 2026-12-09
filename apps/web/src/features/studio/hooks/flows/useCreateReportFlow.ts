@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Note } from "@/shared/types/index";
 import { getReportSubtitle } from "@/shared/types/reportTypes";
 import { useCreateReport } from "../../services/reportsApi";
@@ -11,6 +12,7 @@ import type { CreateFlowContext } from "./types";
 export function useCreateReportFlow(ctx: CreateFlowContext) {
   const createReport = useCreateReport();
   const catchGenerationError = useStudioGenerationCatch();
+  const { locale, t } = useI18n();
   const { error: showErrorToast } = useToast();
 
   return useCallback(
@@ -18,38 +20,36 @@ export function useCreateReportFlow(ctx: CreateFlowContext) {
       const selectedDocumentIds = ctx.sources.filter((s) => s.selected).map((s) => s.id);
       if (selectedDocumentIds.length === 0) {
         if (ctx.confirm) {
-          await ctx.confirm(
-            "No Sources Selected",
-            "Please select at least one source to generate a report",
-            { variant: "warning" }
-          );
+          await ctx.confirm(t("studio.flow.noSourcesTitle"), t("studio.flow.noSources.report"), {
+            variant: "warning",
+          });
         }
         return;
       }
-      const blocker = getStudioGenerationBlocker(ctx);
+      const blocker = getStudioGenerationBlocker(ctx, locale);
       if (blocker) {
         showErrorToast(blocker);
         return;
       }
-      if (!(await confirmStudioContextBudget(ctx))) {
+      if (!(await confirmStudioContextBudget(ctx, locale))) {
         return;
       }
 
       const titles: Record<string, string> = {
-        briefing: "Briefing Document",
-        study_guide: "Study Guide",
-        blog_post: "Blog Post",
-        summary: "Summary",
-        technical_report: "Technical Report",
-        concept_explainer: "Concept Explainer",
-        methodology_overview: "Methodology Overview",
-        custom: "Custom Report",
+        briefing: t("studio.flow.placeholder.briefingDocument"),
+        study_guide: t("studio.customize.report.format.study_guide.title"),
+        blog_post: t("studio.customize.report.format.blog_post.title"),
+        summary: t("studio.customize.report.format.summary.title"),
+        technical_report: t("studio.customize.report.format.technical_report.title"),
+        concept_explainer: t("studio.customize.report.format.concept_explainer.title"),
+        methodology_overview: t("studio.customize.report.format.methodology_overview.title"),
+        custom: t("studio.flow.placeholder.customReport"),
       };
 
       const placeholderId = Math.random().toString(36).slice(2, 11);
       const newNote: Note = {
         id: placeholderId,
-        title: titles[formatId] || "New Report",
+        title: titles[formatId] || t("studio.flow.placeholder.newReport"),
         preview: getReportSubtitle(formatId),
         type: "report",
         content: "",
@@ -74,11 +74,11 @@ export function useCreateReportFlow(ctx: CreateFlowContext) {
         await catchGenerationError(error, {
           placeholderId,
           onDeleteNote: ctx.onDeleteNote,
-          toastMessage: "Couldn't start the report. Please try again.",
+          toastMessage: t("studio.flow.startFailed.report"),
           devLabel: "Failed to create report",
         });
       }
     },
-    [ctx, createReport, catchGenerationError, showErrorToast]
+    [ctx, createReport, catchGenerationError, showErrorToast, locale, t]
   );
 }

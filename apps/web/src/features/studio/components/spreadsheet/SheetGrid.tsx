@@ -37,6 +37,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import {
   addRow,
@@ -98,8 +99,12 @@ const cellKey = (row: number, col: number) => `${row}:${col}`;
 const cellId = (prefix: string, row: number, col: number) => `${prefix}-r${row}-c${col}`;
 
 /** The header's text, or the placeholder name an empty header shows. */
-function headerLabel(grid: Grid, col: number): string {
-  return grid[0]?.[col] || `Column ${col + 1}`;
+function headerLabel(
+  grid: Grid,
+  col: number,
+  fallback: (index: number) => string = (index) => `Column ${index}`
+): string {
+  return grid[0]?.[col] || fallback(col + 1);
 }
 
 interface CellEditorProps {
@@ -237,6 +242,9 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
   const gridRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [selected, setSelected] = useState<CellPosition | null>(null);
+  const { t } = useI18n();
+  const colLabel = (col: number) =>
+    headerLabel(grid, col, (index) => t("studio.sheet.columnFallback", { index }));
   const [editing, setEditing] = useState<CellEdit | null>(null);
   // Mirrors `editing` so an edit ends once, whichever of Enter, Tab, Escape or blur gets there first.
   const editingRef = useRef<CellEdit | null>(null);
@@ -503,14 +511,12 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
 
   const renderHeader = (col: number) => {
     const text = grid[0][col];
-    const label = (
-      <span className={cn("truncate", text === "" && "italic")}>{headerLabel(grid, col)}</span>
-    );
+    const label = <span className={cn("truncate", text === "" && "italic")}>{colLabel(col)}</span>;
     if (edit && edit.row === 0 && edit.col === col) {
       return (
         <CellEditor
           edit={edit}
-          label={`Rename column ${headerLabel(grid, col)}`}
+          label={t("studio.sheet.renameColumnAria", { label: colLabel(col) })}
           numeric={false}
           textareaRef={textareaRef}
           actions={actions}
@@ -554,11 +560,11 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
           <DropdownMenuGroup>
             <DropdownMenuItem onSelect={() => handleSort(col, "asc")}>
               <ArrowDownAZ />
-              {numeric ? "Sort smallest first" : "Sort A → Z"}
+              {numeric ? t("studio.sheet.sortSmallest") : t("studio.sheet.sortAZ")}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => handleSort(col, "desc")}>
               <ArrowDownZA />
-              {numeric ? "Sort largest first" : "Sort Z → A"}
+              {numeric ? t("studio.sheet.sortLargest") : t("studio.sheet.sortZA")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => {
@@ -566,7 +572,7 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
               }}
             >
               <ArrowRightToLine />
-              Insert column right
+              {t("studio.sheet.insertColumnRight")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => {
@@ -574,7 +580,7 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
               }}
             >
               <Pencil />
-              Rename
+              {t("studio.header.rename")}
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
@@ -592,7 +598,7 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
               }}
             >
               <Trash2 />
-              Delete column
+              {t("studio.sheet.deleteColumn")}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
@@ -614,7 +620,7 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
     <div
       ref={gridRef}
       role="grid"
-      aria-label="Spreadsheet"
+      aria-label={t("studio.sheet.gridAria")}
       aria-rowcount={grid.length}
       aria-colcount={width + 1}
       aria-readonly={readOnly || undefined}
@@ -628,7 +634,7 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
         <thead>
           <tr role="row">
             <th className="sticky top-0 left-0 z-30 border-r border-b border-hairline bg-muted">
-              <span className="sr-only">Row</span>
+              <span className="sr-only">{t("studio.sheet.rowSr")}</span>
             </th>
             {columns.map((col) => (
               <th
@@ -646,7 +652,7 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
                   variant="ghost"
                   size="icon-sm"
                   tabIndex={-1}
-                  aria-label="Add column"
+                  aria-label={t("studio.sheet.addColumnAria")}
                   onClick={() => setEdit(insertColumnAfter(width - 1))}
                 >
                   <Plus />
@@ -669,7 +675,11 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
                 numericColumns={numericColumns}
                 selectedCol={selection?.row === row ? selection.col : null}
                 edit={rowEdit}
-                editLabel={rowEdit ? `Edit ${headerLabel(grid, rowEdit.col)}, row ${row}` : ""}
+                editLabel={
+                  rowEdit
+                    ? t("studio.sheet.editCellAria", { column: colLabel(rowEdit.col), row })
+                    : ""
+                }
                 flashCols={flashByRow.get(row)?.join(",") ?? ""}
                 trailingCell={!readOnly}
                 actions={actions}
@@ -685,7 +695,7 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
                 <div className="sticky left-1 w-fit">
                   <Button variant="ghost" size="sm" onClick={handleAddRow}>
                     <Plus data-icon="inline-start" />
-                    Add row
+                    {t("studio.sheet.addRow")}
                   </Button>
                 </div>
               </td>
@@ -709,22 +719,25 @@ export function SheetGrid({ grid, readOnly, onChange, onRowRender }: SheetGridPr
           >
             <AlertDialogHeader>
               <AlertDialogTitle>
-                Delete column “{deleting === null ? "" : headerLabel(grid, deleting)}”?
+                {t("studio.sheet.deleteColumnTitle", {
+                  column: deleting === null ? "" : colLabel(deleting),
+                })}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                Its {deletingCount} filled {deletingCount === 1 ? "cell" : "cells"} will be removed.
-                This can't be undone.
+                {deletingCount === 1
+                  ? t("studio.sheet.deleteColumnDescOne")
+                  : t("studio.sheet.deleteColumnDescMany", { count: deletingCount })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 onClick={() => {
                   if (deleting !== null) removeColumn(deleting);
                 }}
               >
-                Delete
+                {t("common.delete")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

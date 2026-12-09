@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { AudioOverviewNote, Note } from "@/shared/types/index";
 import type { AudioConfig } from "../../components/CustomizeAudioModal";
 import { useCreateAudioOverview } from "../../services/audioApi";
@@ -11,6 +12,7 @@ import type { CreateFlowContext } from "./types";
 export function useCreateAudioFlow(ctx: CreateFlowContext) {
   const createAudioOverview = useCreateAudioOverview();
   const catchGenerationError = useStudioGenerationCatch();
+  const { locale, t } = useI18n();
   const { error: showErrorToast } = useToast();
 
   return useCallback(
@@ -18,31 +20,42 @@ export function useCreateAudioFlow(ctx: CreateFlowContext) {
       const selectedDocumentIds = ctx.sources.filter((s) => s.selected).map((s) => s.id);
       if (selectedDocumentIds.length === 0) {
         if (ctx.confirm) {
-          await ctx.confirm(
-            "No Sources Selected",
-            "Please select at least one source to generate an audio overview",
-            { variant: "warning" }
-          );
+          await ctx.confirm(t("studio.flow.noSourcesTitle"), t("studio.flow.noSources.audio"), {
+            variant: "warning",
+          });
         }
         return;
       }
-      const blocker = getStudioGenerationBlocker(ctx);
+      const blocker = getStudioGenerationBlocker(ctx, locale);
       if (blocker) {
         showErrorToast(blocker);
         return;
       }
-      if (!(await confirmStudioContextBudget(ctx))) {
+      if (!(await confirmStudioContextBudget(ctx, locale))) {
         return;
       }
 
       const placeholderId = Math.random().toString(36).slice(2, 11);
-      const formatTitle = config.formatId
-        .replace("_", " ")
-        .replace(/\b\w/g, (l) => l.toUpperCase());
+      const formatTitles: Record<string, string> = {
+        deep_dive: t("studio.customize.audio.format.deep_dive.title"),
+        brief: t("studio.customize.audio.format.brief.title"),
+        critique: t("studio.customize.audio.format.critique.title"),
+        debate: t("studio.customize.audio.format.debate.title"),
+      };
+      const formatTitle =
+        formatTitles[config.formatId] ??
+        config.formatId.replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase());
+      const lengthLabels: Record<string, string> = {
+        short: t("studio.opt.short"),
+        default: t("studio.opt.default"),
+        long: t("studio.opt.long"),
+      };
+      const lengthLabel = lengthLabels[config.length] ?? config.length;
+      const audioLabel = t("studio.tool.audio");
       const newNote: Note = {
         id: placeholderId,
-        title: "Audio Overview",
-        preview: `Audio Overview • ${formatTitle} • ${config.length}`,
+        title: audioLabel,
+        preview: `${audioLabel} • ${formatTitle} • ${lengthLabel}`,
         type: "audioOverview",
         audioUrl: "",
         transcript: "",
@@ -60,7 +73,7 @@ export function useCreateAudioFlow(ctx: CreateFlowContext) {
         const { audioOverviewId } = await createAudioOverview({
           notebookId: ctx.notebookId!,
           documentIds: selectedDocumentIds,
-          title: `Audio Overview • ${formatTitle}`,
+          title: `${audioLabel} • ${formatTitle}`,
           audioType: config.formatId,
           length: config.length,
           focus: config.focus,
@@ -79,11 +92,11 @@ export function useCreateAudioFlow(ctx: CreateFlowContext) {
         await catchGenerationError(error, {
           placeholderId,
           onDeleteNote: ctx.onDeleteNote,
-          toastMessage: "Couldn't start the audio overview. Please try again.",
+          toastMessage: t("studio.flow.startFailed.audio"),
           devLabel: "Failed to create audio overview",
         });
       }
     },
-    [ctx, createAudioOverview, catchGenerationError, showErrorToast]
+    [ctx, createAudioOverview, catchGenerationError, showErrorToast, locale, t]
   );
 }

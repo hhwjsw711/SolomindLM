@@ -46,7 +46,7 @@ type AuthStudioPreviewModal =
 
 function AuthHeroMockup() {
   const { info } = useToast();
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const zh = locale === "zh-CN";
   const [mode, setMode] = useState<HeroMode>("chat");
   const [sourceId, setSourceId] = useState<string>("s1");
@@ -132,7 +132,7 @@ function AuthHeroMockup() {
   return (
     <div
       role="region"
-      aria-label="Product preview"
+      aria-label={t("auth.preview.regionAria")}
       className="relative hidden h-full min-h-auth-hero w-full flex-col overflow-hidden rounded-3xl border border-border bg-background/90 text-left text-foreground shadow-2xl backdrop-blur-md lg:flex"
     >
       <div className="pointer-events-none absolute inset-0 chat-panel-graph-grid bg-background/88" />
@@ -141,7 +141,7 @@ function AuthHeroMockup() {
         <div
           className="pointer-events-auto relative grid h-11 w-full max-w-68 grid-cols-2 rounded-2xl border border-border/80 bg-linear-to-b from-card/95 via-card/90 to-muted/30 p-1 shadow-lg backdrop-blur-md"
           role="tablist"
-          aria-label="Preview mode"
+          aria-label={t("auth.preview.modeAria")}
         >
           <div
             data-mode={mode}
@@ -339,7 +339,7 @@ function AuthHeroMockup() {
                           <div
                             className="mt-4 max-h-52 w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-popover p-5 text-left shadow-xl animate-in fade-in zoom-in-95 duration-200"
                             role="note"
-                            aria-label={`Reference ${refKey}`}
+                            aria-label={t("chat.citation.referenceLabel", { id: refKey })}
                           >
                             <p className="mb-2 font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
                               {zh ? `引用 ${refKey}` : `Reference ${refKey}`} •{" "}
@@ -367,7 +367,7 @@ function AuthHeroMockup() {
                       type="button"
                       onClick={flashInput}
                       className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label="Send (demo)"
+                      aria-label={t("auth.preview.sendDemoAria")}
                     >
                       <Send className="size-4" aria-hidden />
                     </button>

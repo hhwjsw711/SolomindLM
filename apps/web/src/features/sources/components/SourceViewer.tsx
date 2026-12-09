@@ -12,6 +12,7 @@ import {
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Source, SourceFocusTarget } from "@/shared/types";
 import { sanitizeMarkdown } from "@/shared/utils";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
@@ -92,6 +93,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
   onDiscussTopic,
   focus,
 }) => {
+  const { t } = useI18n();
   const isPdfSource = source.type === "PDF";
   const canShowPdf = isPdfSource && pdfStorageId;
   const [viewMode, setViewMode] = useState<PdfViewMode>("markdown");
@@ -149,7 +151,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
       setGeneratingGuide(true);
       generateSourceGuide(source.id)
         .catch((err) => {
-          setGuideError(getUserFacingErrorMessage(err, "Failed to generate source guide"));
+          setGuideError(getUserFacingErrorMessage(err, t("sources.viewer.guideFailed")));
         })
         .finally(() => {
           setGeneratingGuide(false);
@@ -162,6 +164,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
     generatingGuide,
     guideError,
     generateSourceGuide,
+    t,
   ]);
 
   const youtubeVideoId = isYouTubeSource(source) ? extractYouTubeVideoId(source.url) : null;
@@ -169,8 +172,8 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
   // DOMPurify over the whole document is the costliest step here; the panel re-renders on every
   // streamed chat token, so only re-sanitize when the content itself changes.
   const sanitizedContent = useMemo(
-    () => sanitizeMarkdown(content || "No content available."),
-    [content]
+    () => sanitizeMarkdown(content || t("sources.viewer.noContent")),
+    [content, t]
   );
 
   // A new citation click: drop the last citation's highlight (this one's quote may not be found)
@@ -214,11 +217,15 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
                   type="button"
                   variant="disclosure"
                   className="group/trigger w-full justify-between"
-                  title={sourceGuideExpanded ? "Hide source guide" : "Show source guide"}
+                  title={
+                    sourceGuideExpanded
+                      ? t("sources.viewer.hideSourceGuide")
+                      : t("sources.viewer.showSourceGuide")
+                  }
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <BookOpenText className="text-primary" aria-hidden />
-                    Source guide
+                    {t("sources.viewer.sourceGuide")}
                   </span>
                   <ChevronDown
                     className="text-muted-foreground transition-transform duration-200 ease-out group-data-[state=open]/trigger:rotate-180"
@@ -240,7 +247,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5 font-sans text-xs font-semibold uppercase text-muted-foreground">
                       <Tags className="size-3.5" aria-hidden />
-                      Topics
+                      {t("sources.viewer.topics")}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {source.sourceGuide.topics.map((topic, i) => (
@@ -249,7 +256,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
                           type="button"
                           variant="secondary"
                           size="chip"
-                          aria-label={`Discuss ${topic}`}
+                          aria-label={t("sources.viewer.discussTopicAria", { topic })}
                           onClick={() => onDiscussTopic?.(topic)}
                         >
                           {topic}
@@ -266,7 +273,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
         <div className="space-y-3">
           <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
             <Spinner aria-hidden />
-            Generating source guide...
+            {t("sources.viewer.generatingGuide")}
           </div>
           <Skeleton className="h-3 w-4/5" />
           <Skeleton className="h-3 w-3/5" />
@@ -289,10 +296,9 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
       {source.status === "failed" && (
         <Alert variant="destructive">
           <XCircle aria-hidden />
-          <AlertTitle>Failed to process document</AlertTitle>
+          <AlertTitle>{t("sources.viewer.processFailedTitle")}</AlertTitle>
           <AlertDescription>
-            {source.failureReason ??
-              "There was an error while processing this document. Please try uploading it again."}
+            {source.failureReason ?? t("sources.viewer.processFailedDesc")}
           </AlertDescription>
         </Alert>
       )}
@@ -300,7 +306,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
       {source.processingNotice && (
         <Alert>
           <Info aria-hidden />
-          <AlertTitle>Part of this file was read</AlertTitle>
+          <AlertTitle>{t("sources.viewer.partialReadTitle")}</AlertTitle>
           <AlertDescription>{source.processingNotice}</AlertDescription>
         </Alert>
       )}
@@ -310,7 +316,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
         <div className="flex items-center justify-center py-12">
           <div role="status" className="flex flex-col items-center gap-3">
             <Spinner className="size-6" aria-hidden />
-            <p className="text-sm text-muted-foreground">Loading content...</p>
+            <p className="text-sm text-muted-foreground">{t("sources.viewer.loadingContent")}</p>
           </div>
         </div>
       )}
@@ -319,31 +325,29 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
       {error && !isLoading && (
         <Alert variant="destructive">
           <XCircle aria-hidden />
-          <AlertTitle>Failed to load content</AlertTitle>
+          <AlertTitle>{t("sources.viewer.loadFailedTitle")}</AlertTitle>
           <AlertDescription>
             <p>{error}</p>
-            <p>
-              The content will automatically reload when available. Please ensure you are logged in.
-            </p>
+            <p>{t("sources.viewer.loadFailedHint")}</p>
           </AlertDescription>
         </Alert>
       )}
 
       {focusPage !== null && !isLoading && !error && (
         <div className="sticky top-0 z-10 flex items-center justify-between gap-2 rounded-lg bg-muted px-3 py-1.5 font-sans text-sm text-muted-foreground">
-          <span>Cited on page {focusPage}</span>
+          <span>{t("sources.viewer.citedOnPage", { page: focusPage })}</span>
           {canShowPdf && viewMode === "markdown" && (
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`Open PDF at page ${focusPage}`}
+              aria-label={t("sources.viewer.openPdfAtPageAria", { page: focusPage })}
               onClick={() => {
                 setViewMode("pdf");
                 setPdfPage(focusPage);
               }}
             >
               <FileText aria-hidden />
-              Open PDF
+              {t("sources.viewer.openPdf")}
             </Button>
           )}
         </div>
@@ -354,7 +358,7 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
         <ToggleGroup
           type="single"
           variant="outline"
-          aria-label="Source view"
+          aria-label={t("sources.viewer.viewAria")}
           value={viewMode}
           onValueChange={(value) => {
             if (isPdfViewMode(value)) setViewMode(value);
@@ -362,11 +366,11 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
         >
           <ToggleGroupItem value="markdown">
             <FileType aria-hidden />
-            Markdown
+            {t("sources.viewer.viewMarkdown")}
           </ToggleGroupItem>
           <ToggleGroupItem value="pdf">
             <FileText aria-hidden />
-            Original PDF
+            {t("sources.viewer.viewOriginalPdf")}
           </ToggleGroupItem>
         </ToggleGroup>
       )}
@@ -381,14 +385,14 @@ export const SourceViewer: React.FC<SourceViewerProps> = ({
                 className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
               >
                 <Spinner className="size-6" aria-hidden />
-                Loading PDF…
+                {t("sources.viewer.loadingPdf")}
               </div>
             ) : pdfUrl ? (
               <PdfViewer file={pdfUrl} initialPage={pdfPage} />
             ) : (
               <Alert variant="destructive">
                 <XCircle aria-hidden />
-                <AlertDescription>Could not load PDF.</AlertDescription>
+                <AlertDescription>{t("sources.viewer.loadPdfFailed")}</AlertDescription>
               </Alert>
             )
           ) : (

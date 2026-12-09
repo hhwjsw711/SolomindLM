@@ -1,5 +1,6 @@
 import { SPREADSHEET_PRESET_REQUESTS } from "@convex/_agents/spreadsheet/presetRequests";
 import type React from "react";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
 import { useI18n } from "@/shared/i18n/useI18n";
 import type { StudioDialogTheme } from "./customize/dialogContext";
 import { type PromptFormat, PromptFormatPicker } from "./customize/PromptFormatPicker";
@@ -75,6 +76,17 @@ export const CustomizeSpreadsheetsModal: React.FC<CustomizeSpreadsheetsModalProp
   preview = false,
 }) => {
   const { t } = useI18n();
+  const localizeFormat = (
+    format: PromptFormat<SpreadsheetConfig["spreadsheetType"]>
+  ): PromptFormat<SpreadsheetConfig["spreadsheetType"]> => ({
+    ...format,
+    title: t(`studio.customize.spreadsheet.format.${format.id}.title` as TranslationKey),
+    description: t(`studio.customize.spreadsheet.format.${format.id}.desc` as TranslationKey),
+  });
+  const localizedCustom = localizeFormat(CUSTOM_FORMAT);
+  const localizedFormats = SPREADSHEET_FORMATS.map((f) =>
+    f.id === CUSTOM_FORMAT.id ? localizedCustom : localizeFormat(f)
+  );
   return (
     <StudioCustomizeDialog
       open={isOpen}
@@ -89,8 +101,8 @@ export const CustomizeSpreadsheetsModal: React.FC<CustomizeSpreadsheetsModalProp
         title={t("studio.customize.spreadsheet.title")}
         description={t("studio.customize.spreadsheet.desc")}
         studioTool="spreadsheet"
-        formats={SPREADSHEET_FORMATS}
-        customFormat={CUSTOM_FORMAT}
+        formats={localizedFormats}
+        customFormat={localizedCustom}
         onPick={(format) => onGenerate({ spreadsheetType: format.id, customPrompt: format.prompt })}
         onGenerate={(spreadsheetType, customPrompt) =>
           onGenerate({ spreadsheetType, customPrompt })

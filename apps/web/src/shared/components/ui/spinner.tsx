@@ -1,11 +1,13 @@
 import { Loader2Icon } from "lucide-react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+  const { t } = useI18n();
   return (
     <Loader2Icon
       role="status"
-      aria-label="Loading"
+      aria-label={t("common.loadingAria")}
       className={cn("size-4 animate-spin", className)}
       {...props}
     />

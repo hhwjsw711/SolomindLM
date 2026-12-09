@@ -8,6 +8,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { Toggle } from "@/shared/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { applyPageVisibilityChanges } from "../utils/pdfVisiblePages";
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -89,6 +90,7 @@ interface PdfViewerProps {
 }
 
 export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", initialPage }) => {
+  const { t } = useI18n();
   const [numPages, setNumPages] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -129,10 +131,13 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
     setError(null);
   }, []);
 
-  const onDocumentLoadError = useCallback((err: Error) => {
-    setError(err?.message ?? "Failed to load PDF");
-    setLoading(false);
-  }, []);
+  const onDocumentLoadError = useCallback(
+    (err: Error) => {
+      setError(err?.message ?? t("sources.pdf.loadError"));
+      setLoading(false);
+    },
+    [t]
+  );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when the file changes; initialPage is read at reset time
   useEffect(() => {
@@ -343,7 +348,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
             {/* Toolbar */}
             <ButtonGroup
               variant="tray"
-              aria-label="PDF controls"
+              aria-label={t("sources.pdf.controlsAria")}
               className="mb-3 shrink-0 self-start"
             >
               <Tooltip>
@@ -353,12 +358,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     size="sm"
                     pressed={showOutline}
                     onPressedChange={setShowOutline}
-                    aria-label="Toggle outline"
+                    aria-label={t("sources.pdf.toggleOutline")}
                   >
                     <PanelLeft />
                   </Toggle>
                 </TooltipTrigger>
-                <TooltipContent>Toggle outline</TooltipContent>
+                <TooltipContent>{t("sources.pdf.toggleOutline")}</TooltipContent>
               </Tooltip>
 
               <Tooltip>
@@ -368,12 +373,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     size="icon-sm"
                     onClick={() => goToPage(currentPage - 1)}
                     disabled={currentPage <= 1}
-                    aria-label="Previous page"
+                    aria-label={t("sources.pdf.prevPage")}
                   >
                     <ChevronLeft />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Previous page</TooltipContent>
+                <TooltipContent>{t("sources.pdf.prevPage")}</TooltipContent>
               </Tooltip>
 
               <Tooltip>
@@ -382,7 +387,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     type="text"
                     inputMode="numeric"
                     autoComplete="off"
-                    aria-label="Go to page"
+                    aria-label={t("sources.pdf.goToPageAria")}
                     value={pageInput}
                     onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ""))}
                     onFocus={() => {
@@ -400,7 +405,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     className="w-14 text-center"
                   />
                 </TooltipTrigger>
-                <TooltipContent>Type a page number and press Enter</TooltipContent>
+                <TooltipContent>{t("sources.pdf.goToPageTip")}</TooltipContent>
               </Tooltip>
               <span className="min-w-6 select-none text-xs tabular-nums text-muted-foreground">
                 / {numPages}
@@ -413,12 +418,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     size="icon-sm"
                     onClick={() => goToPage(currentPage + 1)}
                     disabled={currentPage >= numPages}
-                    aria-label="Next page"
+                    aria-label={t("sources.pdf.nextPage")}
                   >
                     <ChevronRight />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Next page</TooltipContent>
+                <TooltipContent>{t("sources.pdf.nextPage")}</TooltipContent>
               </Tooltip>
 
               <Tooltip>
@@ -428,12 +433,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     size="icon-sm"
                     onClick={handleZoomOut}
                     disabled={zoom <= ZOOM_MIN}
-                    aria-label="Zoom out"
+                    aria-label={t("sources.pdf.zoomOut")}
                   >
                     <Minus />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Zoom out</TooltipContent>
+                <TooltipContent>{t("sources.pdf.zoomOut")}</TooltipContent>
               </Tooltip>
               <span className="min-w-12 select-none text-center text-xs tabular-nums text-muted-foreground">
                 {Math.round(zoom * 100)}%
@@ -445,12 +450,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     size="icon-sm"
                     onClick={handleZoomIn}
                     disabled={zoom >= ZOOM_MAX}
-                    aria-label="Zoom in"
+                    aria-label={t("sources.pdf.zoomIn")}
                   >
                     <Plus />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Zoom in</TooltipContent>
+                <TooltipContent>{t("sources.pdf.zoomIn")}</TooltipContent>
               </Tooltip>
             </ButtonGroup>
 
@@ -472,10 +477,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
                     "[&_a:hover]:bg-muted/80 [&_a:active]:bg-muted",
                     "[&_a:focus-visible]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring [&_a:focus-visible]:ring-offset-2 [&_a:focus-visible]:ring-offset-background"
                   )}
-                  aria-label="Document outline"
+                  aria-label={t("sources.pdf.outlineAria")}
                 >
                   <h3 className="mb-3 border-b border-border/60 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Contents
+                    {t("sources.pdf.contentsHeading")}
                   </h3>
                   <Outline onItemClick={handleOutlineItemClick} />
                 </aside>

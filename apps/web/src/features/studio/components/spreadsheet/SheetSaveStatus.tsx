@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "@/shared/components/ui/button";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import type { SaveState } from "./useSheetAutosave";
 
@@ -19,21 +20,22 @@ function Dot({ className }: { className: string }) {
  * region stays mounted while empty, so the first status after it is announced.
  */
 export function SheetSaveStatus({ state, editedAt, onRetry }: SheetSaveStatusProps) {
+  const { locale, t } = useI18n();
   let content: ReactNode = null;
   if (state === "saving") {
     content = (
       <>
         <Dot className="animate-pulse bg-muted-foreground" />
-        Saving…
+        {t("studio.sheet.saving")}
       </>
     );
   } else if (state === "error") {
     content = (
       <>
         <Dot className="bg-destructive" />
-        Couldn't save ·{" "}
+        {t("studio.sheet.saveError")}{" "}
         <Button variant="link" size="xs" type="button" onClick={onRetry}>
-          Retry
+          {t("common.retry")}
         </Button>
       </>
     );
@@ -41,9 +43,15 @@ export function SheetSaveStatus({ state, editedAt, onRetry }: SheetSaveStatusPro
     content = (
       <>
         <Dot className="bg-success" />
-        Saved ·{" "}
-        <span title={editedAt === undefined ? undefined : new Date(editedAt).toLocaleString()}>
-          Edited
+        {t("studio.sheet.savedPrefix")}{" "}
+        <span
+          title={
+            editedAt === undefined
+              ? undefined
+              : new Date(editedAt).toLocaleString(locale === "zh-CN" ? "zh-CN" : "en-US")
+          }
+        >
+          {t("studio.sheet.edited")}
         </span>
       </>
     );

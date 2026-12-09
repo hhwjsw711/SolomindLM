@@ -2,6 +2,7 @@ import { Pencil } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/shared/components/ui/item";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import type { StudioTool } from "../../services/promptsApi";
 import type { StudioTypeKey } from "../../studioTypeStyle";
@@ -67,6 +68,7 @@ export function PromptFormatPicker<Id extends string>({
   generateLabel,
   columns,
 }: PromptFormatPickerProps<Id>) {
+  const { t } = useI18n();
   const [configuring, setConfiguring] = useState<PromptFormat<Id> | null>(null);
   const [prompt, setPrompt] = useState("");
   const gridLabelId = useId();
@@ -171,7 +173,7 @@ export function PromptFormatPicker<Id extends string>({
           className="flex flex-col gap-3 duration-300 ease-out animate-in fade-in-0 slide-in-from-left-4"
         >
           <h3 id={gridLabelId} className="font-sans text-sm font-medium">
-            Format
+            {t("studio.customize.formatHeading")}
           </h3>
           <div
             ref={gridRef}
@@ -194,7 +196,9 @@ export function PromptFormatPicker<Id extends string>({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Edit the ${format.title} prompt`}
+                        aria-label={t("studio.customize.editFormatPromptAria", {
+                          title: format.title,
+                        })}
                         data-format-edit
                         onClick={() => configure(format, format.prompt, "edit")}
                       >

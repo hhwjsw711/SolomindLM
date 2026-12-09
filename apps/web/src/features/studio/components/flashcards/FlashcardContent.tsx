@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Flashcard } from "@/shared/types";
 import { sanitizeMarkdown } from "@/shared/utils";
 
@@ -42,6 +43,7 @@ function Skeleton() {
 
 /** The question side of a card: markdown, plus True/False chips for true-false cards. */
 export function FlashcardFront({ card }: { card: Flashcard }) {
+  const { t } = useI18n();
   const text = card.type === "fill-blank" ? card.front.replace(/_+/g, "______") : card.front;
   const body = (
     <div className="w-full min-w-0 overflow-x-auto">
@@ -58,8 +60,12 @@ export function FlashcardFront({ card }: { card: Flashcard }) {
       <div className="w-full space-y-6 text-center">
         {body}
         <div className="flex justify-center gap-12 sm:gap-16">
-          <span className="text-lg font-semibold text-success sm:text-xl">✓ True</span>
-          <span className="text-lg font-semibold text-destructive sm:text-xl">✗ False</span>
+          <span className="text-lg font-semibold text-success sm:text-xl">
+            {t("studio.flashcard.true")}
+          </span>
+          <span className="text-lg font-semibold text-destructive sm:text-xl">
+            {t("studio.flashcard.false")}
+          </span>
         </div>
       </div>
     );

@@ -70,7 +70,7 @@ function LinkUrlRow({
   return (
     <div className="mt-4 animate-in fade-in duration-200">
       <p className="mb-2 font-sans text-xs font-medium text-muted-foreground">
-        Copy and share this URL.
+        {t("modal.share.copyUrlHint")}
       </p>
       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
         <div

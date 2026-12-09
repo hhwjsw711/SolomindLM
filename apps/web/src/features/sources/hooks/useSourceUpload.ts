@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useUserLimits } from "@/features/billing/services/subscriptionApi";
 import { useToast } from "@/shared/contexts/useToast";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { canOfferPurchases } from "@/utils/platformDetection";
 import { useCreateDocument, useUploadDocument } from "../services/documentsApi";
@@ -73,6 +74,7 @@ export function useSourceUpload({
   const userLimits = useUserLimits();
   const { handleLimitError } = useLimitErrorToast();
   const { error: showError, info: showInfo } = useToast();
+  const { t } = useI18n();
 
   // Use provided limit or get from subscription
   const maxSources = sourceLimit ?? userLimits.sourceLimit;
@@ -125,7 +127,7 @@ export function useSourceUpload({
     if (files.length === 0) return;
 
     if (!userId || !noteId) {
-      showInfo("Please log in and select a notebook before uploading files.");
+      showInfo(t("sources.upload.loginFiles"));
       return;
     }
 
@@ -144,7 +146,7 @@ export function useSourceUpload({
       console.error("Upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(getUserFacingErrorMessage(err, "Upload failed"));
+        showError(getUserFacingErrorMessage(err, t("sources.upload.failed")));
       }
     } finally {
       setIsUploading(false);
@@ -163,7 +165,7 @@ export function useSourceUpload({
   // URL upload handler
   const handleUrlUpload = async (urls: string[]) => {
     if (!userId || !noteId) {
-      showInfo("Please log in and select a notebook before uploading URLs.");
+      showInfo(t("sources.upload.loginUrls"));
       return;
     }
 
@@ -173,7 +175,7 @@ export function useSourceUpload({
     }
 
     if (urls.length === 0) {
-      showError("Please enter at least one valid URL (starting with http:// or https://).");
+      showError(t("sources.upload.invalidUrls"));
       return;
     }
 
@@ -193,23 +195,27 @@ export function useSourceUpload({
           });
           onDocumentUploaded?.(result.documentId);
         } catch (err) {
-          const errorMsg = getUserFacingErrorMessage(err, "Upload failed");
+          const errorMsg = getUserFacingErrorMessage(err, t("sources.upload.failed"));
           errors.push(`${url}: ${errorMsg}`);
           console.error(`URL upload failed for ${url}:`, err);
         }
       }
 
       if (errors.length > 0 && errors.length === urls.length) {
-        showError(`Failed to upload all URLs: ${errors.join("; ")}`, { duration: 10_000 });
+        showError(t("sources.upload.allUrlsFailed", { errors: errors.join("; ") }), {
+          duration: 10_000,
+        });
         allFailed = true;
       } else if (errors.length > 0) {
-        showError(`Some URLs failed: ${errors.join("; ")}`, { duration: 10_000 });
+        showError(t("sources.upload.someUrlsFailed", { errors: errors.join("; ") }), {
+          duration: 10_000,
+        });
       }
     } catch (err) {
       console.error("URL upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(getUserFacingErrorMessage(err, "Upload failed"));
+        showError(getUserFacingErrorMessage(err, t("sources.upload.failed")));
       }
       throw err;
     } finally {
@@ -222,7 +228,7 @@ export function useSourceUpload({
   // Social Media upload handler (YouTube, TikTok, Instagram, X)
   const handleSocialMediaUpload = async (urls: string[]) => {
     if (!userId || !noteId) {
-      showInfo("Please log in and select a notebook before uploading social media content.");
+      showInfo(t("sources.upload.loginSocial"));
       return;
     }
 
@@ -232,7 +238,7 @@ export function useSourceUpload({
     }
 
     if (urls.length === 0) {
-      showError("Please enter at least one valid URL (starting with http:// or https://).");
+      showError(t("sources.upload.invalidUrls"));
       return;
     }
 
@@ -252,23 +258,27 @@ export function useSourceUpload({
           });
           onDocumentUploaded?.(result.documentId);
         } catch (err) {
-          const errorMsg = getUserFacingErrorMessage(err, "Upload failed");
+          const errorMsg = getUserFacingErrorMessage(err, t("sources.upload.failed"));
           errors.push(`${url}: ${errorMsg}`);
           console.error(`Social media upload failed for ${url}:`, err);
         }
       }
 
       if (errors.length > 0 && errors.length === urls.length) {
-        showError(`Failed to upload all URLs: ${errors.join("; ")}`, { duration: 10_000 });
+        showError(t("sources.upload.allUrlsFailed", { errors: errors.join("; ") }), {
+          duration: 10_000,
+        });
         allFailed = true;
       } else if (errors.length > 0) {
-        showError(`Some URLs failed: ${errors.join("; ")}`, { duration: 10_000 });
+        showError(t("sources.upload.someUrlsFailed", { errors: errors.join("; ") }), {
+          duration: 10_000,
+        });
       }
     } catch (err) {
       console.error("Social media upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(getUserFacingErrorMessage(err, "Upload failed"));
+        showError(getUserFacingErrorMessage(err, t("sources.upload.failed")));
       }
       throw err;
     } finally {
@@ -281,7 +291,7 @@ export function useSourceUpload({
   // Text upload handler
   const handleTextUpload = async (text: string, title?: string) => {
     if (!userId || !noteId) {
-      showInfo("Please log in and select a notebook before uploading text.");
+      showInfo(t("sources.upload.loginText"));
       return;
     }
 
@@ -304,7 +314,7 @@ export function useSourceUpload({
       console.error("Text upload failed:", err);
       const handled = await handleLimitError(err);
       if (!handled.isLimitError) {
-        showError(getUserFacingErrorMessage(err, "Upload failed"));
+        showError(getUserFacingErrorMessage(err, t("sources.upload.failed")));
       }
       throw err;
     } finally {
@@ -351,7 +361,9 @@ export function useSourceUpload({
 
     if (files.length === 0) {
       showInfo(
-        `No supported files found. Supported types: ${ACCEPTED_FILE_TYPES.map((t) => t.slice(1)).join(", ")}`
+        t("sources.upload.noSupportedFiles", {
+          types: ACCEPTED_FILE_TYPES.map((ext) => ext.slice(1)).join(", "),
+        })
       );
       return;
     }

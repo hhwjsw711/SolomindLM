@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { type CSSProperties, type ReactNode, useCallback } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { branchColorVar, type OutlineNode } from "./outline";
 
@@ -36,6 +37,7 @@ interface OutlineItemProps {
 
 /** One treeitem: its row, then (once opened) its children in a collapsible group. */
 export function OutlineItem({ node, depth, index, setSize, parentTopic, ctx }: OutlineItemProps) {
+  const { t } = useI18n();
   const hasChildren = node.children.length > 0;
   const open = hasChildren && ctx.expansion.open.has(node.id);
   const flashKey = ctx.flash?.id === node.id ? ctx.flash.count : null;
@@ -79,7 +81,7 @@ export function OutlineItem({ node, depth, index, setSize, parentTopic, ctx }: O
         <TooltipTrigger asChild>
           <span className="inline-flex min-w-0">{button}</span>
         </TooltipTrigger>
-        <TooltipContent>Wait for the chat to finish answering</TooltipContent>
+        <TooltipContent>{t("studio.mindmap.waitForChat")}</TooltipContent>
       </Tooltip>
     ) : (
       button
@@ -113,7 +115,11 @@ export function OutlineItem({ node, depth, index, setSize, parentTopic, ctx }: O
           <button
             type="button"
             tabIndex={-1}
-            aria-label={open ? `Collapse ${node.topic}` : `Expand ${node.topic}`}
+            aria-label={
+              open
+                ? t("studio.mindmap.collapseTopicAria", { topic: node.topic })
+                : t("studio.mindmap.expandTopicAria", { topic: node.topic })
+            }
             onClick={() => {
               ctx.focusItem(node.id);
               ctx.toggle(node.id);

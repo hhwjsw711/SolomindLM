@@ -11,6 +11,7 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { Input } from "@/shared/components/ui/input";
 import { Progress } from "@/shared/components/ui/progress";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { isAudioNote, isAudioOverviewNote, type Note } from "@/shared/types/index";
 import { cn } from "@/shared/utils/cn";
 import { useJustFinished } from "../hooks/useJustFinished";
@@ -44,6 +45,7 @@ function GeneratingStatus({
   lines: StudioGeneratingListLines;
   preview: string;
 }) {
+  const { t } = useI18n();
   return (
     <div className="mt-2 min-w-0 space-y-2">
       {preview ? (
@@ -62,7 +64,12 @@ function GeneratingStatus({
           </span>
         ) : null}
       </div>
-      <Progress value={lines.progressPercent} size="sm" glint aria-label="Generation progress" />
+      <Progress
+        value={lines.progressPercent}
+        size="sm"
+        glint
+        aria-label={t("studio.noteItem.generationProgressAria")}
+      />
     </div>
   );
 }
@@ -84,6 +91,7 @@ export const NoteItem: React.FC<NoteItemProps> = ({
   onPlayAudio,
   readOnly = false,
 }) => {
+  const { locale, t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Set when "Rename" is picked. The edit starts only once the menu has fully closed: while the
@@ -111,7 +119,7 @@ export const NoteItem: React.FC<NoteItemProps> = ({
   };
 
   const isGenerating = note.status === "generating";
-  const generatingLines = isGenerating ? getStudioGeneratingListLines(note) : null;
+  const generatingLines = isGenerating ? getStudioGeneratingListLines(note, locale) : null;
   const { toneClass } = studioTypeStyle(note);
 
   const canPlayInline =
@@ -146,7 +154,7 @@ export const NoteItem: React.FC<NoteItemProps> = ({
             <NoteIcon note={note} />
             <Input
               ref={inputRef}
-              aria-label="Edit note title"
+              aria-label={t("studio.noteItem.editTitleAria")}
               value={editTitle}
               onChange={(e) => onEditTitleChange(e.target.value)}
               onBlur={onEditSave}
@@ -201,7 +209,7 @@ export const NoteItem: React.FC<NoteItemProps> = ({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Play audio overview"
+              aria-label={t("studio.noteItem.playAudioAria")}
               onClick={() => onPlayAudio?.(note)}
             >
               <Play className="fill-current text-studio-audio" />
@@ -221,8 +229,8 @@ export const NoteItem: React.FC<NoteItemProps> = ({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="More options"
-                  title="More options"
+                  aria-label={t("studio.noteItem.moreOptions")}
+                  title={t("studio.noteItem.moreOptions")}
                 >
                   <MoreVertical />
                 </Button>
@@ -244,12 +252,12 @@ export const NoteItem: React.FC<NoteItemProps> = ({
                   }}
                 >
                   <Pencil />
-                  Rename
+                  {t("studio.header.rename")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={onDelete}>
                   <Trash2 />
-                  Delete
+                  {t("common.delete")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

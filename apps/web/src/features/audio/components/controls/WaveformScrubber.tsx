@@ -1,4 +1,5 @@
 import { useMemo, useRef } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import { formatAudioTime } from "../../hooks/useAudioPlayer";
 
@@ -43,6 +44,7 @@ export function WaveformScrubber({
   disabled = false,
   bars = 64,
 }: WaveformScrubberProps) {
+  const { t } = useI18n();
   const draggingRef = useRef(false);
   // Depends only on the seed, not the time, so it is not redone on every `timeupdate`.
   const heights = useMemo(() => barHeights(seed, bars), [seed, bars]);
@@ -110,11 +112,14 @@ export function WaveformScrubber({
       <div
         role="slider"
         tabIndex={canSeek ? 0 : -1}
-        aria-label="Seek"
+        aria-label={t("audio.seekAria")}
         aria-valuemin={0}
         aria-valuemax={Math.round(duration)}
         aria-valuenow={Math.round(currentTime)}
-        aria-valuetext={`${formatAudioTime(currentTime)} of ${formatAudioTime(duration)}`}
+        aria-valuetext={t("audio.seekValueText", {
+          current: formatAudioTime(currentTime),
+          duration: formatAudioTime(duration),
+        })}
         aria-disabled={!canSeek}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

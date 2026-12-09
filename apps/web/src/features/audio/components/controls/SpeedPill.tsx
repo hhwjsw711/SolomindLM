@@ -1,4 +1,5 @@
 import { cva } from "class-variance-authority";
+import { useI18n } from "@/shared/i18n/useI18n";
 
 const pillVariants = cva(
   "inline-flex h-7 min-w-12 shrink-0 items-center justify-center rounded-full bg-muted px-2 font-sans text-xs font-semibold tabular-nums text-foreground transition-colors duration-150 ease-out outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary/90"
@@ -12,13 +13,14 @@ interface SpeedPillProps {
 
 /** Playback speed. Highlighted off 1×; the number rolls up each time it changes. */
 export function SpeedPill({ rate, onCycle, disabled }: SpeedPillProps) {
+  const { t } = useI18n();
   const label = `${rate}×`;
 
   return (
     <button
       type="button"
       data-active={rate !== 1}
-      aria-label={`Playback speed ${label}`}
+      aria-label={t("audio.playbackSpeedAria", { label })}
       disabled={disabled}
       onClick={onCycle}
       className={pillVariants()}

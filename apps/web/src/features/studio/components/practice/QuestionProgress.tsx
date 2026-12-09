@@ -1,4 +1,5 @@
 import type React from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
 import type { QuestionState } from "./types";
 
@@ -23,22 +24,22 @@ interface QuestionProgressProps {
  * cleanly instead of splitting a number from its words (#177).
  */
 export function QuestionProgress({ currentIndex, states, trailing }: QuestionProgressProps) {
+  const { t } = useI18n();
   const total = states.length;
+  const questionOf = t("studio.practice.questionOf", { current: currentIndex + 1, total });
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-sans text-xs font-bold uppercase tracking-widest text-muted-foreground">
-        <span className="whitespace-nowrap">
-          Question {currentIndex + 1} of {total}
-        </span>
+        <span className="whitespace-nowrap">{questionOf}</span>
         {trailing}
       </div>
       <div
         role="progressbar"
-        aria-label="Question progress"
+        aria-label={t("studio.practice.progressAria")}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={currentIndex + 1}
-        aria-valuetext={`Question ${currentIndex + 1} of ${total}`}
+        aria-valuetext={questionOf}
         className="flex gap-1"
       >
         {states.map((state, position) => (

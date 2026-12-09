@@ -247,7 +247,7 @@ function exportToMarkdown(report: LiteratureReport, filename: string) {
 
 export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
   report,
-  toolbarLabel = "Literature Report",
+  toolbarLabel,
   onBack,
   onExport,
   onSaveAndEdit,
@@ -255,7 +255,8 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
   workflowProvenance,
   readOnly = false,
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const resolvedToolbarLabel = toolbarLabel ?? t("studio.lit.literatureReport");
   const [currentStyle, setCurrentStyle] = useState<CitationStyle>(report.citationStyle);
   const [didCopyReport, setDidCopyReport] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -309,7 +310,7 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
           <FileText className="hidden size-5 shrink-0 text-muted-foreground @sm/report-toolbar:block" />
           <h2 className="min-w-0 flex-1 truncate text-sm font-medium" title={report.title}>
-            {toolbarLabel}
+            {resolvedToolbarLabel}
           </h2>
         </div>
 
@@ -381,7 +382,10 @@ export const LiteratureReportView: React.FC<LiteratureReportViewProps> = ({
               variant="ghost"
               size="icon-md"
               onClick={onBack}
-              aria-label={`Close ${toolbarLabel.toLowerCase()}`}
+              aria-label={t("studio.lit.closeToolbarAria", {
+                label:
+                  locale === "zh-CN" ? resolvedToolbarLabel : resolvedToolbarLabel.toLowerCase(),
+              })}
               title={t("common.close")}
               className="hidden md:inline-flex"
             >

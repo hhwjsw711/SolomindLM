@@ -2,6 +2,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useAction, useMutation } from "convex/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 
 export type ChatVoiceState = "idle" | "recording" | "transcribing";
@@ -67,6 +68,7 @@ export function useChatVoiceTranscription({
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const { t } = useI18n();
   const chunksRef = useRef<Blob[]>([]);
   const mimeTypeRef = useRef<string | null>(null);
   const elapsedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -147,13 +149,13 @@ export function useChatVoiceTranscription({
     chunksRef.current = [];
 
     if (blob.size === 0) {
-      onError("No audio captured. Try again.");
+      onError(t("chat.voice.noAudio"));
       goToIdle();
       return;
     }
 
     if (!notebookId) {
-      onError("No notebook selected");
+      onError(t("chat.voice.noNotebook"));
       goToIdle();
       return;
     }
@@ -168,11 +170,11 @@ export function useChatVoiceTranscription({
             body: blob,
           });
           if (!uploadResponse.ok) {
-            throw new Error("Failed to upload audio");
+            throw new Error(t("chat.voice.uploadFailed"));
           }
           const { storageId } = (await uploadResponse.json()) as { storageId: string };
           if (!storageId) {
-            throw new Error("Upload failed — unexpected response");
+            throw new Error(t("chat.voice.uploadUnexpected"));
           }
           return transcribeChatAudio({
             storageId: storageId as Id<"_storage">,
@@ -180,17 +182,17 @@ export function useChatVoiceTranscription({
           });
         })(),
         TRANSCRIBE_CHAIN_TIMEOUT_MS,
-        "Transcription took too long"
+        t("chat.voice.timeout")
       );
       if (!mountedRef.current) return;
       if (text.trim()) {
         onTranscribed(text);
       } else {
-        onError("No speech detected in the recording. Try again.");
+        onError(t("chat.voice.noSpeech"));
       }
     } catch (e) {
       if (!mountedRef.current) return;
-      const message = getUserFacingErrorMessage(e, "Transcription failed");
+      const message = getUserFacingErrorMessage(e, t("chat.voice.failed"));
       onError(message);
     } finally {
       if (mountedRef.current) goToIdle();
@@ -205,6 +207,7 @@ export function useChatVoiceTranscription({
     stopStream,
     clearTimers,
     setBoth,
+    t,
   ]);
 
   const startRecording = useCallback(async () => {
@@ -214,7 +217,7 @@ export function useChatVoiceTranscription({
 
     const mimeType = pickRecorderMimeType();
     if (!mimeType) {
-      onError("No supported audio format in this browser");
+      onError(t("chat.voice.unsupportedFormat"));
       return;
     }
 
@@ -224,9 +227,9 @@ export function useChatVoiceTranscription({
     } catch (e) {
       const name = e instanceof Error ? e.name : "";
       if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-        onError("Microphone permission denied");
+        onError(t("chat.voice.permissionDenied"));
       } else {
-        onError("Could not access microphone");
+        onError(t("chat.voice.micAccessFailed"));
       }
       return;
     }
@@ -264,10 +267,10 @@ export function useChatVoiceTranscription({
     } catch {
       clearTimers();
       stopStream();
-      onError("Could not start recording");
+      onError(t("chat.voice.startFailed"));
       goToIdle();
     }
-  }, [disabled, notebookId, onError, clearTimers, stopStream, goToIdle, setBoth, stopAndUpload]);
+  }, [disabled, notebookId, onError, clearTimers, stopStream, goToIdle, setBoth, stopAndUpload, t]);
 
   const toggleRecording = useCallback(async () => {
     if (disabled || !notebookId) {

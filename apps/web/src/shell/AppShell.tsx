@@ -37,6 +37,7 @@ import { RouteTransition } from "@/shared/components/RouteTransition";
 import { useToast } from "@/shared/contexts/useToast";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { NotebookItem } from "@/shared/types/index";
 import { Header } from "@/shared/ui/Header";
 import { isNativeShell } from "@/utils/platformDetection";
@@ -51,6 +52,7 @@ const EMPTY_DOCUMENTS: readonly DocumentSummary[] = Object.freeze([]);
  */
 export default function AppShell({ animateOnMount }: { animateOnMount: boolean }) {
   const { user, isAuthenticated } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -206,9 +208,9 @@ export default function AppShell({ animateOnMount }: { animateOnMount: boolean }
     if (urlNotebookId !== goneNotebookRef.current) goneNotebookRef.current = null;
     if (!visitedGone || !urlNotebookId || goneNotebookRef.current === urlNotebookId) return;
     goneNotebookRef.current = urlNotebookId;
-    toastError("This notebook is no longer available");
+    toastError(t("app.notebookUnavailable"));
     navigate("/home", { replace: true });
-  }, [visitedGone, urlNotebookId, toastError, navigate]);
+  }, [visitedGone, urlNotebookId, toastError, navigate, t]);
 
   const forkPublic = useForkPublicNotebook();
   const { handleLimitError } = useLimitErrorToast();
@@ -219,7 +221,7 @@ export default function AppShell({ animateOnMount }: { animateOnMount: boolean }
     setForking(true);
     try {
       const { newNotebookId } = await forkPublic({ notebookId: urlNotebookId as Id<"notebooks"> });
-      toastSuccess("Copied to your notebooks");
+      toastSuccess(t("app.copiedToNotebooks"));
       navigate(`/notebook/${newNotebookId}`);
     } catch (error) {
       const handled = await handleLimitError(error);
@@ -234,6 +236,7 @@ export default function AppShell({ animateOnMount }: { animateOnMount: boolean }
     handleLimitError,
     showServiceError,
     toastSuccess,
+    t,
     urlNotebookId,
   ]);
 

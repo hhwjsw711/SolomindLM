@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { InfographicNote, Note } from "@/shared/types/index";
 import type { InfographicConfig } from "../../components/CustomizeInfographicModal";
 import { useCreateInfographic } from "../../services/infographicApi";
@@ -11,6 +12,7 @@ import type { CreateFlowContext } from "./types";
 export function useCreateInfographicFlow(ctx: CreateFlowContext) {
   const createInfographic = useCreateInfographic();
   const catchGenerationError = useStudioGenerationCatch();
+  const { locale, t } = useI18n();
   const { error: showErrorToast } = useToast();
 
   return useCallback(
@@ -19,27 +21,29 @@ export function useCreateInfographicFlow(ctx: CreateFlowContext) {
       if (selectedDocumentIds.length === 0) {
         if (ctx.confirm) {
           await ctx.confirm(
-            "No Sources Selected",
-            "Please select at least one source to generate an infographic",
+            t("studio.flow.noSourcesTitle"),
+            t("studio.flow.noSources.infographic"),
             { variant: "warning" }
           );
         }
         return;
       }
-      const blocker = getStudioGenerationBlocker(ctx);
+      const blocker = getStudioGenerationBlocker(ctx, locale);
       if (blocker) {
         showErrorToast(blocker);
         return;
       }
-      if (!(await confirmStudioContextBudget(ctx))) {
+      if (!(await confirmStudioContextBudget(ctx, locale))) {
         return;
       }
 
       const placeholderId = Math.random().toString(36).slice(2, 11);
+      const infographicTitle = t("studio.tool.infographic");
+      const generatingPreview = t("studio.flow.placeholder.infographicGenerating");
       const newNote: Note = {
         id: placeholderId,
-        title: "Infographic",
-        preview: "Infographic • Generating...",
+        title: infographicTitle,
+        preview: generatingPreview,
         type: "infographic",
         imageUrl: "",
         status: "generating",
@@ -59,7 +63,7 @@ export function useCreateInfographicFlow(ctx: CreateFlowContext) {
         const { infographicId, infographic } = await createInfographic({
           notebookId: ctx.notebookId!,
           documentIds: selectedDocumentIds,
-          title: "Infographic",
+          title: infographicTitle,
           customPrompt: config.customPrompt,
           orientation: config.orientation,
           visualStyle: config.visualStyle,
@@ -70,7 +74,7 @@ export function useCreateInfographicFlow(ctx: CreateFlowContext) {
           ...infographic,
           id: infographicId,
           status: (infographic.status ?? "generating") as InfographicNote["status"],
-          preview: "Infographic • Generating...",
+          preview: generatingPreview,
         };
 
         if (ctx.onUpdateNoteFull) {
@@ -80,11 +84,11 @@ export function useCreateInfographicFlow(ctx: CreateFlowContext) {
         await catchGenerationError(error, {
           placeholderId,
           onDeleteNote: ctx.onDeleteNote,
-          toastMessage: "Couldn't start the infographic. Please try again.",
+          toastMessage: t("studio.flow.startFailed.infographic"),
           devLabel: "Failed to create infographic",
         });
       }
     },
-    [ctx, createInfographic, catchGenerationError, showErrorToast]
+    [ctx, createInfographic, catchGenerationError, showErrorToast, locale, t]
   );
 }
