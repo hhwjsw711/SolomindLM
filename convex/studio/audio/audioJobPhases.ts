@@ -756,6 +756,7 @@ export async function runFinalizeAudioOverviewPhase(
       // One line per source's beats, so the title covers every source (#556).
       title = await ctx.runAction(internal._services.ai.titleGenerator.generateTitle, {
         chunk: titleSourceFromItems(allBeats),
+        language,
       });
     } catch (e) {
       logger.warn("Title generation failed, keeping the default title", {

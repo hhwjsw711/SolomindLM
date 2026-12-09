@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { extractJsonObjectString, uncachedLlmCall } from "../../_agents/_shared/cachedLlm";
 import { currentDateInstruction } from "../../_agents/_shared/currentDate";
 import { invokeWithRetry } from "../../_agents/_shared/index";
+import { withLanguageInstruction } from "../../_agents/_shared/languageInstruction";
 import { MissingStructuredJsonError } from "../../_agents/_shared/llmErrors";
 import { createErrorMetadata, createJobLogger } from "../../_agents/_shared/logging";
 import { isRetryableError } from "../../_agents/_shared/retry";
@@ -209,6 +210,18 @@ export const generateInfographicImage = internalAction({
       }
       logger.phaseComplete("prepare_content", { sourceTextLength: sourceText.length });
 
+      let userPrefs: { outputLanguage?: string } | null = null;
+      try {
+        userPrefs = await ctx.runQuery(internal.userPreferences.index.getPreferencesByUserId, {
+          userId,
+        });
+      } catch (e) {
+        logger.warn("User preference fetch failed, using default language", {
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+      const language = userPrefs?.outputLanguage;
+
       // Build style and detail instructions
       const styleInstruction = getVisualStyleInstruction(visualStyle);
       const detailInstruction = getDetailLevelInstruction(detailLevel);
@@ -228,7 +241,8 @@ export const generateInfographicImage = internalAction({
             messages: [
               {
                 role: "system",
-                content: `You are an expert infographic designer. Analyze the source content and design a visual infographic concept.
+                content:
+                  `You are an expert infographic designer. Analyze the source content and design a visual infographic concept.
 
 ${styleInstruction}
 
@@ -278,7 +292,7 @@ Return JSON: {
     }
   ],
   "image_prompt": "string (detailed prompt for image generation model; its numbers come only from figures)"
-}`,
+}` + (language && language !== "en" ? withLanguageInstruction("", language) : ""),
               },
               {
                 role: "user",
@@ -392,6 +406,7 @@ Return JSON: {
         logger.phaseStart("title_generation");
         finalTitle = await ctx.runAction(internal._services.ai.titleGenerator.generateTitle, {
           chunk: imagePrompt,
+          language,
         });
         logger.phaseComplete("title_generation", { title: finalTitle });
       }

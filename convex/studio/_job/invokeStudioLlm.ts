@@ -85,10 +85,11 @@ export function invokeWithinBudget<T>(options: InvokeStudioLlmOptions<T>): Promi
 export function generateTitleWithinDeadline(
   deadline: JobDeadline,
   text: string,
-  phaseLabel: string
+  phaseLabel: string,
+  language?: string
 ): Promise<string> {
   return invokeWithTimeout(
-    () => generateTitleFromChunk(text),
+    () => generateTitleFromChunk(text, language),
     deadline.stepTimeoutMs(STUDIO_TITLE_TIMEOUT_MS),
     phaseLabel
   );

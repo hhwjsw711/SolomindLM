@@ -846,7 +846,8 @@ export async function runFinalizeFlashcardPhase(
           finalFlashcards.map((card) => card.front),
           { request: topic }
         ),
-        "FlashcardTitle"
+        "FlashcardTitle",
+        language
       );
     } catch (e) {
       logger.warn("Title generation failed, keeping the default title", {

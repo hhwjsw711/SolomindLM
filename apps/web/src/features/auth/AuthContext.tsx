@@ -10,6 +10,8 @@ import {
 } from "@/features/auth/nativeShellAuth";
 import { getConvexAuthUserMessage } from "@/features/auth/utils/authErrorMessage";
 import { oauthRedirectTo } from "@/features/auth/utils/oauthRedirectTo";
+import { getActiveLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 import { isNativeShell } from "@/utils/platformDetection";
 import { AuthContext, AuthContextType, User } from "./useAuth";
 
@@ -55,7 +57,10 @@ function AuthProviderContent({
     try {
       await signInGoogle();
     } catch (error) {
-      setAuthError(getConvexAuthUserMessage(error, "Google sign-in failed"));
+      const locale = getActiveLocale();
+      setAuthError(
+        getConvexAuthUserMessage(error, translate(locale, "auth.error.googleFailed"), locale)
+      );
       throw error;
     }
   }, [signInGoogle]);
@@ -65,7 +70,10 @@ function AuthProviderContent({
     try {
       await signInApple();
     } catch (error) {
-      setAuthError(getConvexAuthUserMessage(error, "Apple sign-in failed"));
+      const locale = getActiveLocale();
+      setAuthError(
+        getConvexAuthUserMessage(error, translate(locale, "auth.error.appleFailed"), locale)
+      );
       throw error;
     }
   }, [signInApple]);

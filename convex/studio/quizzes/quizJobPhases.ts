@@ -1027,7 +1027,7 @@ export async function runFinalizeQuizPhase(
     let title: string | undefined;
     try {
       const titleContent = titleSourceFromItems(finalQuestions.map((q) => q.question));
-      title = await generateTitleWithinDeadline(deadline, titleContent, "QuizTitle");
+      title = await generateTitleWithinDeadline(deadline, titleContent, "QuizTitle", language);
     } catch (e) {
       logger.warn("Title generation failed, keeping the default title", {
         error: e instanceof Error ? e.message : String(e),

@@ -143,4 +143,43 @@ describe("chat.sourceSuggestions.getSourceSuggestions", () => {
     ).rejects.toThrow();
     expect(uncachedLlmCall).not.toHaveBeenCalled();
   });
+
+  test("passes zh-CN language instruction and caches separately from English", async () => {
+    const zhJson = JSON.stringify({
+      summary: "细胞结构与能量代谢笔记",
+      suggestions: ["细胞的核心结构有哪些？", "细胞如何分裂？", "ATP 的作用是什么？"],
+    });
+    vi.mocked(uncachedLlmCall)
+      .mockResolvedValueOnce({ content: LLM_JSON } as never)
+      .mockResolvedValueOnce({ content: zhJson } as never);
+
+    const { t, owner, viewer, notebookId } = await setup();
+    await t.run(async (ctx) => {
+      await ctx.db.insert("userPreferences", {
+        userId: viewer,
+        uiLocale: "zh-CN",
+        updatedAt: Date.now(),
+      });
+    });
+
+    await withAuth(t, owner).action(api.chat.sourceSuggestions.getSourceSuggestions, {
+      notebookId,
+      documentSignature: "a",
+    });
+    const zhRes = await withAuth(t, viewer).action(
+      api.chat.sourceSuggestions.getSourceSuggestions,
+      {
+        notebookId,
+        documentSignature: "a",
+      }
+    );
+
+    expect(zhRes).toMatchObject({
+      summary: "细胞结构与能量代谢笔记",
+      suggestions: ["细胞的核心结构有哪些？", "细胞如何分裂？", "ATP 的作用是什么？"],
+    });
+    expect(uncachedLlmCall).toHaveBeenCalledTimes(2);
+    const secondCall = vi.mocked(uncachedLlmCall).mock.calls[1]?.[0];
+    expect(secondCall?.messages[0]?.content).toContain("Chinese (Simplified)");
+  });
 });

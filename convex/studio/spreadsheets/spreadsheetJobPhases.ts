@@ -697,7 +697,12 @@ export async function runFinalizeSpreadsheetPhase(
     const titleSource = spreadsheetTitleSource(finalOutput, customPrompt ?? "") || allOutputs[0];
     if (titleSource) {
       try {
-        title = await generateTitleWithinDeadline(deadline, titleSource, "SpreadsheetTitle");
+        title = await generateTitleWithinDeadline(
+          deadline,
+          titleSource,
+          "SpreadsheetTitle",
+          language
+        );
       } catch (_e) {
         console.log("[SpreadsheetJob] Title generation failed, using default");
       }

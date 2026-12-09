@@ -19,6 +19,7 @@ import { env } from "../../_lib/env";
 import { CACHE_TTL, withJitter } from "../../_services/cache/cache";
 import { createCachedAction } from "../../_services/cache/cachedAgent";
 import { uncachedLlmCall } from "../_shared/cachedLlm";
+import { withLanguageInstruction } from "../_shared/languageInstruction";
 
 /** Best-effort fixes before JSON.parse (models sometimes emit trailing commas). */
 function repairJsonObjectText(json: string): string {
@@ -77,15 +78,17 @@ function parseSuggestionsPayload(raw: string): {
 
 async function generateSuggestionsWithModel(
   model: string,
-  prompt: string
+  prompt: string,
+  language?: string
 ): Promise<{ summary: string; suggestions: string[] }> {
+  const baseSystem =
+    "You output only a single JSON object. Keys: summary (string), suggestions (string array, length 3). Escape quotes inside strings with backslash. No tools, no markdown, no explanation.";
   const response = await uncachedLlmCall({
     model,
     messages: [
       {
         role: "system",
-        content:
-          "You output only a single JSON object. Keys: summary (string), suggestions (string array, length 3). Escape quotes inside strings with backslash. No tools, no markdown, no explanation.",
+        content: withLanguageInstruction(baseSystem, language),
       },
       { role: "user", content: prompt },
     ],
@@ -130,28 +133,33 @@ export const generateSuggestionsForCache = internalAction({
   args: {
     notebookId: v.id("notebooks"),
     sourceLines: v.array(v.string()),
+    language: v.optional(v.string()),
   },
   handler: async (_ctx, args): Promise<{ summary: string; suggestions: string[] }> => {
+    const languageNote =
+      !args.language || args.language === "en"
+        ? " Match the primary language of the source titles."
+        : "";
     const prompt = `You are an AI study assistant. A student has uploaded these sources to a notebook:
 
 ${args.sourceLines.join("\n")}
 
 Generate a JSON response with:
-- "summary": a one-line summary of what these sources cover (max 15 words)
+- "summary": a one-line summary of what these sources cover (max 15 words, or ~35 characters in CJK)
 - "suggestions": an array of exactly 3 study-focused questions the student could ask about this material
 
-Keep suggestions short (under 10 words each) and varied. Output a single JSON object only — no markdown fences, no commentary before or after the object.`;
+Keep suggestions short (under 10 words each, or ~20 characters in CJK) and varied.${languageNote} Output a single JSON object only — no markdown fences, no commentary before or after the object.`;
 
     try {
       try {
-        return await generateSuggestionsWithModel(env.FAST_LLM, prompt);
+        return await generateSuggestionsWithModel(env.FAST_LLM, prompt, args.language);
       } catch (firstError) {
         if (env.SMART_LLM === env.FAST_LLM) throw firstError;
         console.warn(
           "[sourceSuggestions] fast model failed, retrying with smart model:",
           firstError
         );
-        return await generateSuggestionsWithModel(env.SMART_LLM, prompt);
+        return await generateSuggestionsWithModel(env.SMART_LLM, prompt, args.language);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -204,6 +212,21 @@ export const generateSuggestionsInternal = internalAction({
       return null;
     }
 
+    let language: string | undefined;
+    try {
+      const prefs = await ctx.runQuery(internal.userPreferences.index.getPreferencesByUserId, {
+        userId: args.userId,
+      });
+      if (prefs?.outputLanguage && prefs.outputLanguage !== "en") {
+        language = prefs.outputLanguage;
+      }
+    } catch (prefErr) {
+      console.warn(
+        "[sourceSuggestions] user preference fetch failed, using default language:",
+        prefErr
+      );
+    }
+
     // The client's signature is only echoed back; the cache key is built here from the sources.
     const sourceLines = completed.slice(0, 20).map(describeSource);
 
@@ -211,10 +234,11 @@ export const generateSuggestionsInternal = internalAction({
       const parsed: { summary: string; suggestions: string[] } = await suggestionsCache.fetch(ctx, {
         notebookId: args.notebookId,
         sourceLines,
+        ...(language ? { language } : {}),
       });
       return {
         sourceCount: completed.length,
-        summary: parsed.summary.slice(0, 100),
+        summary: parsed.summary.slice(0, 160),
         suggestions: parsed.suggestions.slice(0, 3),
         documentSignature: args.documentSignature,
       };

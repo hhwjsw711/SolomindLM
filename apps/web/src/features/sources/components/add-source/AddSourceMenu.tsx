@@ -194,8 +194,7 @@ export function AddSourceMenu({
           {t("sources.add.chooseFiles")}
         </Button>
         <p className="max-w-xl font-sans text-xs text-muted-foreground">
-          PDF, Word, PowerPoint, Text, Markdown, JSON, CSV, PNG, JPEG, AVIF, WAV, MP3, M4A, WebM,
-          FLAC
+          {t("sources.add.supportedFormats")}
         </p>
       </div>
 

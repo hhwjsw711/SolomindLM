@@ -9,6 +9,7 @@
 
 import { v } from "convex/values";
 import { uncachedLlmCall } from "../_agents/_shared/cachedLlm";
+import { withLanguageInstruction } from "../_agents/_shared/languageInstruction";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { type ActionCtx, action } from "../_generated/server";
@@ -65,15 +66,17 @@ function parseSourceGuidePayload(raw: string): {
 
 async function generateSourceGuideWithModel(
   model: string,
-  prompt: string
+  prompt: string,
+  language?: string
 ): Promise<{ summary: string; topics: string[] }> {
+  const baseSystem =
+    "You output only a single JSON object. Keys: summary (string, 2-3 sentences), topics (string array, 4-6 items, 2-4 words each). Escape quotes inside strings with backslash. No tools, no markdown, no explanation.";
   const response = await uncachedLlmCall({
     model,
     messages: [
       {
         role: "system",
-        content:
-          "You output only a single JSON object. Keys: summary (string, 2-3 sentences), topics (string array, 4-6 items, 2-4 words each). Escape quotes inside strings with backslash. No tools, no markdown, no explanation.",
+        content: withLanguageInstruction(baseSystem, language),
       },
       { role: "user", content: prompt },
     ],
@@ -150,12 +153,27 @@ async function generateSourceGuideHandler(
     return null;
   }
 
+  let language: string | undefined;
+  try {
+    const prefs = await ctx.runQuery(internal.userPreferences.index.getPreferencesByUserId, {
+      userId,
+    });
+    if (prefs?.outputLanguage && prefs.outputLanguage !== "en") {
+      language = prefs.outputLanguage;
+    }
+  } catch (prefErr) {
+    console.warn("[sourceGuide] user preference fetch failed, using default language:", prefErr);
+  }
+
   // Truncate to avoid exceeding context window (~8000 chars is safe)
   const truncatedContent = content.slice(0, 8000);
+  const languageNote = !language
+    ? " Write both the summary and topics in the same language as the document."
+    : "";
 
   const prompt = `You are an AI study assistant analyzing a source document. Given the document content below, generate a JSON response with exactly these keys:
 - "summary": A concise 2-3 sentence overview of the document, highlighting the most important concepts and takeaways. Use bold formatting (markdown **bold**) for key terms.
-- "topics": An array of 4-6 specific topics, concepts, or themes covered in the document. Each topic should be 2-4 words, highly specific, and useful as a discussion prompt.
+- "topics": An array of 4-6 specific topics, concepts, or themes covered in the document. Each topic should be 2-4 words (or a short phrase in CJK), highly specific, and useful as a discussion prompt.${languageNote}
 
 Document content:
 ${truncatedContent}
@@ -165,11 +183,11 @@ Output ONLY a single JSON object. No markdown fences, no explanation.`;
   try {
     let parsed: { summary: string; topics: string[] };
     try {
-      parsed = await generateSourceGuideWithModel(env.FAST_LLM, prompt);
+      parsed = await generateSourceGuideWithModel(env.FAST_LLM, prompt, language);
     } catch (firstError) {
       if (env.SMART_LLM !== env.FAST_LLM) {
         console.warn("[sourceGuide] fast model failed, retrying with smart model:", firstError);
-        parsed = await generateSourceGuideWithModel(env.SMART_LLM, prompt);
+        parsed = await generateSourceGuideWithModel(env.SMART_LLM, prompt, language);
       } else {
         throw firstError;
       }

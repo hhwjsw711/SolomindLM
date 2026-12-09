@@ -163,7 +163,12 @@ export function documentToSource(doc: any, locale: UiLocale = "en"): Source {
 
   return {
     id: doc._id,
-    title: doc.fileType === "text" ? localizeBuiltInGuideTitle(displayTitle, locale) : displayTitle,
+    title:
+      doc.fileType === "text"
+        ? displayTitle === "Pasted text"
+          ? translate(locale, "sources.defaultTitle.pastedText")
+          : localizeBuiltInGuideTitle(displayTitle, locale)
+        : displayTitle,
     type,
     date: new Date(doc.createdAt).toLocaleDateString(dateLocale, {
       month: "short",

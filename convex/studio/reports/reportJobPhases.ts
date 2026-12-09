@@ -655,7 +655,8 @@ export async function runFinalizeReportPhase(
       title = await generateTitleWithinDeadline(
         deadline,
         titleSourceFromItems(markdownTitleItems(content)),
-        "ReportTitle"
+        "ReportTitle",
+        language
       );
     } catch (e) {
       logger.warn("Title generation failed, keeping the default title", {

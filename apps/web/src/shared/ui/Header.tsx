@@ -124,12 +124,15 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-border bg-background relative z-70 transition-all duration-300">
       {/* Hidden span for measuring text width */}
-      <span
-        ref={spanRef}
-        className="absolute opacity-0 pointer-events-none text-lg font-display font-bold whitespace-pre"
-      >
-        {inputValue || t("header.enterTitle")}
-      </span>
+      {!isHome ? (
+        <span
+          ref={spanRef}
+          aria-hidden="true"
+          className="absolute opacity-0 pointer-events-none text-lg font-display font-bold whitespace-pre"
+        >
+          {inputValue || t("header.enterTitle")}
+        </span>
+      ) : null}
 
       {/* Left Section: logo (Go to Home) separate from notebook name (rename) */}
       <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">

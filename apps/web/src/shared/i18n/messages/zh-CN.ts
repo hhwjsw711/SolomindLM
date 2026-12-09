@@ -82,6 +82,17 @@ export const zhCnMessages: Record<TranslationKey, string> = {
   "auth.error.verificationFailed": "验证失败",
   "auth.error.sendResetFailed": "无法发送重置验证码",
   "auth.error.resetFailed": "无法重置密码",
+  "auth.error.resendTestMode":
+    "Resend 当前处于测试模式，验证码只能发送到你自己的 Resend 账号邮箱。如需向任意邮箱发送，请在 resend.com/domains 验证域名，并将 AUTH_RESEND_FROM 设为该域名下的地址。",
+  "auth.error.missingEmailApiKey":
+    "暂时无法发送验证邮件。如果你此前是通过 Google 注册的，可以尝试使用 Google 登录，或稍后再试。",
+  "auth.error.invalidAccountId":
+    "未找到该邮箱对应的密码账号。请检查邮箱是否正确、创建新账号，或改用 Google 继续登录。",
+  "auth.error.tooManyAttempts": "登录尝试次数过多，请等待几分钟后再试。",
+  "auth.error.invalidSecret": "密码与该账号不匹配，请重试或点击“忘记密码”重置。",
+  "auth.error.invalidCode": "验证码不正确或已过期，请重新获取验证码后再试。",
+  "auth.error.invalidPassword": "密码长度至少需要 8 位。",
+  "auth.error.invalidCredentials": "邮箱或密码不正确。",
 
   // Home & notebooks
   "home.title": "笔记本",
@@ -628,6 +639,8 @@ export const zhCnMessages: Record<TranslationKey, string> = {
   "sources.add.uploadHeading": "上传本地文件",
   "sources.add.dragOr": "将文件拖放到此处，或",
   "sources.add.chooseFiles": "选择文件",
+  "sources.add.supportedFormats":
+    "PDF、Word、PowerPoint、纯文本、Markdown、JSON、CSV、PNG、JPEG、AVIF、WAV、MP3、M4A、WebM、FLAC",
   "sources.add.groupLinks": "链接与文本",
   "sources.add.groupPapers": "学术论文",
   "sources.add.optWebsite": "网页链接",

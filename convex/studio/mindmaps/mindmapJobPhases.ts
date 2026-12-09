@@ -658,7 +658,7 @@ export async function runFinalizeMindMapPhase(
         finalMindMap,
         allExtractions.map((e) => `${e.main_theme}: ${e.summary}`)
       );
-      title = await generateTitleWithinDeadline(deadline, titleContent, "MindMapTitle");
+      title = await generateTitleWithinDeadline(deadline, titleContent, "MindMapTitle", language);
     } catch (_e) {
       console.log("[MindMapJob] Title generation failed, using default");
     }

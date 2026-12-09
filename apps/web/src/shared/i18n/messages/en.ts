@@ -80,6 +80,20 @@ export const enMessages = {
   "auth.error.verificationFailed": "Verification failed",
   "auth.error.sendResetFailed": "Could not send reset code",
   "auth.error.resetFailed": "Could not reset password",
+  "auth.error.resendTestMode":
+    "With Resend in test mode, codes can only be sent to your own Resend account email. For any address, verify a domain at resend.com/domains and set AUTH_RESEND_FROM to an address on that domain.",
+  "auth.error.missingEmailApiKey":
+    "We couldn't send your verification email right now. Try signing in with Google if you already use that, or try again later.",
+  "auth.error.invalidAccountId":
+    "We couldn't find an email/password account for that address. Check the email, create an account, or use Continue with Google if that's how you signed up.",
+  "auth.error.tooManyAttempts":
+    "Too many sign-in attempts. Please wait a few minutes and try again.",
+  "auth.error.invalidSecret":
+    "That password doesn't match this account. Try again or use Forgot password to reset it.",
+  "auth.error.invalidCode":
+    "That code is incorrect or has expired. Request a new code and try again.",
+  "auth.error.invalidPassword": "Password must be at least 8 characters.",
+  "auth.error.invalidCredentials": "Email or password is incorrect.",
 
   // Home & notebooks
   "home.title": "Notebooks",
@@ -645,6 +659,8 @@ export const enMessages = {
   "sources.add.uploadHeading": "Upload sources",
   "sources.add.dragOr": "Drag and drop files here, or",
   "sources.add.chooseFiles": "Choose files",
+  "sources.add.supportedFormats":
+    "PDF, Word, PowerPoint, Text, Markdown, JSON, CSV, PNG, JPEG, AVIF, WAV, MP3, M4A, WebM, FLAC",
   "sources.add.groupLinks": "Links and text",
   "sources.add.groupPapers": "Research papers",
   "sources.add.optWebsite": "Website",
