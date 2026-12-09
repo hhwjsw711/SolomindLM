@@ -65,7 +65,10 @@ export const CustomizeAudioModal: React.FC<CustomizeAudioModalProps> = ({
 function AudioForm({ onGenerate }: { onGenerate: (config: AudioConfig) => void }) {
   const { t } = useI18n();
   const [formatId, setFormatId] = useState("deep_dive");
-  const lengthOptions = LENGTH_OPTIONS.map((o) => ({ ...o, label: t(`studio.opt.${o.value}`) }));
+  const lengthOptions = LENGTH_OPTIONS.map((o) => ({
+    ...o,
+    label: o.value === "short" ? t("studio.opt.shortLength") : t(`studio.opt.${o.value}`),
+  }));
   const [length, setLength] = useState<AudioConfig["length"]>("default");
   const [focus, setFocus] = useState("");
   return (

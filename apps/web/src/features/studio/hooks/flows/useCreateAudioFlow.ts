@@ -46,7 +46,7 @@ export function useCreateAudioFlow(ctx: CreateFlowContext) {
         formatTitles[config.formatId] ??
         config.formatId.replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase());
       const lengthLabels: Record<string, string> = {
-        short: t("studio.opt.short"),
+        short: t("studio.opt.shortLength"),
         default: t("studio.opt.default"),
         long: t("studio.opt.long"),
       };
