@@ -12,6 +12,7 @@ import * as Infographics from "../../_model/infographics";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
 import schema from "../../schema";
+import { getDefaultStudioTitleForUser } from "../jobMutations/defaultTitles";
 
 // List, get, create, update, remove use model functions
 export const list = query({
@@ -142,10 +143,11 @@ export const generateInfographic = mutation({
       );
     }
     await assertCanEditNotebook(ctx, notebookId, userId);
+    const defaultTitle = title || (await getDefaultStudioTitleForUser(ctx, userId, "infographic"));
     const infographicId = await Infographics.createInfographic(ctx, {
       userId,
       notebookId,
-      title: title || "Infographic",
+      title: defaultTitle,
       data: {},
       metadata: {
         customPrompt,

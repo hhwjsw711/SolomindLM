@@ -652,7 +652,7 @@ export async function runFinalizeMindMapPhase(
     });
 
     // Generate title
-    let title = finalMindMap.nodeData.topic || "Mind Map";
+    let title: string | undefined = finalMindMap.nodeData.topic || undefined;
     try {
       const titleContent = mindMapTitleSource(
         finalMindMap,

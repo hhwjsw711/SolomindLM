@@ -9,6 +9,7 @@ import {
   unauthenticatedError,
 } from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
+import { getDefaultStudioTitle } from "../jobMutations/defaultTitles";
 
 interface ScheduleQuizResult {
   quizId: string;
@@ -50,10 +51,14 @@ export const scheduleQuiz = action({
       );
     }
 
+    const uiLocale = await ctx.runQuery(internal.userPreferences.index.getUiLocaleByUserId, {
+      userId,
+    });
+    const defaultTitle = getDefaultStudioTitle("quiz", uiLocale);
     const quiz = await ctx.runMutation(internal.studio.quizzes.index.createInternal, {
       userId,
       notebookId: args.notebookId,
-      title: "Quiz",
+      title: defaultTitle,
       metadata: {
         difficulty: args.difficulty || "medium",
         questionCount: args.questionCount || 10,
@@ -79,7 +84,7 @@ export const scheduleQuiz = action({
     return {
       quizId,
       status: "generating",
-      quiz: { _id: quizId, title: "Quiz", status: "generating" },
+      quiz: { _id: quizId, title: defaultTitle, status: "generating" },
     };
   },
 });

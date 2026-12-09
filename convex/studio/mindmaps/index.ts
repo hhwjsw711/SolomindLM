@@ -12,6 +12,7 @@ import * as Mindmaps from "../../_model/mindmaps";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
 import schema from "../../schema";
+import { getDefaultStudioTitleForUser } from "../jobMutations/defaultTitles";
 
 /**
  * List all mindmaps for a notebook
@@ -171,11 +172,13 @@ export const generateMindMap = mutation({
     await assertCanEditNotebook(ctx, notebookId, userId);
     await checkDailyLimit(ctx, userId, "mindmap");
 
+    const defaultTitle = title || (await getDefaultStudioTitleForUser(ctx, userId, "mindmap"));
+
     // Create mindmap record
     const mindmapId = await Mindmaps.createMindmap(ctx, {
       userId,
       notebookId,
-      title: title || "Mind Map",
+      title: defaultTitle,
       data: {},
       metadata: { documentIds },
       status: "generating",

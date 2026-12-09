@@ -44,7 +44,7 @@ export function useCreateWrittenQuestionsFlow(ctx: CreateFlowContext) {
       const wqLabel = t("studio.tool.writtenQuestions");
       const preview = t("studio.flow.placeholder.questionsPreview", {
         count: questionCount,
-        meta: config.questionType,
+        meta: t(`studio.opt.${config.questionType}`),
       });
       const newNote: Note = {
         id: placeholderId,

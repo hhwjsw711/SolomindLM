@@ -90,7 +90,7 @@ interface PdfViewerProps {
 }
 
 export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", initialPage }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [numPages, setNumPages] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -133,10 +133,15 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({ file, className = "", init
 
   const onDocumentLoadError = useCallback(
     (err: Error) => {
-      setError(err?.message ?? t("sources.pdf.loadError"));
+      if (locale !== "en") {
+        console.error("Failed to load PDF document:", err);
+        setError(t("sources.pdf.loadError"));
+      } else {
+        setError(err?.message ?? t("sources.pdf.loadError"));
+      }
       setLoading(false);
     },
-    [t]
+    [t, locale]
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when the file changes; initialPage is read at reset time

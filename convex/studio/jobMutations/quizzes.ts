@@ -4,6 +4,7 @@ import type { QuizQuestion } from "../../_agents/quiz/prompts";
 import { normalizeStudioMarkdownDeep } from "../../_shared/modelPlaceholders";
 import { internalMutation } from "../../functions";
 import { scheduleStudioJobCompletionPush } from "../../push/notify";
+import { getDefaultStudioTitleForUser } from "./defaultTitles";
 import { buildErrorMetadata } from "./jobErrorUtils";
 
 export const saveQuizResults = internalMutation({
@@ -21,7 +22,8 @@ export const saveQuizResults = internalMutation({
     const normalizedQuestions = normalizeStudioMarkdownDeep(
       (args.questions as QuizQuestion[]).map((q) => normalizeQuizQuestion(q))
     );
-    const title = args.metadata?.title ?? "Quiz";
+    const title =
+      args.metadata?.title ?? (await getDefaultStudioTitleForUser(ctx, quiz.userId, "quiz"));
 
     await ctx.db.patch(args.quizId, {
       questionsData: normalizedQuestions,

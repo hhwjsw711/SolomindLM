@@ -9,6 +9,7 @@ import { useI18n } from "@/shared/i18n/useI18n";
 import type { SpreadsheetNote } from "@/shared/types/index";
 import { downloadBlob } from "@/shared/utils/downloadFile";
 import { useSaveSpreadsheetData } from "../../services/spreadsheetsApi";
+import { localizeStudioError } from "../../utils/localizeStudioError";
 import { SheetGrid } from "../spreadsheet/SheetGrid";
 import { SheetSaveStatus } from "../spreadsheet/SheetSaveStatus";
 import { type Grid, toCsv, toExportCsv, toGrid } from "../spreadsheet/sheetModel";
@@ -34,13 +35,6 @@ function downloadCsv(grid: Grid, title: string) {
   downloadBlob(blob, `${safeFileName(title)}.csv`);
 }
 
-function errorMessage(error: unknown, fallback: string): string {
-  if (typeof error === "object" && error !== null) {
-    return (error as { message?: string }).message || fallback;
-  }
-  return typeof error === "string" && error ? error : fallback;
-}
-
 /**
  * Whether the note holds a sheet, decided from its saved content alone: any CSV text except
  * blank and the `{}` a generating row starts with. Blank headers or cells don't count against
@@ -63,7 +57,7 @@ export const SpreadsheetView: React.FC<SpreadsheetViewProps> = ({ note, readOnly
 );
 
 function SpreadsheetSheet({ note, readOnly: viewerReadOnly = false }: SpreadsheetViewProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const readOnly = viewerReadOnly || note.status !== "completed";
   const isFailed = note.status === "failed";
 
@@ -144,7 +138,7 @@ function SpreadsheetSheet({ note, readOnly: viewerReadOnly = false }: Spreadshee
             <XCircle />
             <AlertTitle>{t("studio.sheet.failedTitle")}</AlertTitle>
             <AlertDescription>
-              {errorMessage(note.metadata?.error, t("studio.lit.unknownError"))}
+              {localizeStudioError(note.metadata?.error, locale, t("studio.lit.unknownError"))}
             </AlertDescription>
           </Alert>
         </div>

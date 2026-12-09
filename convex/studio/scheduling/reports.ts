@@ -9,6 +9,7 @@ import {
   unauthenticatedError,
 } from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
+import { getDefaultStudioTitle } from "../jobMutations/defaultTitles";
 
 interface ScheduleReportResult {
   reportId: string;
@@ -49,10 +50,14 @@ export const scheduleReport = action({
       );
     }
 
+    const uiLocale = await ctx.runQuery(internal.userPreferences.index.getUiLocaleByUserId, {
+      userId,
+    });
+    const defaultTitle = getDefaultStudioTitle("report", uiLocale);
     const report = await ctx.runMutation(internal.studio.reports.index.createInternal, {
       userId,
       notebookId: args.notebookId,
-      title: "Report",
+      title: defaultTitle,
       reportType: args.reportType || "summary",
       metadata: {
         status: "generating",
@@ -76,7 +81,7 @@ export const scheduleReport = action({
     return {
       reportId,
       status: "generating",
-      report: { _id: reportId, title: "Report", status: "generating" },
+      report: { _id: reportId, title: defaultTitle, status: "generating" },
     };
   },
 });

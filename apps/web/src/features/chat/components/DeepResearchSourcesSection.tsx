@@ -28,6 +28,7 @@ import {
   buildDeepResearchDisplaySources,
   type ResearchEvidenceRow,
 } from "../utils/deepResearchSources";
+import { localizeResearchSourceType } from "../utils/localizeAgentActivity";
 
 const SOURCE_TYPE_ICON: Record<string, React.ElementType> = {
   notebook: BookOpen,
@@ -56,7 +57,7 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
   onOpenNotebookSource,
   notebookDocumentIds,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const [addingKey, setAddingKey] = useState<string | null>(null);
   const { success, error: toastError } = useToast();
@@ -164,7 +165,9 @@ export const DeepResearchSourcesSection: React.FC<DeepResearchSourcesSectionProp
                             ? t("research.sources.usedInAnswer")
                             : t("research.sources.searchedOnly")}
                         </Badge>
-                        <Badge variant="outline">{source.sourceType}</Badge>
+                        <Badge variant="outline">
+                          {localizeResearchSourceType(source.sourceType, locale)}
+                        </Badge>
                       </div>
                       <p className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-foreground">
                         {source.sourceTitle}

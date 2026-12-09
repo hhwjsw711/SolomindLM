@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { stripModelPlaceholdersDeep } from "../../_shared/modelPlaceholders";
 import { internalMutation } from "../../functions";
 import { scheduleStudioJobCompletionPush } from "../../push/notify";
+import { getDefaultStudioTitleForUser } from "./defaultTitles";
 import { buildErrorMetadata } from "./jobErrorUtils";
 
 export const saveSpreadsheetResults = internalMutation({
@@ -14,7 +15,9 @@ export const saveSpreadsheetResults = internalMutation({
     const spreadsheet = await ctx.db.get(args.spreadsheetId);
     if (!spreadsheet) return null;
 
-    const title = args.metadata?.title ?? "Spreadsheet";
+    const title =
+      args.metadata?.title ??
+      (await getDefaultStudioTitleForUser(ctx, spreadsheet.userId, "spreadsheet"));
     await ctx.db.patch(args.spreadsheetId, {
       // Model placeholders like "[Image of …]" out (#574).
       data: stripModelPlaceholdersDeep(args.spreadsheet),

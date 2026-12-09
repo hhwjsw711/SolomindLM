@@ -44,7 +44,7 @@ export function useCreateFlashcardsFlow(ctx: CreateFlowContext) {
       const flashcardsLabel = t("studio.tool.flashcards");
       const preview = t("studio.flow.placeholder.flashcardsPreview", {
         count: cardCount,
-        difficulty: config.difficulty,
+        difficulty: t(`studio.opt.${config.difficulty}`),
       });
       const newNote: Note = {
         id: placeholderId,

@@ -50,7 +50,7 @@ export function useCreateReportFlow(ctx: CreateFlowContext) {
       const newNote: Note = {
         id: placeholderId,
         title: titles[formatId] || t("studio.flow.placeholder.newReport"),
-        preview: getReportSubtitle(formatId),
+        preview: getReportSubtitle(formatId, locale),
         type: "report",
         content: "",
         status: "generating",

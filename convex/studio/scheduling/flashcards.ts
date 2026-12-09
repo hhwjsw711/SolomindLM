@@ -9,6 +9,7 @@ import {
   unauthenticatedError,
 } from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
+import { getDefaultStudioTitle } from "../jobMutations/defaultTitles";
 
 interface ScheduleFlashcardsResult {
   flashcardId: string;
@@ -50,10 +51,14 @@ export const scheduleFlashcards = action({
       );
     }
 
+    const uiLocale = await ctx.runQuery(internal.userPreferences.index.getUiLocaleByUserId, {
+      userId,
+    });
+    const defaultTitle = getDefaultStudioTitle("flashcards", uiLocale);
     const flashcard = await ctx.runMutation(internal.studio.flashcards.index.createInternal, {
       userId,
       notebookId: args.notebookId,
-      title: "Flashcards",
+      title: defaultTitle,
       metadata: {
         difficulty: args.difficulty || "medium",
         cardCount: args.cardCount || 35,
@@ -79,7 +84,7 @@ export const scheduleFlashcards = action({
     return {
       flashcardId,
       status: "generating",
-      flashcard: { _id: flashcardId, title: "Flashcards", status: "generating" },
+      flashcard: { _id: flashcardId, title: defaultTitle, status: "generating" },
     };
   },
 });

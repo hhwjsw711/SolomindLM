@@ -2,8 +2,11 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { InfographicNote } from "@/shared/types/index";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import { formatInfographicPreview, localizeStudioDefaultTitle } from "./studioPreview";
 
 export interface CreateInfographicParams {
   notebookId: string;
@@ -24,29 +27,7 @@ export interface CreateInfographicResponse {
 /**
  * Get preview text based on status and metadata
  */
-function getPreviewText(status: string, metadata?: any): string {
-  const phase = metadata?.phase || status;
-
-  const isGenerating =
-    status === "generating" ||
-    phase === "generating" ||
-    phase === "mapping" ||
-    phase === "reducing" ||
-    phase === "generating_image";
-
-  if (isGenerating) {
-    return `Infographic · Generating…`;
-  }
-  if (status === "failed" || phase === "failed") {
-    return `Infographic · Failed`;
-  }
-  return `Infographic`;
-}
-
-/**
- * Map a database infographic response to the frontend InfographicNote interface
- */
-function mapInfographicToNote(dbInfographic: any): InfographicNote {
+function mapInfographicToNote(dbInfographic: any, locale: UiLocale = "en"): InfographicNote {
   let imageUrl = "";
   let prompt = "";
 
@@ -67,8 +48,15 @@ function mapInfographicToNote(dbInfographic: any): InfographicNote {
 
   return {
     id: dbInfographic._id,
-    title: dbInfographic.title,
-    preview: getPreviewText(dbInfographic.status, dbInfographic.metadata),
+    title: localizeStudioDefaultTitle(dbInfographic.title, locale),
+    preview: formatInfographicPreview(
+      dbInfographic.metadata?.phase === "generating_image"
+        ? "generating"
+        : dbInfographic.status === "failed" || dbInfographic.metadata?.phase === "failed"
+          ? "failed"
+          : dbInfographic.status,
+      locale
+    ),
     type: "infographic",
     imageUrl,
     prompt,
@@ -86,6 +74,7 @@ function mapInfographicToNote(dbInfographic: any): InfographicNote {
  * Create a new infographic and queue generation
  */
 export function useCreateInfographic() {
+  const { locale, t } = useI18n();
   const generate = useMutation(api.studio.infographic.index.generateInfographic);
 
   return async (params: CreateInfographicParams): Promise<CreateInfographicResponse> => {
@@ -102,11 +91,14 @@ export function useCreateInfographic() {
     return {
       infographicId: result,
       status: "generating",
-      infographic: mapInfographicToNote({
-        _id: result,
-        status: "generating",
-        title: params.title || "Infographic",
-      }),
+      infographic: mapInfographicToNote(
+        {
+          _id: result,
+          status: "generating",
+          title: params.title || t("studio.tool.infographic"),
+        },
+        locale
+      ),
     };
   };
 }

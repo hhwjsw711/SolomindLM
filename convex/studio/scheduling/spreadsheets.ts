@@ -11,6 +11,7 @@ import {
 } from "../../_lib/serviceErrors";
 import { getAuthUserId } from "../../auth";
 import schema from "../../schema";
+import { getDefaultStudioTitle } from "../jobMutations/defaultTitles";
 
 interface ScheduleSpreadsheetResult {
   spreadsheetId: string;
@@ -48,10 +49,16 @@ export const scheduleSpreadsheet = action({
       );
     }
 
+    const defaultTitle =
+      args.title ||
+      getDefaultStudioTitle(
+        "spreadsheet",
+        await ctx.runQuery(internal.userPreferences.index.getUiLocaleByUserId, { userId })
+      );
     const spreadsheet = await ctx.runMutation(internal.studio.spreadsheets.index.createInternal, {
       userId,
       notebookId: args.notebookId,
-      title: args.title || "Spreadsheet",
+      title: defaultTitle,
       spreadsheetType: args.spreadsheetType || "custom",
       customPrompt: args.customPrompt || "",
       metadata: {

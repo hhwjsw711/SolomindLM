@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { stripModelPlaceholdersDeep } from "../../_shared/modelPlaceholders";
 import { internalMutation } from "../../functions";
 import { scheduleStudioJobCompletionPush } from "../../push/notify";
+import { getDefaultStudioTitleForUser } from "./defaultTitles";
 import { buildErrorMetadata } from "./jobErrorUtils";
 
 /** The job replaces `metadata` wholesale; the map's source list must survive every write. */
@@ -23,7 +24,8 @@ export const saveMindMapResults = internalMutation({
     const mindmap = await ctx.db.get(args.mindmapId);
     if (!mindmap) return null;
 
-    const title = args.metadata?.title ?? "Mind Map";
+    const title =
+      args.metadata?.title ?? (await getDefaultStudioTitleForUser(ctx, mindmap.userId, "mindmap"));
     await ctx.db.patch(args.mindmapId, {
       // Model placeholders like "[Image of …]" out (#574).
       data: stripModelPlaceholdersDeep(args.mindmap),

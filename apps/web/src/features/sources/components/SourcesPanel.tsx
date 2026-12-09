@@ -77,7 +77,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
 
   // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [isDiscoverOpen, setIsDiscoverOpen] = useState(false);
 
   const googleDriveRef = useRef<GoogleDrivePickerHandle>(null);
@@ -260,7 +260,9 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
       if (parts.length === 0) {
         showInfo(t("sources.refresh.none"));
       } else {
-        success(t("sources.refresh.started", { summary: parts.join(". ") }));
+        success(
+          t("sources.refresh.started", { summary: parts.join(locale === "zh-CN" ? "；" : ". ") })
+        );
       }
     } catch (err) {
       console.error("Refresh all failed:", err);
@@ -278,6 +280,7 @@ const SourcesPanelContent: React.FC<SourcesPanelProps> = ({
     success,
     showInfo,
     showError,
+    locale,
     t,
   ]);
 

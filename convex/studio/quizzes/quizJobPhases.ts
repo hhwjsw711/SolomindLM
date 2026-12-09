@@ -1024,7 +1024,7 @@ export async function runFinalizeQuizPhase(
     });
 
     // Generate title
-    let title = "Quiz";
+    let title: string | undefined;
     try {
       const titleContent = titleSourceFromItems(finalQuestions.map((q) => q.question));
       title = await generateTitleWithinDeadline(deadline, titleContent, "QuizTitle");

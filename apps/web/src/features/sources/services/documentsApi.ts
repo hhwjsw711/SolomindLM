@@ -4,6 +4,8 @@ import type { DocumentSummary } from "@convex/documents/listSummary";
 import { ConvexClient } from "convex/browser";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useCallback, useMemo } from "react";
+import { getActiveLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 import type {
   Document,
   PaperRecordInput,
@@ -461,7 +463,8 @@ export async function uploadUrl(
     notebookId: notebookId as Id<"notebooks">,
     type,
     source: url,
-    fileName: type === "youtube" ? "YouTube Video" : url,
+    fileName:
+      type === "youtube" ? translate(getActiveLocale(), "sources.defaultTitle.youtube") : url,
   });
   return {
     documentId: result.documentId,
@@ -480,7 +483,7 @@ export async function uploadText(notebookId: string, text: string): Promise<Uplo
     notebookId: notebookId as Id<"notebooks">,
     type: "text",
     source: text,
-    fileName: "Pasted text",
+    fileName: translate(getActiveLocale(), "sources.defaultTitle.pastedText"),
   });
   return {
     documentId: result.documentId,

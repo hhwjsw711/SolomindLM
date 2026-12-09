@@ -2,10 +2,13 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Flashcard, FlashcardNote } from "@/shared/types/index";
 import { downloadBlob } from "@/shared/utils/downloadFile";
 import { pickStudioGenerationFields } from "../utils/studioGenerationLabels";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import { formatFlashcardPreview, localizeStudioDefaultTitle } from "./studioPreview";
 import { useSaveLastViewedIndex } from "./useSaveLastViewedIndex";
 
 export interface CreateFlashcardsParams {
@@ -22,43 +25,23 @@ export interface CreateFlashcardsResponse {
   note: { _id: string; title: string; status: string };
 }
 
-function capitalizeDifficulty(difficulty: string | undefined): string {
-  const d = (difficulty || "medium").toLowerCase();
-  return d.charAt(0).toUpperCase() + d.slice(1);
-}
-
-/**
- * Matches unified list copy in `notesApi.getFlashcardPreview`.
- */
-function getPreviewText(status: string, cardCount: number, metadata?: any): string {
-  const difficulty = capitalizeDifficulty(metadata?.difficulty);
-
-  if (
-    status === "generating" ||
-    status === "mapping" ||
-    status === "collapsing" ||
-    status === "reducing"
-  ) {
-    return `${cardCount} Flashcard${cardCount !== 1 ? "s" : ""} · ${difficulty}`;
-  }
-  if (status === "failed") {
-    return `${cardCount} Flashcards · ${difficulty} · Failed`;
-  }
-  return `${cardCount} Flashcard${cardCount !== 1 ? "s" : ""} · ${difficulty}`;
-}
-
 /**
  * Map a database flashcard response to the frontend FlashcardNote interface
  */
-function mapFlashcardToNote(dbFlashcard: any): FlashcardNote {
+function mapFlashcardToNote(dbFlashcard: any, locale: UiLocale = "en"): FlashcardNote {
   // Flashcards are stored in the cardsData field
   const flashcards: Flashcard[] = dbFlashcard.cardsData || [];
   const actualCardCount = flashcards.length;
 
   return {
     id: dbFlashcard._id,
-    title: dbFlashcard.title,
-    preview: getPreviewText(dbFlashcard.status, actualCardCount, dbFlashcard.metadata),
+    title: localizeStudioDefaultTitle(dbFlashcard.title, locale),
+    preview: formatFlashcardPreview(
+      actualCardCount,
+      dbFlashcard.metadata?.difficulty,
+      dbFlashcard.status,
+      locale
+    ),
     type: "flashcard" as const,
     flashcards,
     status: dbFlashcard.status,
@@ -76,11 +59,12 @@ function mapFlashcardToNote(dbFlashcard: any): FlashcardNote {
  * Get a specific flashcard set by ID
  */
 export function useFlashcard(flashcardId: string | null) {
+  const { locale } = useI18n();
   const flashcard = useQuery(
     api.studio.flashcards.index.get,
     flashcardId ? { id: flashcardId as Id<"flashcards"> } : "skip"
   );
-  return flashcard ? mapFlashcardToNote(flashcard) : null;
+  return flashcard ? mapFlashcardToNote(flashcard, locale) : null;
 }
 
 /**

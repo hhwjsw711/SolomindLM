@@ -7,6 +7,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { ReportNote } from "@/shared/types/index";
 import { sanitizeMarkdown } from "@/shared/utils";
+import { localizeStudioError } from "../../utils/localizeStudioError";
 
 const MarkdownRenderer = lazy(() =>
   import("@/shared/components/MarkdownRenderer").then((m) => ({ default: m.default }))
@@ -15,16 +16,6 @@ const MarkdownRenderer = lazy(() =>
 export interface ReportViewProps {
   note: ReportNote;
   onBack?: () => void;
-}
-
-/** The stored error as text. Metadata isn't validated, so only a non-empty string is shown. */
-function errorMessage(error: unknown): string {
-  if (typeof error === "string" && error) return error;
-  if (typeof error === "object" && error !== null) {
-    const { message } = error as { message?: unknown };
-    if (typeof message === "string" && message) return message;
-  }
-  return "An unknown error occurred";
 }
 
 /** Generated reports must not link out or embed media, so those render as nothing or plain text. */
@@ -37,7 +28,7 @@ const reportComponents = {
 };
 
 export const ReportView: React.FC<ReportViewProps> = ({ note, onBack }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const isFailed = note.status === "failed";
 
   return (
@@ -62,9 +53,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ note, onBack }) => {
             <XCircle />
             <AlertTitle>{t("studio.lit.reportFailed")}</AlertTitle>
             <AlertDescription>
-              {note.metadata?.error
-                ? errorMessage(note.metadata.error)
-                : t("studio.lit.unknownError")}
+              {localizeStudioError(note.metadata?.error, locale, t("studio.lit.unknownError"))}
             </AlertDescription>
           </Alert>
         </div>

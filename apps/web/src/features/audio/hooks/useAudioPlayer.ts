@@ -83,7 +83,7 @@ export function useAudioPlayer(sourceUrl: string | null | undefined) {
 
     const handleError = () => {
       setIsPlaying(false);
-      setError("Audio failed to load");
+      setError(t("audio.loadFailed"));
     };
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
@@ -111,7 +111,7 @@ export function useAudioPlayer(sourceUrl: string | null | undefined) {
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("error", handleError);
     };
-  }, []);
+  }, [t]);
 
   const seekTo = useCallback((seconds: number) => {
     const audio = audioRef.current;

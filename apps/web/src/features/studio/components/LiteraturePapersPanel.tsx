@@ -124,7 +124,7 @@ export const LiteraturePapersPanel: React.FC<LiteraturePapersPanelProps> = ({
         setAddingKeys(new Set());
       }
     },
-    [bulkUpload, clearSelection, notebookId, toastError, toastSuccess]
+    [bulkUpload, clearSelection, notebookId, t, toastError, toastSuccess]
   );
 
   const handleAddSingle = useCallback(

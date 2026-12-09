@@ -15,6 +15,7 @@ import {
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { cn } from "@/shared/utils/cn";
+import { localizeResearchSourceType } from "../utils/localizeAgentActivity";
 
 export interface ExternalSource {
   title: string;
@@ -52,7 +53,7 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
   onAddSelected,
   isLoading,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
 
   const toggleIndex = useCallback((index: number) => {
@@ -141,7 +142,9 @@ const ExternalSourcesContent: React.FC<ExternalSourcesContentProps> = ({
                       </a>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <Badge variant="outline">{source.sourceType}</Badge>
+                      <Badge variant="outline">
+                        {localizeResearchSourceType(source.sourceType, locale)}
+                      </Badge>
                       {source.score !== undefined ? (
                         <span className="text-xs text-muted-foreground tabular-nums">
                           {t("research.external.score", { score: source.score.toFixed(2) })}

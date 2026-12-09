@@ -9,6 +9,29 @@ import { useConfirmDialog } from "@/shared/ui/useConfirmDialog";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { canOfferPurchases } from "@/utils/platformDetection";
 
+function getSubscriptionStatusLabel(t: TranslateFn, status: string | undefined): string {
+  switch (status) {
+    case "active":
+      return t("billing.status.active");
+    case "trialing":
+      return t("billing.status.trialing");
+    case "past_due":
+      return t("billing.status.past_due");
+    case "canceled":
+      return t("billing.status.canceled");
+    case "unpaid":
+      return t("billing.status.unpaid");
+    case "incomplete":
+      return t("billing.status.incomplete");
+    case "incomplete_expired":
+      return t("billing.status.incomplete_expired");
+    case "paused":
+      return t("billing.status.paused");
+    default:
+      return status ?? "";
+  }
+}
+
 function getWindowLabel(t: TranslateFn, window: LimitWindow): string {
   switch (window) {
     case "day":
@@ -231,7 +254,7 @@ export const BillingPage: React.FC<BillingPageProps> = ({ onBack }) => {
                       )}
                       <div className="text-sm">
                         <p className="inline-block rounded-md bg-success/10 px-2 py-0.5 font-medium capitalize text-success">
-                          ✓ {status.status}
+                          ✓ {getSubscriptionStatusLabel(t, status.status)}
                         </p>
                       </div>
                     </div>

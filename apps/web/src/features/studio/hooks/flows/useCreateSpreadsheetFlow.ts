@@ -37,7 +37,7 @@ export function useCreateSpreadsheetFlow(ctx: CreateFlowContext) {
         return;
       }
 
-      const typeLabel = getSpreadsheetTypeLabel(config.spreadsheetType);
+      const typeLabel = getSpreadsheetTypeLabel(config.spreadsheetType, locale);
       const spreadsheetTitle = t("studio.flow.placeholder.spreadsheetTitle");
 
       const placeholderId = Math.random().toString(36).slice(2, 11);

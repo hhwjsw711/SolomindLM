@@ -42,7 +42,7 @@ export function useCreateQuizFlow(ctx: CreateFlowContext) {
       const quizLabel = t("studio.tool.quiz");
       const preview = t("studio.flow.placeholder.questionsPreview", {
         count: questionCount,
-        meta: config.difficulty,
+        meta: t(`studio.opt.${config.difficulty}`),
       });
       const newNote: Note = {
         id: placeholderId,

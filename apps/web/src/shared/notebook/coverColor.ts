@@ -24,6 +24,8 @@ export const COVER_COLORS = [
   "bg-vintage-orange-200",
 ] as const;
 
+import type { UiLocale } from "@/shared/i18n/locales";
+
 const SHADE_LABELS: Record<string, string> = {
   "200": "Pale",
   "300": "Light",
@@ -31,11 +33,32 @@ const SHADE_LABELS: Record<string, string> = {
   "500": "Deep",
 };
 
+const SHADE_LABELS_ZH: Record<string, string> = {
+  "200": "淡",
+  "300": "浅",
+  "400": "",
+  "500": "深",
+};
+
+const HUE_LABELS_ZH: Record<string, string> = {
+  brown: "棕色",
+  red: "红色",
+  orange: "橙色",
+  amber: "琥珀色",
+  green: "绿色",
+  blue: "蓝色",
+};
+
 /** Friendly swatch name for accessible labels, e.g. "bg-vintage-blue-500" -> "Deep blue". */
-export function coverColorLabel(coverColor: string): string {
+export function coverColorLabel(coverColor: string, locale: UiLocale = "en"): string {
   const match = /^bg-vintage-([a-z]+)-(\d+)$/.exec(coverColor);
   if (!match) return coverColor;
   const [, hue, shade] = match;
+  if (locale === "zh-CN") {
+    const shadeZh = SHADE_LABELS_ZH[shade] ?? "";
+    const hueZh = HUE_LABELS_ZH[hue] ?? hue;
+    return `${shadeZh}${hueZh}`;
+  }
   const prefix = SHADE_LABELS[shade] ?? "";
   return prefix ? `${prefix} ${hue}` : `${hue.charAt(0).toUpperCase()}${hue.slice(1)}`;
 }

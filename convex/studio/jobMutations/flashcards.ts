@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { normalizeStudioMarkdownDeep } from "../../_shared/modelPlaceholders";
 import { internalMutation } from "../../functions";
 import { scheduleStudioJobCompletionPush } from "../../push/notify";
+import { getDefaultStudioTitleForUser } from "./defaultTitles";
 import { buildErrorMetadata } from "./jobErrorUtils";
 
 export const saveFlashcardResults = internalMutation({
@@ -15,7 +16,9 @@ export const saveFlashcardResults = internalMutation({
     if (!flashcard) return null;
 
     const normalizedFlashcards = normalizeStudioMarkdownDeep(args.flashcards);
-    const title = args.metadata?.title ?? "Flashcards";
+    const title =
+      args.metadata?.title ??
+      (await getDefaultStudioTitleForUser(ctx, flashcard.userId, "flashcards"));
 
     await ctx.db.patch(args.flashcardId, {
       cardsData: normalizedFlashcards,

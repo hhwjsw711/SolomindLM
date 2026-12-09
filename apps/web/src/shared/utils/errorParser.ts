@@ -519,6 +519,27 @@ const STORAGE_OPERATION_KEYS: Record<string, TranslationKey> = {
   delete: "error.storageOp.delete",
 };
 
+const ENDPOINT_MESSAGE_KEYS: Record<string, TranslationKey> = {
+  "Please select at least one source. Content generation uses only your selected sources.":
+    "error.endpoint.selectAtLeastOneSource",
+  "Title is required": "error.endpoint.titleRequired",
+  "Title is required to publish": "error.endpoint.titleRequired",
+  "Title cannot be empty": "error.endpoint.titleEmpty",
+  "Prompt text is required": "error.endpoint.promptTextRequired",
+  "Prompt text is required to publish": "error.endpoint.promptTextRequired",
+  "Prompt text cannot be empty": "error.endpoint.promptTextEmpty",
+  "Enter a description first": "error.endpoint.descriptionRequired",
+  "Description is too long": "error.endpoint.descriptionTooLong",
+  "Detail is too long": "error.endpoint.detailTooLong",
+  "Answer is too long to save": "error.endpoint.answerTooLong",
+  "Already public": "error.endpoint.alreadyPublic",
+  "Not public": "error.endpoint.notPublic",
+  "Already reported": "error.endpoint.alreadyReported",
+  "This feedback already has a GitHub issue": "error.endpoint.alreadyHasIssue",
+  "A GitHub sync for this feedback is already in progress": "error.endpoint.syncInProgress",
+  "Rating must be an integer from 1 to 5": "error.endpoint.ratingRange",
+};
+
 function localizeStorageOperation(operation: string, locale: UiLocale): string {
   const key = STORAGE_OPERATION_KEYS[operation];
   return key ? translate(locale, key) : operation;
@@ -552,6 +573,14 @@ export function getServiceErrorMessage(
         if (parsed.code === "FORBIDDEN") return translate(locale, "error.endpoint.forbidden");
         if (parsed.code === "NOT_FOUND") return translate(locale, "error.endpoint.notFound");
         if (parsed.code === "INTERNAL_ERROR") return translate(locale, "error.endpoint.internal");
+        if (parsed.code === "BAD_REQUEST" || parsed.code === "CONFLICT") {
+          const mapped = ENDPOINT_MESSAGE_KEYS[parsed.message.trim()];
+          if (mapped) return translate(locale, mapped);
+          return translate(
+            locale,
+            parsed.code === "CONFLICT" ? "error.endpoint.conflict" : "error.endpoint.badRequest"
+          );
+        }
       }
       return parsed.message;
     default:

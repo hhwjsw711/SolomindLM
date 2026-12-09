@@ -1,6 +1,7 @@
 import { localizeSourceFailureText } from "@convex/_lib/sourceFailure";
 import { localizeBuiltInGuideTitle } from "@convex/showcase/gettingStartedGuide";
 import type { UiLocale } from "../i18n/locales";
+import { translate } from "../i18n/translate";
 import { Source } from "../types";
 
 /** The stored user-facing reason a document failed, if it failed and one was recorded. */
@@ -42,7 +43,7 @@ export function documentToSource(doc: any, locale: UiLocale = "en"): Source {
     const pr = doc.paperRecord;
     return {
       id: doc._id,
-      title: doc.fileName || "Paper",
+      title: doc.fileName || translate(locale, "sources.type.paper"),
       type: "PAPER",
       date: new Date(doc.createdAt).toLocaleDateString(dateLocale, {
         month: "short",

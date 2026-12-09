@@ -650,7 +650,7 @@ export async function runFinalizeReportPhase(
 
     console.log(`[ReportJob] Reduce completed in ${elapsed}ms, output: ${content.length} chars`);
 
-    let title = "Report";
+    let title: string | undefined;
     try {
       title = await generateTitleWithinDeadline(
         deadline,

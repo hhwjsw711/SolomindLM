@@ -22,6 +22,7 @@ import {
 import {
   COVER_ICONS,
   type CoverIconName,
+  coverIconLabel,
   FOLDER_ICON_NAMES,
   folderIconName,
   isCoverIconName,
@@ -51,7 +52,7 @@ export function CoverCustomizeDialog({
   onClose,
   onSave,
 }: CoverCustomizeDialogProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const copy =
     kind === "notebook"
       ? {
@@ -136,7 +137,11 @@ export function CoverCustomizeDialog({
               className="flex-wrap"
             >
               {COVER_COLORS.map((swatch) => (
-                <ToggleGroupItem key={swatch} value={swatch} aria-label={coverColorLabel(swatch)}>
+                <ToggleGroupItem
+                  key={swatch}
+                  value={swatch}
+                  aria-label={coverColorLabel(swatch, locale)}
+                >
                   <span aria-hidden className={cn("size-full rounded-full", swatch)} />
                 </ToggleGroupItem>
               ))}
@@ -159,7 +164,9 @@ export function CoverCustomizeDialog({
                   <ToggleGroupItem
                     key={iconName}
                     value={iconName}
-                    aria-label={t("modal.cover.iconAria", { name: iconName })}
+                    aria-label={t("modal.cover.iconAria", {
+                      name: coverIconLabel(iconName, locale),
+                    })}
                   >
                     <Icon />
                   </ToggleGroupItem>

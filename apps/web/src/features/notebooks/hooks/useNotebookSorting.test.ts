@@ -44,4 +44,17 @@ describe("useNotebookSorting", () => {
     act(() => result.current.setSortOption("title"));
     expect(result.current.getSortedNotebooks).not.toBe(first);
   });
+  it("sorts by numeric updated_at/created_at even when display date is non-ISO Chinese text", () => {
+    const { result } = renderHook(() => useNotebookSorting());
+    const zhNotebooks: NotebookItem[] = [
+      { id: "older", title: "旧笔记", date: "2026年12月8日", updated_at: 1000, sourceCount: 1 },
+      { id: "newest", title: "最新笔记", date: "2026年12月9日", updated_at: 3000, sourceCount: 1 },
+      { id: "middle", title: "中间笔记", date: "2026年12月9日", created_at: 2000, sourceCount: 1 },
+    ];
+    expect(result.current.getSortedNotebooks(zhNotebooks).map((n) => n.id)).toEqual([
+      "newest",
+      "middle",
+      "older",
+    ]);
+  });
 });

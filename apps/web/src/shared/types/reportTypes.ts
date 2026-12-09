@@ -1,108 +1,67 @@
+import type { UiLocale } from "@/shared/i18n/locales";
+import type { TranslationKey } from "@/shared/i18n/messages/en";
+import { translate } from "@/shared/i18n/translate";
+
 /**
  * Report type definitions and utilities
  */
 
 interface ReportTypeConfig {
   id: string;
-  displayName: string;
-  description: string;
+  labelKey: TranslationKey;
 }
 
 const REPORT_TYPES: Record<string, ReportTypeConfig> = {
-  custom: {
-    id: "custom",
-    displayName: "Custom",
-    description: "Custom Report",
-  },
-  briefing: {
-    id: "briefing",
-    displayName: "Briefing Doc",
-    description: "Briefing Document",
-  },
-  study_guide: {
-    id: "study_guide",
-    displayName: "Study Guide",
-    description: "Study Guide",
-  },
-  blog_post: {
-    id: "blog_post",
-    displayName: "Blog Post",
-    description: "Blog Post",
-  },
-  summary: {
-    id: "summary",
-    displayName: "Summary",
-    description: "Summary",
-  },
-  technical_report: {
-    id: "technical_report",
-    displayName: "Technical Report",
-    description: "Technical Report",
-  },
-  concept_explainer: {
-    id: "concept_explainer",
-    displayName: "Concept Explainer",
-    description: "Concept Explainer",
-  },
+  custom: { id: "custom", labelKey: "studio.reportType.custom" },
+  briefing: { id: "briefing", labelKey: "studio.reportType.briefing" },
+  study_guide: { id: "study_guide", labelKey: "studio.reportType.study_guide" },
+  blog_post: { id: "blog_post", labelKey: "studio.reportType.blog_post" },
+  summary: { id: "summary", labelKey: "studio.reportType.summary" },
+  technical_report: { id: "technical_report", labelKey: "studio.reportType.technical_report" },
+  concept_explainer: { id: "concept_explainer", labelKey: "studio.reportType.concept_explainer" },
   methodology_overview: {
     id: "methodology_overview",
-    displayName: "Methodology Overview",
-    description: "Methodology Overview",
+    labelKey: "studio.reportType.methodology_overview",
   },
-  literature_review: {
-    id: "literature_review",
-    displayName: "Literature Review",
-    description: "Literature Review",
-  },
+  literature_review: { id: "literature_review", labelKey: "studio.reportType.literature_review" },
 };
 
 /**
  * Normalize report type ID (handle various formats)
- * @param reportTypeId - The report type ID to normalize
- * @returns The normalized report type ID
  */
 export function normalizeReportTypeId(reportTypeId: string): string {
   if (!reportTypeId) return "custom";
 
-  // If it's already a valid key, return it
   if (reportTypeId in REPORT_TYPES) {
     return reportTypeId;
   }
 
-  // Try to normalize by converting to lowercase and replacing spaces with underscores
   const normalized = reportTypeId.toLowerCase().replace(/\s+/g, "_");
   if (normalized in REPORT_TYPES) {
     return normalized;
   }
 
-  // Return custom as default
   return "custom";
 }
 
-/**
- * Get the display name for a report type
- * @param reportTypeId - The report type ID
- * @returns The display name for the report type
- */
-function getReportTypeDisplayName(reportTypeId: string): string {
+function getReportTypeDisplayName(reportTypeId: string, locale: UiLocale = "en"): string {
   const normalized = normalizeReportTypeId(reportTypeId);
-  return REPORT_TYPES[normalized]?.displayName || "Report";
+  const config = REPORT_TYPES[normalized];
+  return config ? translate(locale, config.labelKey) : translate(locale, "studio.preview.report");
 }
 
-/**
- * Get the subtitle for a report item
- * @param reportTypeId - The report type ID
- * @returns The subtitle string in format "Report · {DisplayName}"
- */
 export function isLiteratureReviewReportType(reportTypeId: string): boolean {
   return normalizeReportTypeId(reportTypeId) === "literature_review";
 }
 
-export function getReportSubtitle(reportTypeId: string): string {
+/**
+ * Get the subtitle for a report item
+ */
+export function getReportSubtitle(reportTypeId: string, locale: UiLocale = "en"): string {
   const normalized = normalizeReportTypeId(reportTypeId);
   if (normalized === "literature_review") {
-    return "Literature Review";
+    return translate(locale, "studio.reportType.literature_review");
   }
-  const displayName = getReportTypeDisplayName(normalized);
-  return `Report · ${displayName}`;
+  const displayName = getReportTypeDisplayName(normalized, locale);
+  return translate(locale, "studio.preview.reportFormat", { type: displayName });
 }

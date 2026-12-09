@@ -8,6 +8,7 @@ import * as AudioOverviews from "../../_model/audioOverviews";
 import { getAuthUserId } from "../../auth";
 import { internalMutation, mutation } from "../../functions";
 import schema from "../../schema";
+import { getDefaultStudioTitleForUser } from "../jobMutations/defaultTitles";
 
 /**
  * List all audio overviews for a notebook
@@ -222,11 +223,7 @@ export const generateAudioOverview = mutation({
 
     await assertCanEditNotebook(ctx, notebookId, userId);
 
-    const prefs = await ctx.db
-      .query("userPreferences")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .unique();
-    const defaultAudioTitle = prefs?.uiLocale === "zh-CN" ? "音频概览" : "Audio Overview";
+    const defaultAudioTitle = await getDefaultStudioTitleForUser(ctx, userId, "audio");
 
     // Create audio overview record
     const audioOverviewId = await AudioOverviews.createAudioOverview(ctx, {

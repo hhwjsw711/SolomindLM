@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { normalizeStudioMarkdownDeep } from "../../_shared/modelPlaceholders";
 import { internalMutation } from "../../functions";
 import { scheduleStudioJobCompletionPush } from "../../push/notify";
+import { getDefaultStudioTitleForUser } from "./defaultTitles";
 import { buildErrorMetadata } from "./jobErrorUtils";
 
 export const saveWrittenQuestionsResults = internalMutation({
@@ -15,7 +16,9 @@ export const saveWrittenQuestionsResults = internalMutation({
     if (!writtenQuestion) return null;
 
     const normalizedQuestions = normalizeStudioMarkdownDeep(args.questions);
-    const title = args.metadata?.title ?? "Written Questions";
+    const title =
+      args.metadata?.title ??
+      (await getDefaultStudioTitleForUser(ctx, writtenQuestion.userId, "writtenQuestions"));
 
     await ctx.db.patch(args.writtenQuestionId, {
       questionsData: normalizedQuestions,

@@ -41,6 +41,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/
 import { useI18n } from "@/shared/i18n/useI18n";
 import { Flashcard, FlashcardNote } from "@/shared/types/index";
 import { cn } from "@/shared/utils/cn";
+import { localizeStudioError } from "../../utils/localizeStudioError";
 import { EditCardModal } from "./EditCardModal";
 import { ProficiencyBadge } from "./ProficiencyBadge";
 import { type DueFlashcard, StudyMode } from "./StudyMode";
@@ -58,7 +59,7 @@ export interface FlashcardViewProps {
 type ViewMode = "browse" | "study" | "edit";
 
 export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, readOnly = false }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   // State
   const [selectedMode, setMode] = useState<ViewMode>("browse");
   // The effective mode: a deck that turns read-only while in Edit mode falls back to Browse.
@@ -378,7 +379,11 @@ export const FlashcardView: React.FC<FlashcardViewProps> = ({ note, onBack, read
                 </EmptyMedia>
                 <EmptyTitle>{t("studio.viewer.generationFailedShort")}</EmptyTitle>
                 <EmptyDescription>
-                  {displayNote.metadata?.error || t("studio.viewer.flashcardErrorFallback")}
+                  {localizeStudioError(
+                    displayNote.metadata?.error,
+                    locale,
+                    t("studio.viewer.flashcardErrorFallback")
+                  )}
                 </EmptyDescription>
               </EmptyHeader>
               {onBack && (

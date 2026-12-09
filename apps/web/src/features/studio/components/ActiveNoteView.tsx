@@ -17,6 +17,7 @@ import {
   isWrittenQuestionsNote,
   Note,
 } from "@/shared/types/index";
+import { localizeStudioError } from "../utils/localizeStudioError";
 import { FlashcardView } from "./views/FlashcardView";
 import type { InfographicViewControls } from "./views/InfographicView";
 import { InfographicView } from "./views/InfographicView";
@@ -107,7 +108,7 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
   onAskInChat,
   readOnly = false,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   // Report view or report markdown editor
   if (isReportNote(activeNote)) {
     if (!readOnly && isEditingReportContent && onSaveReportContent && onCancelEditReport) {
@@ -169,10 +170,11 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
               {t("studio.viewer.generationFailed")}
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
-              {typeof activeNote.metadata.error === "object"
-                ? (activeNote.metadata.error as { message?: string }).message ||
-                  t("studio.viewer.audioErrorFallback")
-                : activeNote.metadata.error || t("studio.viewer.audioErrorFallback")}
+              {localizeStudioError(
+                activeNote.metadata.error,
+                locale,
+                t("studio.viewer.audioErrorFallback")
+              )}
             </p>
           </div>
         </div>
@@ -211,13 +213,6 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
       );
     }
     if (activeNote.status === "failed") {
-      const metaErr = activeNote.metadata?.error;
-      const message =
-        typeof metaErr === "object" && metaErr !== null && "message" in metaErr
-          ? String((metaErr as { message?: unknown }).message ?? "")
-          : typeof metaErr === "string"
-            ? metaErr
-            : "";
       return (
         <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
           <div className="w-12 h-12 rounded-xl bg-destructive/10 flex items-center justify-center">
@@ -228,7 +223,11 @@ export const ActiveNoteView: React.FC<ActiveNoteViewProps> = ({
               {t("studio.viewer.generationFailed")}
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
-              {message || t("studio.viewer.audioErrorFallback")}
+              {localizeStudioError(
+                activeNote.metadata?.error,
+                locale,
+                t("studio.viewer.audioErrorFallback")
+              )}
             </p>
           </div>
         </div>

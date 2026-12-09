@@ -6,6 +6,7 @@ import {
   coverFillClass,
   DEFAULT_COVER_COLOR,
 } from "./coverColor";
+import { coverIconLabel, FOLDER_ICON_NAMES } from "./notebookIcons";
 
 describe("coverFillClass", () => {
   it("returns the stored bg- class unchanged", () => {
@@ -74,7 +75,25 @@ describe("coverColorLabel", () => {
   });
 
   it("gives every swatch a distinct label", () => {
-    const labels = COVER_COLORS.map(coverColorLabel);
+    const labels = COVER_COLORS.map((c) => coverColorLabel(c));
     expect(new Set(labels).size).toBe(COVER_COLORS.length);
+  });
+  it("localizes swatch labels in zh-CN", () => {
+    expect(coverColorLabel("bg-vintage-brown-300", "zh-CN")).toBe("浅棕色");
+    expect(coverColorLabel("bg-vintage-amber-400", "zh-CN")).toBe("琥珀色");
+    expect(coverColorLabel("bg-vintage-blue-500", "zh-CN")).toBe("深蓝色");
+    expect(coverColorLabel("bg-vintage-red-200", "zh-CN")).toBe("淡红色");
+    const zhLabels = COVER_COLORS.map((c) => coverColorLabel(c, "zh-CN"));
+    expect(new Set(zhLabels).size).toBe(COVER_COLORS.length);
+  });
+});
+
+describe("coverIconLabel", () => {
+  it("provides readable labels in English and Chinese for every cover icon", () => {
+    expect(coverIconLabel("GraduationCap", "en")).toBe("Graduation cap");
+    expect(coverIconLabel("GraduationCap", "zh-CN")).toBe("学位帽");
+    for (const icon of FOLDER_ICON_NAMES) {
+      expect(coverIconLabel(icon, "zh-CN")).toMatch(/[\u4e00-\u9fff]/);
+    }
   });
 });

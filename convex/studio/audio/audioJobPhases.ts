@@ -67,6 +67,7 @@ import {
 } from "../_job/mapFailures";
 import { titleSourceFromItems } from "../_job/titleSource";
 import type { AudioSynthesisInput, AudioSynthesisState } from "../jobMutations/audio";
+import { getDefaultStudioTitle } from "../jobMutations/defaultTitles";
 import { buildTranscriptLines, planSynthesisChunks } from "./synthesisChunks";
 
 // ============================================================
@@ -750,7 +751,7 @@ export async function runFinalizeAudioOverviewPhase(
     const reduceLatencyMs = Date.now() - reduceStartTime;
 
     // Generate title
-    let title = "Audio Overview";
+    let title: string;
     try {
       // One line per source's beats, so the title covers every source (#556).
       title = await ctx.runAction(internal._services.ai.titleGenerator.generateTitle, {
@@ -760,6 +761,10 @@ export async function runFinalizeAudioOverviewPhase(
       logger.warn("Title generation failed, keeping the default title", {
         error: e instanceof Error ? e.message : String(e),
       });
+      const uiLocale = await ctx.runQuery(internal.userPreferences.index.getUiLocaleByUserId, {
+        userId: userId as Id<"users">,
+      });
+      title = getDefaultStudioTitle("audio", uiLocale);
     }
 
     // TTS runs in its own action so it gets a full action time budget: script writing plus TTS

@@ -15,6 +15,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Switch } from "@/shared/components/ui/switch";
 import { useToast } from "@/shared/contexts/useToast";
 import { useServiceErrorToast } from "@/shared/hooks/useServiceErrorToast";
+import type { UiLocale } from "@/shared/i18n/locales";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import {
@@ -43,14 +44,15 @@ type ShareLinkRow = {
   active: boolean;
 };
 
-function formatLinkTimestamp(ts: number): string {
+function formatLinkTimestamp(ts: number, locale: UiLocale): string {
+  const intlLocale = locale === "zh-CN" ? "zh-CN" : "en-US";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(intlLocale, {
       dateStyle: "medium",
       timeStyle: "short",
     }).format(new Date(ts));
   } catch {
-    return new Date(ts).toLocaleString();
+    return new Date(ts).toLocaleString(intlLocale);
   }
 }
 
@@ -108,7 +110,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
   isPublic,
   onClose,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { success, error: showError } = useToast();
   const { showError: showServiceError } = useServiceErrorToast();
 
@@ -313,7 +315,7 @@ export const ShareNotebookModal: React.FC<ShareNotebookModalProps> = ({
                           className="text-xs text-muted-foreground"
                           dateTime={new Date(l.createdAt).toISOString()}
                         >
-                          {formatLinkTimestamp(l.createdAt)}
+                          {formatLinkTimestamp(l.createdAt, locale)}
                         </time>
                       </div>
                       <p className="mt-1 text-xs leading-snug text-muted-foreground/90">

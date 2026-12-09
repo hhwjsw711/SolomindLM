@@ -16,6 +16,12 @@ import type {
   ReferenceChunk,
 } from "@/shared/types/index";
 import { aggregateRetrievalSources } from "../utils/aggregateRetrievalSources";
+import {
+  localizeActivityDetail,
+  localizeGroundingIssue,
+  localizeGroundingMessage,
+  localizeRetrievalBadge,
+} from "../utils/localizeAgentActivity";
 import { getStatusMessage } from "../utils/messageStatus";
 
 const STORAGE_KEY = "solomind-chat-activity-open";
@@ -153,10 +159,16 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
       }
 
       if (activityDetail?.trim()) {
-        return { headerPrimary: activityDetail.trim(), headerMeta: null as string | null };
+        return {
+          headerPrimary: localizeActivityDetail(activityDetail, locale),
+          headerMeta: null as string | null,
+        };
       }
       if (historicalDetail?.trim()) {
-        return { headerPrimary: historicalDetail.trim(), headerMeta: null as string | null };
+        return {
+          headerPrimary: localizeActivityDetail(historicalDetail, locale),
+          headerMeta: null as string | null,
+        };
       }
 
       const fallback = getStatusMessage(currentPhase, locale);
@@ -295,11 +307,13 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
                                   })}
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  {src.badgeLabel}
+                                  {localizeRetrievalBadge(src.badgeLabel, locale)}
                                 </a>
                               </Badge>
                             ) : (
-                              <Badge variant="outline">{src.badgeLabel}</Badge>
+                              <Badge variant="outline">
+                                {localizeRetrievalBadge(src.badgeLabel, locale)}
+                              </Badge>
                             )}
                           </li>
                         ))}
@@ -326,11 +340,13 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
                 <AlertDescription>
                   {hardGroundingChecks.map((g, gi) => (
                     <div key={gi}>
-                      <p className="font-medium leading-snug">{g.message}</p>
+                      <p className="font-medium leading-snug">
+                        {localizeGroundingMessage(g.message, locale)}
+                      </p>
                       {g.issues.length > 0 && (
                         <ul className="mt-1 list-disc pl-3.5 leading-snug">
                           {g.issues.map((issue, ii) => (
-                            <li key={ii}>{issue}</li>
+                            <li key={ii}>{localizeGroundingIssue(issue, locale)}</li>
                           ))}
                         </ul>
                       )}
@@ -344,8 +360,12 @@ export const AgentActivityPanel = React.memo<AgentActivityPanelProps>(
               <div className="mt-2 border-l border-border py-1 pl-3 text-muted-foreground">
                 {softGroundingChecks.map((g, gi) => (
                   <p key={gi} className="leading-snug">
-                    {g.message}
-                    {g.issues.length > 0 ? ` (${g.issues.join("; ")})` : ""}
+                    {localizeGroundingMessage(g.message, locale)}
+                    {g.issues.length > 0
+                      ? ` (${g.issues
+                          .map((issue) => localizeGroundingIssue(issue, locale))
+                          .join(locale === "zh-CN" ? "；" : "; ")})`
+                      : ""}
                   </p>
                 ))}
               </div>

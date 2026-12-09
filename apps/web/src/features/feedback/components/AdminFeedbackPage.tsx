@@ -69,7 +69,17 @@ export function AdminFeedbackPage() {
                   {r.body.split("\n")[0]}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {r.planTier} · {r.surface}
+                  {r.planTier === "pro"
+                    ? t("admin.feedback.planPro")
+                    : r.planTier === "free"
+                      ? t("admin.feedback.planFree")
+                      : r.planTier}{" "}
+                  ·{" "}
+                  {r.surface === "web"
+                    ? t("admin.feedback.surfaceWeb")
+                    : r.surface === "mobile"
+                      ? t("admin.feedback.surfaceMobile")
+                      : r.surface}
                 </span>
                 {r.githubIssueNumber ? (
                   <a

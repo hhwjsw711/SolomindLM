@@ -2,9 +2,12 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useAction, useMutation } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { ReportNote } from "@/shared/types/index";
-import { getReportSubtitle, normalizeReportTypeId } from "@/shared/types/reportTypes";
+import { normalizeReportTypeId } from "@/shared/types/reportTypes";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import { formatReportPreview, localizeStudioDefaultTitle } from "./studioPreview";
 
 export interface CreateReportParams {
   notebookId: string;
@@ -22,31 +25,15 @@ export interface CreateReportResponse {
 /**
  * Map a database report response to the frontend ReportNote interface with proper preview
  */
-function mapDatabaseReportToNote(dbReport: any): ReportNote {
+function mapDatabaseReportToNote(dbReport: any, locale: UiLocale = "en"): ReportNote {
   const reportType = normalizeReportTypeId(
     dbReport.reportType || dbReport.metadata?.reportType || "custom"
   );
-  let preview: string;
-
-  // Determine preview based on status
-  if (
-    dbReport.status === "generating" ||
-    dbReport.status === "mapping" ||
-    dbReport.status === "collapsing" ||
-    dbReport.status === "reducing"
-  ) {
-    preview = getReportSubtitle(reportType) + " · Generating…";
-  } else if (dbReport.status === "completed") {
-    preview = getReportSubtitle(reportType);
-  } else if (dbReport.status === "failed") {
-    preview = `${getReportSubtitle(reportType)} · Failed`;
-  } else {
-    preview = getReportSubtitle(reportType);
-  }
+  const preview = formatReportPreview(reportType, dbReport.status, locale, true);
 
   return {
     id: dbReport.id ?? dbReport._id,
-    title: dbReport.title,
+    title: localizeStudioDefaultTitle(dbReport.title, locale),
     preview,
     type: "report",
     content: dbReport.content || "",
@@ -65,6 +52,7 @@ function mapDatabaseReportToNote(dbReport: any): ReportNote {
  * Create a new report and queue generation
  */
 export function useCreateReport() {
+  const { locale } = useI18n();
   const schedule = useAction(api.studio.scheduling.reports.scheduleReport);
 
   return async (params: CreateReportParams): Promise<CreateReportResponse> => {
@@ -78,12 +66,15 @@ export function useCreateReport() {
     return {
       reportId: result.reportId,
       status: result.status,
-      note: mapDatabaseReportToNote({
-        ...result.report,
-        _id: result.reportId,
-        reportType: params.reportType,
-        metadata: { documentIds: params.documentIds },
-      }),
+      note: mapDatabaseReportToNote(
+        {
+          ...result.report,
+          _id: result.reportId,
+          reportType: params.reportType,
+          metadata: { documentIds: params.documentIds },
+        },
+        locale
+      ),
     };
   };
 }

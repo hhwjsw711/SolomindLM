@@ -5,6 +5,7 @@ import { consumeDailyLimit } from "../../_lib/limits";
 import { normalizeStudioMarkdown } from "../../_shared/modelPlaceholders";
 import { internalMutation } from "../../functions";
 import { scheduleStudioJobCompletionPush } from "../../push/notify";
+import { getDefaultStudioTitleForUser } from "./defaultTitles";
 import { buildErrorMetadata } from "./jobErrorUtils";
 
 export const saveAudioOverviewResults = internalMutation({
@@ -22,12 +23,9 @@ export const saveAudioOverviewResults = internalMutation({
     if (!audioOverview) return null;
 
     const normalizedTranscript = normalizeStudioMarkdown(args.transcript);
-    const prefs = await ctx.db
-      .query("userPreferences")
-      .withIndex("by_user", (q) => q.eq("userId", audioOverview.userId))
-      .unique();
-    const defaultTitle = prefs?.uiLocale === "zh-CN" ? "音频概览" : "Audio Overview";
-    const title = args.metadata?.title ?? defaultTitle;
+    const title =
+      args.metadata?.title ??
+      (await getDefaultStudioTitleForUser(ctx, audioOverview.userId, "audio"));
     // The script handed to synthesis is now in `transcript`, and the chunk MP3s are joined.
     const {
       synthesisInput: _synthesisInput,

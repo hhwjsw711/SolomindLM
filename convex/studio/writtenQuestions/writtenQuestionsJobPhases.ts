@@ -883,7 +883,7 @@ export async function runFinalizeWrittenQuestionsPhase(
     );
 
     // Generate title
-    let title = "Written Questions";
+    let title: string | undefined;
     if (finalQuestions.length > 0) {
       try {
         const titleContent = titleSourceFromItems(finalQuestions.map((q) => q.question));

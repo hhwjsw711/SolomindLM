@@ -3,8 +3,15 @@ import type { Id } from "@convex/_generated/dataModel";
 import type { OptimisticLocalStore } from "convex/browser";
 import { useAction, useMutation } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { SpreadsheetNote } from "@/shared/types/index";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import {
+  formatSpreadsheetPreview,
+  formatSpreadsheetTypeLabel,
+  localizeStudioDefaultTitle,
+} from "./studioPreview";
 
 export interface CreateSpreadsheetParams {
   notebookId: string;
@@ -23,42 +30,20 @@ export interface CreateSpreadsheetResponse {
 /**
  * Get display label for spreadsheet type
  */
-export function getSpreadsheetTypeLabel(spreadsheetType: string): string {
-  const labels: Record<string, string> = {
-    data_extraction: "Data Table",
-    comparison_table: "Comparison",
-    timeline: "Timeline",
-    financial_summary: "Financial",
-    custom: "Custom",
-    literature_review: "Literature Review",
-  };
-  return labels[spreadsheetType] || "Spreadsheet";
-}
-
-/**
- * Get subtitle for spreadsheet based on status and type
- */
-function getSpreadsheetSubtitle(spreadsheetType: string, status?: string): string {
-  const typeLabel = getSpreadsheetTypeLabel(spreadsheetType);
-
-  if (status === "generating") {
-    return `Spreadsheet · Generating…`;
-  } else if (status === "failed") {
-    return `Spreadsheet · Failed`;
-  }
-  return `Spreadsheet · ${typeLabel}`;
+export function getSpreadsheetTypeLabel(spreadsheetType: string, locale: UiLocale = "en"): string {
+  return formatSpreadsheetTypeLabel(spreadsheetType, locale);
 }
 
 /**
  * Map a database spreadsheet response to the frontend SpreadsheetNote interface
  */
-function mapSpreadsheetToNote(dbSpreadsheet: any): SpreadsheetNote {
+function mapSpreadsheetToNote(dbSpreadsheet: any, locale: UiLocale = "en"): SpreadsheetNote {
   const spreadsheetType = dbSpreadsheet.metadata?.spreadsheetType || "custom";
-  const preview = getSpreadsheetSubtitle(spreadsheetType, dbSpreadsheet.status);
+  const preview = formatSpreadsheetPreview(spreadsheetType, dbSpreadsheet.status, locale, true);
 
   return {
     id: dbSpreadsheet._id,
-    title: dbSpreadsheet.title,
+    title: localizeStudioDefaultTitle(dbSpreadsheet.title, locale),
     preview,
     type: "spreadsheet",
     content:
@@ -81,6 +66,7 @@ function mapSpreadsheetToNote(dbSpreadsheet: any): SpreadsheetNote {
  * Create a new spreadsheet and queue generation
  */
 export function useCreateSpreadsheet() {
+  const { locale } = useI18n();
   const schedule = useAction(api.studio.scheduling.spreadsheets.scheduleSpreadsheet);
 
   return async (params: CreateSpreadsheetParams): Promise<CreateSpreadsheetResponse> => {
@@ -95,10 +81,13 @@ export function useCreateSpreadsheet() {
     return {
       spreadsheetId: result.spreadsheetId,
       status: result.status,
-      spreadsheet: mapSpreadsheetToNote({
-        ...result.spreadsheet,
-        metadata: { spreadsheetType: params.spreadsheetType, documentIds: params.documentIds },
-      }),
+      spreadsheet: mapSpreadsheetToNote(
+        {
+          ...result.spreadsheet,
+          metadata: { spreadsheetType: params.spreadsheetType, documentIds: params.documentIds },
+        },
+        locale
+      ),
     };
   };
 }

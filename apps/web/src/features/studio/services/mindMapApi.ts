@@ -2,8 +2,12 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { MindMapNote } from "@/shared/types/index";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import { formatMindMapPreview, localizeStudioDefaultTitle } from "./studioPreview";
 
 export interface CreateMindMapParams {
   notebookId: string;
@@ -19,12 +23,12 @@ export interface CreateMindMapResponse {
   mindmap: MindMapNote;
 }
 
-function normalizeMindMapNodeData(rawData: any, fallbackTitle: string) {
+function normalizeMindMapNodeData(rawData: any, fallbackTitle: string, locale: UiLocale = "en") {
   const maybeWrapped = rawData?.nodeData?.nodeData ?? rawData?.nodeData ?? rawData;
   const normalized = maybeWrapped && typeof maybeWrapped === "object" ? { ...maybeWrapped } : {};
 
   if (typeof normalized.topic !== "string" || normalized.topic.trim().length === 0) {
-    normalized.topic = fallbackTitle || "Mind Map";
+    normalized.topic = fallbackTitle || translate(locale, "studio.tool.mindmap");
   }
   if (typeof normalized.id !== "string" || normalized.id.trim().length === 0) {
     normalized.id = "root";
@@ -36,24 +40,9 @@ function normalizeMindMapNodeData(rawData: any, fallbackTitle: string) {
 /**
  * Map a database mindmap response to the frontend MindMapNote interface
  */
-function mapMindMapToNote(dbMindMap: any): MindMapNote {
-  let preview: string;
-
-  // Align with `notesApi.getMindMapPreview` (unified studio list).
-  if (
-    dbMindMap.status === "generating" ||
-    dbMindMap.status === "mapping" ||
-    dbMindMap.status === "collapsing" ||
-    dbMindMap.status === "reducing"
-  ) {
-    preview = "Mind Map";
-  } else if (dbMindMap.status === "completed") {
-    preview = "Mind Map";
-  } else if (dbMindMap.status === "failed") {
-    preview = "Mind Map · Failed";
-  } else {
-    preview = "Mind Map";
-  }
+function mapMindMapToNote(dbMindMap: any, locale: UiLocale = "en"): MindMapNote {
+  const preview = formatMindMapPreview(dbMindMap.status, locale);
+  const displayTitle = localizeStudioDefaultTitle(dbMindMap.title, locale);
 
   // Parse data if it's a string
   let rawMindMapData = dbMindMap.data;
@@ -64,11 +53,11 @@ function mapMindMapToNote(dbMindMap: any): MindMapNote {
       rawMindMapData = null;
     }
   }
-  const mindMapData = normalizeMindMapNodeData(rawMindMapData, dbMindMap.title);
+  const mindMapData = normalizeMindMapNodeData(rawMindMapData, displayTitle, locale);
 
   return {
     id: dbMindMap._id,
-    title: dbMindMap.title,
+    title: displayTitle,
     preview,
     type: "mindmap" as const,
     content:
@@ -83,6 +72,7 @@ function mapMindMapToNote(dbMindMap: any): MindMapNote {
  * Create a new mind map and queue generation
  */
 export function useCreateMindMap() {
+  const { locale, t } = useI18n();
   const generate = useMutation(api.studio.mindmaps.index.generateMindMap);
 
   return async (params: CreateMindMapParams): Promise<CreateMindMapResponse> => {
@@ -96,11 +86,14 @@ export function useCreateMindMap() {
     return {
       mindMapId: result,
       status: "pending",
-      mindmap: mapMindMapToNote({
-        _id: result,
-        status: "pending",
-        title: params.title || "Mind Map",
-      }),
+      mindmap: mapMindMapToNote(
+        {
+          _id: result,
+          status: "pending",
+          title: params.title || t("studio.tool.mindmap"),
+        },
+        locale
+      ),
     };
   };
 }

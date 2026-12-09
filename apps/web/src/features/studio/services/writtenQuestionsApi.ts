@@ -2,8 +2,11 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { WrittenQuestion, WrittenQuestionsNote } from "@/shared/types/index";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import { formatQuestionsPreview, localizeStudioDefaultTitle } from "./studioPreview";
 import { useSaveLastViewedIndex } from "./useSaveLastViewedIndex";
 
 export interface CreateWrittenQuestionsParams {
@@ -33,38 +36,18 @@ function questionCountToNumber(count: "fewer" | "standard" | "more"): number {
   return map[count] ?? 10;
 }
 
-function capitalizeDifficulty(difficulty: string | undefined): string {
-  const d = (difficulty || "medium").toLowerCase();
-  return d.charAt(0).toUpperCase() + d.slice(1);
-}
-
-/**
- * Matches unified list copy in `notesApi.getWrittenQuestionsPreview`.
- */
-function getPreviewText(status: string, questionCount: number, metadata?: any): string {
-  const difficulty = capitalizeDifficulty(metadata?.difficulty);
-
-  if (status === "generating") {
-    return `${questionCount} Question${questionCount !== 1 ? "s" : ""} · ${difficulty}`;
-  }
-  if (status === "failed") {
-    return `${questionCount} Questions · ${difficulty} · Failed`;
-  }
-  return `${questionCount} Question${questionCount !== 1 ? "s" : ""} · ${difficulty}`;
-}
-
 /**
  * Map a database written questions response to the frontend WrittenQuestionsNote interface
  */
-function mapWrittenQuestionsToNote(dbWQ: any): WrittenQuestionsNote {
+function mapWrittenQuestionsToNote(dbWQ: any, locale: UiLocale = "en"): WrittenQuestionsNote {
   // Questions are stored in the questionsData field
   const questions: WrittenQuestion[] = dbWQ.questionsData || [];
   const questionCount = questions.length;
 
   return {
     id: dbWQ._id,
-    title: dbWQ.title,
-    preview: getPreviewText(dbWQ.status, questionCount, dbWQ.metadata),
+    title: localizeStudioDefaultTitle(dbWQ.title, locale),
+    preview: formatQuestionsPreview(questionCount, dbWQ.metadata?.difficulty, dbWQ.status, locale),
     type: "writtenQuestions" as const,
     questions,
     userAnswers: dbWQ.metadata?.userAnswers || {},
@@ -83,11 +66,12 @@ function mapWrittenQuestionsToNote(dbWQ: any): WrittenQuestionsNote {
  * Get a specific written questions set by ID
  */
 export function useWrittenQuestionSet(id: string | null) {
+  const { locale } = useI18n();
   const wq = useQuery(
     api.studio.writtenQuestions.index.get,
     id ? { id: id as Id<"writtenQuestions"> } : "skip"
   );
-  return wq ? mapWrittenQuestionsToNote(wq) : null;
+  return wq ? mapWrittenQuestionsToNote(wq, locale) : null;
 }
 
 /**

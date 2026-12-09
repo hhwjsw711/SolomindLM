@@ -240,7 +240,7 @@ export const LiteratureTableView: React.FC<LiteratureTableViewProps> = ({
         setAddingIds(new Set());
       }
     },
-    [bulkUpload, notebookId, toastError, toastSuccess]
+    [bulkUpload, notebookId, t, toastError, toastSuccess]
   );
 
   const handleAddSingle = useCallback(

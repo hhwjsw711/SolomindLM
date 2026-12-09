@@ -1,6 +1,7 @@
 import { type DailyFeature, PRO_FEATURE_LIMITS } from "@convex/_lib/errors";
 import { ConvexError } from "convex/values";
 import { describe, expect, it } from "vitest";
+import { translate } from "@/shared/i18n/translate";
 import {
   getServiceErrorMessage,
   getUpgradeMessage,
@@ -247,5 +248,84 @@ describe("zh-CN upgrade messages", () => {
     expect(getServiceErrorMessage({ kind: "storage", operation: "customOp" }, "zh-CN")).toBe(
       "存储操作（customOp）失败。"
     );
+  });
+  it("fixes zh-CN quota grammar without duplicated rolling word and with proper measure words", () => {
+    const proDaily = getUpgradeMessage(
+      {
+        isLimitError: true,
+        code: "RATE_LIMIT_EXCEEDED",
+        limitType: "daily",
+        feature: "chat",
+        current: 200,
+        limit: 200,
+        isPro: true,
+      },
+      "zh-CN"
+    );
+    expect(proDaily).toContain("按滚动 24 小时窗口刷新");
+    expect(proDaily).not.toContain("滚动刷新");
+
+    const freeChat = getUpgradeMessage(
+      {
+        isLimitError: true,
+        code: "RATE_LIMIT_EXCEEDED",
+        limitType: "daily",
+        feature: "chat",
+        current: 30,
+        limit: 30,
+        isPro: false,
+      },
+      "zh-CN"
+    );
+    expect(freeChat).toContain("条对话消息");
+    expect(freeChat).not.toContain("次对话消息");
+
+    const freeLitReview = getUpgradeMessage(
+      {
+        isLimitError: true,
+        code: "RATE_LIMIT_EXCEEDED",
+        limitType: "daily",
+        feature: "literatureReview",
+        current: 2,
+        limit: 2,
+        isPro: false,
+      },
+      "zh-CN"
+    );
+    expect(freeLitReview).toContain("次文献综述");
+    expect(
+      translate("zh-CN", "error.upgrade.daily", {
+        per: translate("zh-CN", "error.window.month.per"),
+        rate: 10,
+        feature: translate("zh-CN", "error.feature.literatureReview.many"),
+      })
+    ).toBe("升级 Pro 可享每 30 天 10 次文献综述。");
+  });
+
+  it("localizes BAD_REQUEST and CONFLICT endpoint errors in zh-CN", () => {
+    expect(
+      getServiceErrorMessage(
+        { kind: "endpoint", code: "BAD_REQUEST", message: "Title cannot be empty" },
+        "zh-CN"
+      )
+    ).toBe("标题不能为空");
+    expect(
+      getServiceErrorMessage(
+        { kind: "endpoint", code: "BAD_REQUEST", message: "Some unknown server detail" },
+        "zh-CN"
+      )
+    ).toBe("请求无效，请检查输入后重试。");
+    expect(
+      getServiceErrorMessage(
+        { kind: "endpoint", code: "CONFLICT", message: "Already public" },
+        "zh-CN"
+      )
+    ).toBe("该提示词已公开");
+    expect(
+      getServiceErrorMessage(
+        { kind: "endpoint", code: "CONFLICT", message: "Unknown conflict" },
+        "zh-CN"
+      )
+    ).toBe("操作与当前状态冲突，请刷新后重试。");
   });
 });

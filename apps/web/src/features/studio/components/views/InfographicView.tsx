@@ -12,6 +12,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { InfographicNote } from "@/shared/types/index";
 import { cn } from "@/shared/utils/cn";
+import { localizeStudioError } from "../../utils/localizeStudioError";
 
 export type InfographicViewControls = {
   download: () => void;
@@ -32,7 +33,7 @@ export const InfographicView: React.FC<InfographicViewProps> = ({
   registerControls,
   onFullscreenChange,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [isFullscreen, setIsFullscreen] = useState(false);
   // Keyed by URL so a regenerated image starts blurred again and a past error doesn't stick.
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
@@ -120,7 +121,7 @@ export const InfographicView: React.FC<InfographicViewProps> = ({
           </EmptyMedia>
           <EmptyTitle>{t("studio.infographic.unavailable")}</EmptyTitle>
           <EmptyDescription>
-            {note.metadata?.error || t("studio.infographic.loadError")}
+            {localizeStudioError(note.metadata?.error, locale, t("studio.infographic.loadError"))}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

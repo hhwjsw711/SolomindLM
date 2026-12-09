@@ -215,7 +215,15 @@ export const SourceListItem: React.FC<SourceListItemProps> = ({
                     source.type === "YOUTUBE" ? "tracking-wide" : "uppercase tracking-wide"
                   }
                 >
-                  {source.type === "YOUTUBE" ? "YouTube" : source.type}
+                  {source.type === "YOUTUBE"
+                    ? "YouTube"
+                    : source.type === "WEB"
+                      ? t("sources.badge.web")
+                      : source.type === "IMG"
+                        ? t("sources.badge.img")
+                        : source.type === "PAPER"
+                          ? t("sources.badge.paper")
+                          : source.type}
                 </span>{" "}
                 <span>• {source.date}</span>
                 {paperHint && status === "completed" && (

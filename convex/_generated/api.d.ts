@@ -329,6 +329,7 @@ import type * as studio_infographic_figureCheck from "../studio/infographic/figu
 import type * as studio_infographic_generate from "../studio/infographic/generate.js";
 import type * as studio_infographic_index from "../studio/infographic/index.js";
 import type * as studio_jobMutations_audio from "../studio/jobMutations/audio.js";
+import type * as studio_jobMutations_defaultTitles from "../studio/jobMutations/defaultTitles.js";
 import type * as studio_jobMutations_flashcards from "../studio/jobMutations/flashcards.js";
 import type * as studio_jobMutations_infographics from "../studio/jobMutations/infographics.js";
 import type * as studio_jobMutations_jobErrorUtils from "../studio/jobMutations/jobErrorUtils.js";
@@ -696,6 +697,7 @@ declare const fullApi: ApiFromModules<{
   "studio/infographic/generate": typeof studio_infographic_generate;
   "studio/infographic/index": typeof studio_infographic_index;
   "studio/jobMutations/audio": typeof studio_jobMutations_audio;
+  "studio/jobMutations/defaultTitles": typeof studio_jobMutations_defaultTitles;
   "studio/jobMutations/flashcards": typeof studio_jobMutations_flashcards;
   "studio/jobMutations/infographics": typeof studio_jobMutations_infographics;
   "studio/jobMutations/jobErrorUtils": typeof studio_jobMutations_jobErrorUtils;

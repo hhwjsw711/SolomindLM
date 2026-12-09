@@ -5,6 +5,7 @@ import {
 } from "../../_shared/modelPlaceholders";
 import { internalMutation } from "../../functions";
 import { scheduleStudioJobCompletionPush } from "../../push/notify";
+import { getDefaultStudioTitleForUser } from "./defaultTitles";
 import { buildErrorMetadata } from "./jobErrorUtils";
 
 export const saveReportResults = internalMutation({
@@ -22,7 +23,8 @@ export const saveReportResults = internalMutation({
         ? normalizeStudioMarkdown(args.content)
         : normalizeStudioMarkdownDeep(args.content);
 
-    const title = args.metadata?.title ?? "Report";
+    const title =
+      args.metadata?.title ?? (await getDefaultStudioTitleForUser(ctx, report.userId, "report"));
     await ctx.db.patch(args.reportId, {
       content: normalizedContent,
       status: "completed",

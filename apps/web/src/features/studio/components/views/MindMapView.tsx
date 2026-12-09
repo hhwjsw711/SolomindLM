@@ -7,6 +7,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/components/ui/empty";
 import { useI18n } from "@/shared/i18n/useI18n";
 import type { MindMapNote } from "@/shared/types/index";
+import { localizeStudioError } from "../../utils/localizeStudioError";
 import { MindMapOutline } from "../mindmap/MindMapOutline";
 import { sanitizeNodeTree } from "../mindmap/outline";
 
@@ -16,19 +17,9 @@ export interface MindMapViewProps {
   onAskInChat?: (prompt: string, documentIds?: string[]) => void;
 }
 
-/** The stored error as text. Metadata isn't validated, so only a non-empty string is shown. */
-function errorMessage(error: unknown, fallback: string): string {
-  if (typeof error === "string" && error) return error;
-  if (typeof error === "object" && error !== null) {
-    const { message } = error as { message?: unknown };
-    if (typeof message === "string" && message) return message;
-  }
-  return fallback;
-}
-
 /** A mind map note as a collapsible outline; clicking a topic asks the notebook chat about it. */
 export const MindMapView: React.FC<MindMapViewProps> = ({ note, onBack, onAskInChat }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { isChatStreaming, remoteGenerationBlocksSend } = useChatSessionContext();
   const title = note.title?.trim() || t("studio.tool.mindmap");
   // `content` is the stored map serialised, so it only changes when the map does. The note is
@@ -46,7 +37,7 @@ export const MindMapView: React.FC<MindMapViewProps> = ({ note, onBack, onAskInC
           <XCircle />
           <AlertTitle>{t("studio.mindmap.failedTitle")}</AlertTitle>
           <AlertDescription>
-            {errorMessage(note.metadata?.error, t("studio.lit.unknownError"))}
+            {localizeStudioError(note.metadata?.error, locale, t("studio.lit.unknownError"))}
           </AlertDescription>
         </Alert>
         <Empty>

@@ -73,19 +73,20 @@ export function SourceInput({ onChange }: { onChange: (source: SourceState | nul
       if (countWords(text) < FREE_FLASHCARD_MIN_WORDS) {
         setPdfStatus({
           kind: "error",
-          message:
-            "We couldn't find enough text in this PDF. It may be scanned. Paste the text instead, or sign up free to use OCR.",
+          message: t("tools.sourceInput.pdfTooShort"),
         });
         return;
       }
       const source = { text, label: file.name };
       const note =
-        totalPages > pagesRead ? `Read the first ${pagesRead} of ${totalPages} pages.` : undefined;
+        totalPages > pagesRead
+          ? t("tools.sourceInput.pdfPartialRead", { read: pagesRead, total: totalPages })
+          : undefined;
       setPdfStatus({ kind: "ready", source, note });
       if (activeTab.current === "pdf") onChange(source);
     } catch {
       if (seq !== readSeq.current) return;
-      setPdfStatus({ kind: "error", message: "That file couldn't be opened as a PDF." });
+      setPdfStatus({ kind: "error", message: t("tools.sourceInput.pdfOpenFailed") });
     }
   };
 

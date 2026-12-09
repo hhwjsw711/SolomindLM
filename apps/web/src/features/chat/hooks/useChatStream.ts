@@ -9,6 +9,8 @@ import {
 } from "@/features/studio/utils/mergePendingStudioNotes";
 import { useLimitErrorToast } from "@/shared/hooks/useLimitErrorToast";
 import { useStableCallback } from "@/shared/hooks/useStableCallback";
+import { getActiveLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
 import {
   AgentGroundingCheck,
   ChatActivityPhase,
@@ -951,8 +953,9 @@ export function useChatStream({
       setStreamingGrounding([]);
       setStreamingClarification(null);
       setStreamingPhase("planning");
-      setStreamingPhaseDetail("Running approved research…");
-      setStreamingTracePhases([{ status: "planning", message: "Running approved research…" }]);
+      const approvedDetail = translate(getActiveLocale(), "chat.activity.runningApprovedResearch");
+      setStreamingPhaseDetail(approvedDetail);
+      setStreamingTracePhases([{ status: "planning", message: approvedDetail }]);
       streamStartedAtRef.current = Date.now();
 
       // Set up abort controller for this stream

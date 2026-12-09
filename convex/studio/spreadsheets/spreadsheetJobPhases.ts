@@ -693,7 +693,7 @@ export async function runFinalizeSpreadsheetPhase(
     });
 
     // Title from the finished table, so it describes every row, not the first source's notes.
-    let title = "Spreadsheet";
+    let title: string | undefined;
     const titleSource = spreadsheetTitleSource(finalOutput, customPrompt ?? "") || allOutputs[0];
     if (titleSource) {
       try {

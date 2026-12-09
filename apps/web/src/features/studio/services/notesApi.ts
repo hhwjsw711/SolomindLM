@@ -2,10 +2,22 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { translate } from "@/shared/i18n/translate";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { Note } from "@/shared/types/index";
-import { getReportSubtitle, normalizeReportTypeId } from "@/shared/types/reportTypes";
 import { pickStudioGenerationFields } from "../utils/studioGenerationLabels";
-import { getSpreadsheetTypeLabel } from "./spreadsheetsApi";
+import {
+  formatAudioOverviewPreview,
+  formatFlashcardPreview,
+  formatInfographicPreview,
+  formatMindMapPreview,
+  formatQuestionsPreview,
+  formatReportPreview,
+  formatSpreadsheetPreview,
+  formatUserNotePreview,
+  localizeStudioDefaultTitle,
+} from "./studioPreview";
 
 function arrayCount(data: unknown, summaryCount: unknown): number {
   if (Array.isArray(data)) return data.length;
@@ -13,12 +25,12 @@ function arrayCount(data: unknown, summaryCount: unknown): number {
   return 0;
 }
 
-function normalizeMindMapNodeData(rawData: any, fallbackTitle: string) {
+function normalizeMindMapNodeData(rawData: any, fallbackTitle: string, locale: UiLocale) {
   const maybeWrapped = rawData?.nodeData?.nodeData ?? rawData?.nodeData ?? rawData;
   const normalized = maybeWrapped && typeof maybeWrapped === "object" ? { ...maybeWrapped } : {};
 
   if (typeof normalized.topic !== "string" || normalized.topic.trim().length === 0) {
-    normalized.topic = fallbackTitle || "Mind Map";
+    normalized.topic = fallbackTitle || translate(locale, "studio.tool.mindmap");
   }
   if (typeof normalized.id !== "string" || normalized.id.trim().length === 0) {
     normalized.id = "root";
@@ -30,15 +42,21 @@ function normalizeMindMapNodeData(rawData: any, fallbackTitle: string) {
 /**
  * Map a raw database note (with _type discriminator) to the frontend Note interface
  */
-export function mapDatabaseNoteToNote(dbNote: any): Note {
+export function mapDatabaseNoteToNote(dbNote: any, locale: UiLocale = "en"): Note {
   const { _type } = dbNote;
+  const resolvedLocale: UiLocale = locale === "zh-CN" ? "zh-CN" : "en";
+  const displayTitle = localizeStudioDefaultTitle(dbNote.title, resolvedLocale);
 
   switch (_type) {
     case "report":
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getReportPreview(dbNote),
+        title: displayTitle,
+        preview: formatReportPreview(
+          dbNote.reportType || dbNote.metadata?.reportType,
+          dbNote.status,
+          resolvedLocale
+        ),
         type: "report",
         content: dbNote.content || "",
         status: dbNote.status,
@@ -55,8 +73,13 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
       const cardCount = arrayCount(dbNote.cardsData, dbNote._cardsCount);
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getFlashcardPreview(dbNote),
+        title: displayTitle,
+        preview: formatFlashcardPreview(
+          cardCount,
+          dbNote.metadata?.difficulty,
+          dbNote.status,
+          resolvedLocale
+        ),
         type: "flashcard",
         flashcards: dbNote.cardsData || [],
         status: dbNote.status,
@@ -74,8 +97,13 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
       const questionCount = arrayCount(dbNote.questionsData, dbNote._questionsCount);
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getQuizPreview(dbNote),
+        title: displayTitle,
+        preview: formatQuestionsPreview(
+          questionCount,
+          dbNote.metadata?.difficulty,
+          dbNote.status,
+          resolvedLocale
+        ),
         type: "quiz",
         questions: dbNote.questionsData || [],
         status: dbNote.status,
@@ -90,11 +118,11 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
     }
 
     case "mindmap": {
-      const nodeData = normalizeMindMapNodeData(dbNote.data, dbNote.title);
+      const nodeData = normalizeMindMapNodeData(dbNote.data, displayTitle, resolvedLocale);
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getMindMapPreview(dbNote),
+        title: displayTitle,
+        preview: formatMindMapPreview(dbNote.status, resolvedLocale),
         type: "mindmap",
         mindMapData: { nodeData },
         content: JSON.stringify(dbNote.data),
@@ -114,8 +142,12 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
     case "audioOverview":
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getAudioOverviewPreview(dbNote),
+        title: displayTitle,
+        preview: formatAudioOverviewPreview(
+          dbNote.status,
+          dbNote.metadata?.durationSeconds,
+          resolvedLocale
+        ),
         type: "audioOverview",
         audioUrl: dbNote.audioUrl || "",
         transcript: dbNote.transcript || "",
@@ -126,8 +158,8 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
     case "infographic":
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getInfographicPreview(dbNote),
+        title: displayTitle,
+        preview: formatInfographicPreview(dbNote.status, resolvedLocale),
         type: "infographic",
         imageUrl: dbNote.data?.imageUrl || dbNote._imageUrl || "",
         prompt: dbNote.data?.prompt || "",
@@ -147,8 +179,12 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
     case "spreadsheet":
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getSpreadsheetPreview(dbNote),
+        title: displayTitle,
+        preview: formatSpreadsheetPreview(
+          dbNote.metadata?.spreadsheetType,
+          dbNote.status,
+          resolvedLocale
+        ),
         type: "spreadsheet",
         content: typeof dbNote.data === "string" ? dbNote.data : dbNote.data?.content || "",
         status: dbNote.status,
@@ -165,8 +201,13 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
       const questionCount = arrayCount(dbNote.questionsData, dbNote._questionsCount);
       return {
         id: dbNote._id,
-        title: dbNote.title,
-        preview: getWrittenQuestionsPreview(dbNote),
+        title: displayTitle,
+        preview: formatQuestionsPreview(
+          questionCount,
+          dbNote.metadata?.difficulty,
+          dbNote.status,
+          resolvedLocale
+        ),
         type: "writtenQuestions",
         questions: dbNote.questionsData || [],
         status: dbNote.status,
@@ -186,7 +227,7 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
       return {
         id: dbNote._id,
         title: dbNote.title,
-        preview: getNotePreview(dbNote),
+        preview: formatUserNotePreview(dbNote.type === "chat", dbNote.content, resolvedLocale),
         type: "note",
         noteType: dbNote.type || "chat",
         content: dbNote.content,
@@ -205,129 +246,32 @@ export function mapDatabaseNoteToNote(dbNote: any): Note {
   }
 }
 
-/**
- * Helper functions for preview text generation
- */
-function capitalizeDifficulty(difficulty: string | undefined): string {
-  const d = (difficulty || "medium").toLowerCase();
-  return d.charAt(0).toUpperCase() + d.slice(1);
-}
-
-function getReportPreview(dbNote: any): string {
-  const reportType = normalizeReportTypeId(
-    dbNote.reportType || dbNote.metadata?.reportType || "custom"
-  );
-  const subtitle = getReportSubtitle(reportType);
-  if (dbNote.status === "generating") return subtitle;
-  if (dbNote.status === "failed") return `${subtitle} · Failed`;
-  return subtitle;
-}
-
-function getFlashcardPreview(dbNote: any): string {
-  const count = arrayCount(dbNote.cardsData, dbNote._cardsCount);
-  const difficulty = capitalizeDifficulty(dbNote.metadata?.difficulty);
-  if (dbNote.status === "generating")
-    return `${count} Flashcard${count !== 1 ? "s" : ""} · ${difficulty}`;
-  if (dbNote.status === "failed") return `${count} Flashcards · ${difficulty} · Failed`;
-  return `${count} Flashcard${count !== 1 ? "s" : ""} · ${difficulty}`;
-}
-
-function getQuizPreview(dbNote: any): string {
-  const count = arrayCount(dbNote.questionsData, dbNote._questionsCount);
-  const difficulty = capitalizeDifficulty(dbNote.metadata?.difficulty);
-  if (dbNote.status === "generating")
-    return `${count} Question${count !== 1 ? "s" : ""} · ${difficulty}`;
-  if (dbNote.status === "failed") return `${count} Questions · ${difficulty} · Failed`;
-  return `${count} Question${count !== 1 ? "s" : ""} · ${difficulty}`;
-}
-
-function getMindMapPreview(dbNote: any): string {
-  if (dbNote.status === "generating") return "Mind Map";
-  if (dbNote.status === "failed") return "Mind Map · Failed";
-  return "Mind Map";
-}
-
-/** Subtitle segment for studio saved list (m:ss). */
-function formatAudioDurationForListSubtitle(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return "";
-  const s = Math.max(0, Math.round(seconds));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${m}:${String(r).padStart(2, "0")}`;
-}
-
-function getAudioOverviewPreview(dbNote: any): string {
-  if (dbNote.status === "generating") return "Audio Overview";
-  if (dbNote.status === "failed") return "Audio Overview · Failed";
-
-  const durRaw = dbNote.metadata?.durationSeconds;
-  const dur = typeof durRaw === "number" && Number.isFinite(durRaw) ? durRaw : null;
-  const durationPart =
-    dur != null && dur >= 0 ? ` · ${formatAudioDurationForListSubtitle(dur)}` : "";
-
-  return `Audio Overview${durationPart}`;
-}
-
-function getInfographicPreview(dbNote: any): string {
-  if (dbNote.status === "generating") return "Infographic · Generating…";
-  if (dbNote.status === "failed") return "Infographic · Failed";
-  return "Infographic";
-}
-
-function getSpreadsheetPreview(dbNote: any): string {
-  const spreadsheetType = dbNote.metadata?.spreadsheetType || "custom";
-  const typeLabel = getSpreadsheetTypeLabel(spreadsheetType);
-  if (dbNote.status === "generating") return `Spreadsheet · ${typeLabel}`;
-  if (dbNote.status === "failed") return `Spreadsheet · ${typeLabel} · Failed`;
-  return `Spreadsheet · ${typeLabel}`;
-}
-
-function getWrittenQuestionsPreview(dbNote: any): string {
-  const count = arrayCount(dbNote.questionsData, dbNote._questionsCount);
-  const difficulty = capitalizeDifficulty(dbNote.metadata?.difficulty);
-  if (dbNote.status === "generating")
-    return `${count} Question${count !== 1 ? "s" : ""} · ${difficulty}`;
-  if (dbNote.status === "failed") return `${count} Questions · ${difficulty} · Failed`;
-  return `${count} Question${count !== 1 ? "s" : ""} · ${difficulty}`;
-}
-
-function getNotePreview(dbNote: any): string {
-  const isChat = dbNote.type === "chat";
-  if (isChat) return "Note · Saved Chat";
-  // Manual note
-  return dbNote.content?.substring(0, 100) || "Empty note";
-}
-
 const EMPTY_NOTES: Note[] = [];
 
 /**
  * Load all studio notes for a notebook using a SINGLE unified query.
- *
- * This replaces the previous approach that used 8 separate subscriptions.
- *
- * @param notebookId - The notebook ID to load notes for
- * @param types - Optional filter to load only specific note types
- * @returns Array of Note objects
  */
 export function useNotes(notebookId: string | null, types?: string[]): Note[] {
+  const { locale } = useI18n();
   const notes = useQuery(
     api.notes.index.list,
     notebookId ? { notebookId: notebookId as Id<"notebooks">, types } : "skip"
   );
 
-  // useQuery keeps the raw result's identity until the data changes, but `.map` builds a new
-  // array on every call, so memoize the mapping. Loading/skipped returns a shared empty array
-  // for the same reason.
-  return useMemo(() => notes?.map(mapDatabaseNoteToNote) ?? EMPTY_NOTES, [notes]);
+  return useMemo(
+    () => notes?.map((note: unknown) => mapDatabaseNoteToNote(note, locale)) ?? EMPTY_NOTES,
+    [notes, locale]
+  );
 }
 
 /**
  * Load full studio note content when opening a saved item from the list.
  */
 export function useNoteDetail(type: string | null, noteId: string | null) {
+  const { locale } = useI18n();
   const note = useQuery(api.notes.index.get, type && noteId ? { type, id: noteId as any } : "skip");
   return {
-    note: note ? mapDatabaseNoteToNote(note) : null,
+    note: note ? mapDatabaseNoteToNote(note, locale) : null,
     isLoading: note === undefined && Boolean(type && noteId),
   };
 }

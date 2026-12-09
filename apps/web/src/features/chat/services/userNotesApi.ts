@@ -6,12 +6,15 @@ import {
   patchNoteInNotesCache,
   removeNoteFromNotesCache,
 } from "@/features/studio/services/notesCache";
+import { formatUserNotePreview } from "@/features/studio/services/studioPreview";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { UserNote } from "@/shared/types/index";
 
 /**
  * Map a database note response to the frontend UserNote interface
  */
-function mapDatabaseNoteToUserNote(dbNote: any): UserNote {
+function mapDatabaseNoteToUserNote(dbNote: any, locale: UiLocale = "en"): UserNote {
   const isChat = dbNote.type === "chat";
   const messageCount = dbNote.messageCount || 0;
   const createdAt = dbNote.createdAt ?? Date.now();
@@ -20,7 +23,7 @@ function mapDatabaseNoteToUserNote(dbNote: any): UserNote {
   return {
     id: dbNote._id,
     title: dbNote.title,
-    preview: isChat ? "Note · Saved Chat" : dbNote.content?.substring(0, 100) || "Empty note",
+    preview: formatUserNotePreview(isChat, dbNote.content, locale),
     type: "note",
     noteType: dbNote.type,
     content: dbNote.content,
@@ -39,6 +42,7 @@ function mapDatabaseNoteToUserNote(dbNote: any): UserNote {
  * Save a chat conversation as a note with AI-generated title
  */
 export function useSaveChat() {
+  const { locale } = useI18n();
   const saveChat = useAction(api.notes.userNotes.saveChat);
 
   return async (params: {
@@ -54,7 +58,7 @@ export function useSaveChat() {
       conversationId: params.conversationId as Id<"conversations"> | undefined,
     });
 
-    return mapDatabaseNoteToUserNote(result);
+    return mapDatabaseNoteToUserNote(result, locale);
   };
 }
 

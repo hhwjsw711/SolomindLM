@@ -313,4 +313,75 @@ describe("mapDatabaseNoteToNote", () => {
       expect(result.metadata.questionCount).toBe(3);
     }
   });
+  it("localizes previews and default titles in zh-CN", () => {
+    const flashcard = mapDatabaseNoteToNote(
+      { ...baseNote, _type: "flashcard", title: "Flashcards", _cardsCount: 12, status: "failed" },
+      "zh-CN"
+    );
+    expect(flashcard.title).toBe("闪卡");
+    expect(flashcard.preview).toBe("12 张闪卡 · 中等 · 失败");
+
+    const quiz = mapDatabaseNoteToNote(
+      {
+        ...baseNote,
+        _type: "quiz",
+        title: "Quiz",
+        _questionsCount: 5,
+        metadata: { difficulty: "hard" },
+      },
+      "zh-CN"
+    );
+    expect(quiz.title).toBe("测验");
+    expect(quiz.preview).toBe("5 道题 · 困难");
+
+    const audio = mapDatabaseNoteToNote(
+      {
+        ...baseNote,
+        _type: "audioOverview",
+        title: "Audio Overview",
+        metadata: { durationSeconds: 185 },
+      },
+      "zh-CN"
+    );
+    expect(audio.title).toBe("音频概览");
+    expect(audio.preview).toBe("音频概览 · 3:05");
+
+    const report = mapDatabaseNoteToNote(
+      { ...baseNote, _type: "report", title: "Report", reportType: "study_guide" },
+      "zh-CN"
+    );
+    expect(report.title).toBe("报告");
+    expect(report.preview).toBe("报告 · 学习指南");
+
+    const sheet = mapDatabaseNoteToNote(
+      {
+        ...baseNote,
+        _type: "spreadsheet",
+        title: "Deep Research: Evidence Table",
+        metadata: { spreadsheetType: "data_extraction" },
+      },
+      "zh-CN"
+    );
+    expect(sheet.title).toBe("深度研究：证据表");
+    expect(sheet.preview).toBe("电子表格 · 数据表");
+
+    const savedChat = mapDatabaseNoteToNote(
+      { ...baseNote, _type: "note", type: "chat", title: "Saved", createdAt: Date.now() },
+      "zh-CN"
+    );
+    expect(savedChat.preview).toBe("笔记 · 已保存对话");
+
+    const emptyManual = mapDatabaseNoteToNote(
+      {
+        ...baseNote,
+        _type: "note",
+        type: "manual",
+        title: "Note",
+        content: "",
+        createdAt: Date.now(),
+      },
+      "zh-CN"
+    );
+    expect(emptyManual.preview).toBe("空笔记");
+  });
 });

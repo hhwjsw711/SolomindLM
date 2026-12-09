@@ -2,8 +2,11 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { AudioOverviewNote } from "@/shared/types/index";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import { formatAudioOverviewPreview, localizeStudioDefaultTitle } from "./studioPreview";
 
 export interface CreateAudioOverviewParams {
   notebookId: string;
@@ -23,15 +26,15 @@ export interface CreateAudioOverviewResponse {
 /**
  * Map a database audio overview response to the frontend AudioOverviewNote interface
  */
-function mapAudioOverviewToNote(dbAudio: any): AudioOverviewNote {
+function mapAudioOverviewToNote(dbAudio: any, locale: UiLocale = "en"): AudioOverviewNote {
   // Audio content is stored in transcript and audioUrl fields
   const audioUrl = dbAudio.audioUrl || "";
   const transcript = dbAudio.transcript || "";
 
   return {
     id: dbAudio._id,
-    title: dbAudio.title,
-    preview: getPreviewText(dbAudio.status, dbAudio.metadata),
+    title: localizeStudioDefaultTitle(dbAudio.title, locale),
+    preview: formatAudioOverviewPreview(dbAudio.status, dbAudio.metadata?.durationSeconds, locale),
     type: "audioOverview",
     audioUrl,
     transcript,
@@ -41,31 +44,10 @@ function mapAudioOverviewToNote(dbAudio: any): AudioOverviewNote {
 }
 
 /**
- * Get preview text based on status
- */
-function getPreviewText(status: string, metadata?: Record<string, unknown>): string {
-  if (status === "generating") {
-    return "Audio Overview";
-  }
-  if (status === "failed") {
-    return "Audio Overview · Failed";
-  }
-  const durRaw = metadata?.durationSeconds;
-  const dur = typeof durRaw === "number" && Number.isFinite(durRaw) ? durRaw : null;
-  if (dur != null && dur >= 0) {
-    const s = Math.max(0, Math.round(dur));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    const mmss = `${m}:${String(r).padStart(2, "0")}`;
-    return `Audio Overview · ${mmss}`;
-  }
-  return "Audio Overview";
-}
-
-/**
  * Create a new audio overview and queue generation
  */
 export function useCreateAudioOverview() {
+  const { locale, t } = useI18n();
   const generate = useMutation(api.studio.audio.index.generateAudioOverview);
 
   return async (params: CreateAudioOverviewParams): Promise<CreateAudioOverviewResponse> => {
@@ -81,11 +63,14 @@ export function useCreateAudioOverview() {
     return {
       audioOverviewId: result,
       status: "pending",
-      audioOverview: mapAudioOverviewToNote({
-        _id: result,
-        status: "pending",
-        title: params.title || "Audio Overview",
-      }),
+      audioOverview: mapAudioOverviewToNote(
+        {
+          _id: result,
+          status: "pending",
+          title: params.title || t("studio.tool.audio"),
+        },
+        locale
+      ),
     };
   };
 }

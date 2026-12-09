@@ -157,7 +157,7 @@ export function DiscoverSourcesDialog({
       const response = await createDocument({
         notebookId: noteId!,
         type: "paper_record",
-        fileName: result.title || "Paper",
+        fileName: result.title || t("sources.type.paper"),
         paperRecord: {
           abstract: result.snippet || "",
           authors: result.metadata.authors ?? [],

@@ -11,6 +11,7 @@ import {
   Monitor,
   Search,
 } from "lucide-react";
+import type { UiLocale } from "@/shared/i18n/locales";
 
 /** Icon names are persisted in Convex (`notebooks.icon`, `folders.icon`); never rename a key. */
 export const COVER_ICONS = {
@@ -65,3 +66,33 @@ export function folderIconName(icon?: string | null): CoverIconName {
 export const notebookIcon = (icon?: string | null): LucideIcon =>
   COVER_ICONS[notebookIconName(icon)];
 export const folderIcon = (icon?: string | null): LucideIcon => COVER_ICONS[folderIconName(icon)];
+
+const COVER_ICON_LABELS_ZH: Record<CoverIconName, string> = {
+  Folder: "文件夹",
+  Book: "书本",
+  BarChart: "柱状图",
+  Monitor: "显示器",
+  Search: "搜索",
+  Brain: "大脑",
+  Globe: "地球",
+  FileText: "文档",
+  GraduationCap: "学位帽",
+  Lightbulb: "灯泡",
+};
+
+const COVER_ICON_LABELS_EN: Record<CoverIconName, string> = {
+  Folder: "Folder",
+  Book: "Book",
+  BarChart: "Bar chart",
+  Monitor: "Monitor",
+  Search: "Search",
+  Brain: "Brain",
+  Globe: "Globe",
+  FileText: "Document",
+  GraduationCap: "Graduation cap",
+  Lightbulb: "Lightbulb",
+};
+
+export function coverIconLabel(iconName: CoverIconName, locale: UiLocale = "en"): string {
+  return locale === "zh-CN" ? COVER_ICON_LABELS_ZH[iconName] : COVER_ICON_LABELS_EN[iconName];
+}

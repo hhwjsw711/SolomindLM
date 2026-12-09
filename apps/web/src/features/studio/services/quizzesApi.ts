@@ -2,8 +2,11 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useCallback, useMemo } from "react";
+import type { UiLocale } from "@/shared/i18n/locales";
+import { useI18n } from "@/shared/i18n/useI18n";
 import type { QuizNote, QuizQuestion } from "@/shared/types/index";
 import { patchNoteInNotesCache, removeNoteFromNotesCache } from "./notesCache";
+import { formatQuestionsPreview, localizeStudioDefaultTitle } from "./studioPreview";
 import { useSaveLastViewedIndex } from "./useSaveLastViewedIndex";
 
 export interface CreateQuizParams {
@@ -41,51 +44,25 @@ function getQuestionCountLabel(count: string | number): string {
   return String(count);
 }
 
-function capitalizeDifficulty(difficulty: string | undefined): string {
-  const d = (difficulty || "medium").toLowerCase();
-  return d.charAt(0).toUpperCase() + d.slice(1);
-}
-
-/**
- * Matches unified list copy in `notesApi.getQuizPreview`.
- */
-function getPreviewText(status: string, actualQuestionCount: number, metadata?: any): string {
-  const phase = metadata?.phase || status;
-  const difficulty = capitalizeDifficulty(metadata?.difficulty);
-
-  const isGenerating =
-    status === "generating" ||
-    phase === "generating" ||
-    phase === "mapping" ||
-    phase === "collapsing" ||
-    phase === "reducing";
-
-  const n =
-    actualQuestionCount > 0
-      ? actualQuestionCount
-      : parseInt(String(getQuestionCountLabel(metadata?.questionCount || "standard")), 10) || 0;
-
-  if (isGenerating) {
-    return `${n} Question${n !== 1 ? "s" : ""} · ${difficulty}`;
-  }
-  if (status === "failed" || phase === "failed") {
-    return `${n} Questions · ${difficulty} · Failed`;
-  }
-  return `${n} Question${n !== 1 ? "s" : ""} · ${difficulty}`;
-}
-
 /**
  * Map a database quiz response to the frontend QuizNote interface
  */
-function mapQuizToNote(dbQuiz: any): QuizNote {
+function mapQuizToNote(dbQuiz: any, locale: UiLocale = "en"): QuizNote {
   // Quizzes are stored in the questionsData field
   const questions: QuizQuestion[] = dbQuiz.questionsData || [];
   const questionCount = questions.length;
+  const n =
+    questionCount > 0
+      ? questionCount
+      : parseInt(String(getQuestionCountLabel(dbQuiz.metadata?.questionCount || "standard")), 10) ||
+        0;
+  const status =
+    dbQuiz.status === "failed" || dbQuiz.metadata?.phase === "failed" ? "failed" : dbQuiz.status;
 
   return {
     id: dbQuiz._id,
-    title: dbQuiz.title,
-    preview: getPreviewText(dbQuiz.status, questionCount, dbQuiz.metadata),
+    title: localizeStudioDefaultTitle(dbQuiz.title, locale),
+    preview: formatQuestionsPreview(n, dbQuiz.metadata?.difficulty, status, locale),
     type: "quiz" as const,
     questions,
     userAnswers: dbQuiz.metadata?.userAnswers || {},
@@ -103,11 +80,12 @@ function mapQuizToNote(dbQuiz: any): QuizNote {
  * Get a specific quiz by ID
  */
 export function useQuiz(quizId: string | null) {
+  const { locale } = useI18n();
   const quiz = useQuery(
     api.studio.quizzes.index.get,
     quizId ? { id: quizId as Id<"quizzes"> } : "skip"
   );
-  return quiz ? mapQuizToNote(quiz) : null;
+  return quiz ? mapQuizToNote(quiz, locale) : null;
 }
 
 /**

@@ -838,7 +838,7 @@ export async function runFinalizeFlashcardPhase(
     console.log(`[FlashcardJob] Reduce distribution: ${JSON.stringify(topicDistribution)}`);
 
     // Generate title
-    let title = "Flashcards";
+    let title: string | undefined;
     try {
       title = await generateTitleWithinDeadline(
         deadline,
