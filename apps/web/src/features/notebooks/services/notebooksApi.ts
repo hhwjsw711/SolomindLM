@@ -2,6 +2,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
 import { useCallback, useMemo } from "react";
+import { getActiveLocale } from "@/shared/i18n/locales";
 import type { ChatSettings } from "@/shared/types";
 
 // ============================================================
@@ -52,6 +53,7 @@ export function useUpdateNotebook() {
       updateMutation.withOptimisticUpdate((localStore, args) => {
         const { id, title, coverColor, icon, folderId, chatSettings } = args;
         const now = Date.now();
+        const dateLocale = getActiveLocale() === "zh-CN" ? "zh-CN" : "en-US";
 
         // Update list view
         const notebooks = localStore.getQuery(api.notebooks.index.list);
@@ -69,7 +71,7 @@ export function useUpdateNotebook() {
                     ...(folderId !== undefined && { folderId }),
                     ...(chatSettings !== undefined && { chatSettings }),
                     updated_at: now,
-                    date: new Date(now).toLocaleDateString("en-US", {
+                    date: new Date(now).toLocaleDateString(dateLocale, {
                       month: "short",
                       day: "numeric",
                       year: "numeric",
@@ -94,7 +96,7 @@ export function useUpdateNotebook() {
               ...(folderId !== undefined && { folderId }),
               ...(chatSettings !== undefined && { chatSettings }),
               updated_at: now,
-              date: new Date(now).toLocaleDateString("en-US", {
+              date: new Date(now).toLocaleDateString(dateLocale, {
                 month: "short",
                 day: "numeric",
                 year: "numeric",

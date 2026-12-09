@@ -1,4 +1,5 @@
 import { FREE_FEATURE_LIMITS, PRO_FEATURE_LIMITS } from "@convex/_lib/errors";
+import { formatUsd, PRO_PRICE_USD, PRO_YEARLY_PER_MONTH_USD } from "@/features/billing/planPricing";
 import type { SeoContentPageConfig } from "./seoContentPages";
 
 /**
@@ -10,8 +11,10 @@ const CHECKED = "2026-10-07";
 const FREE = FREE_FEATURE_LIMITS;
 const PRO = PRO_FEATURE_LIMITS;
 const FREE_STUDIO_PER_DAY = FREE.flashcard?.rate ?? 0;
+const PRO_YEARLY = formatUsd(PRO_YEARLY_PER_MONTH_USD);
+const PRO_MONTHLY = formatUsd(PRO_PRICE_USD.monthly);
 
-const SOLOMINDLM_PRICING = `Free: 5 notebooks, 20 sources per notebook, ${FREE.chat?.rate} chat messages and ${FREE_STUDIO_PER_DAY} generation per Studio tool a day, ${FREE.audio?.rate} audio overviews a week, and ${FREE.literatureReview?.rate} literature review every 30 days; deep research and infographics are Pro only. Pro: $7.50/month billed yearly or $15 monthly, with 200 notebooks, 200 sources per notebook, ${PRO.flashcard.rate} generations per Studio tool, ${PRO.audio.rate} audio overviews, ${PRO.infographic.rate} infographics, ${PRO.literatureReview.rate} literature reviews, and ${PRO.deepResearch.rate} deep research runs a day.`;
+const SOLOMINDLM_PRICING = `Free: 5 notebooks, 20 sources per notebook, ${FREE.chat?.rate} chat messages and ${FREE_STUDIO_PER_DAY} generation per Studio tool a day, ${FREE.audio?.rate} audio overviews a week, and ${FREE.literatureReview?.rate} literature review every 30 days; deep research and infographics are Pro only. Pro: ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY} monthly, with 200 notebooks, 200 sources per notebook, ${PRO.flashcard.rate} generations per Studio tool, ${PRO.audio.rate} audio overviews, ${PRO.infographic.rate} infographics, ${PRO.literatureReview.rate} literature reviews, and ${PRO.deepResearch.rate} deep research runs a day.`;
 
 const COMPARE_CTA = {
   ctaLabel: "Try Better Memory free",
@@ -93,7 +96,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       },
       {
         topic: "Pricing",
-        solomindlm: "Free, or Pro at $7.50/month billed yearly or $15 monthly.",
+        solomindlm: `Free, or Pro at ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY} monthly.`,
         competitor:
           "Free, or through Google AI plans: Plus $4.99/month, Pro $19.99/month, and Ultra.",
       },
@@ -361,8 +364,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       },
       {
         question: "Which is cheaper, Elicit or Better Memory?",
-        answer:
-          "Better Memory Pro is $7.50/month billed yearly or $15 monthly. Elicit Pro is $49/month billed yearly, as listed on its pricing page in October 2026.",
+        answer: `Better Memory Pro is ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY} monthly. Elicit Pro is $49/month billed yearly, as listed on its pricing page in October 2026.`,
       },
       {
         question: "Can I import my Zotero library into Better Memory?",
@@ -517,8 +519,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       },
       {
         question: "How much does Consensus cost compared with Better Memory?",
-        answer:
-          "In October 2026 Consensus Pro was $12/month and Deep $45/month, both billed yearly. Better Memory Pro is $7.50/month billed yearly or $15 monthly.",
+        answer: `In October 2026 Consensus Pro was $12/month and Deep $45/month, both billed yearly. Better Memory Pro is ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY} monthly.`,
       },
     ],
     conversionPromise: "Build a research notebook from your reading list, free.",
@@ -775,15 +776,14 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       {
         h2: "How do the prices compare?",
         paragraphs: [
-          "As listed in October 2026, SciSpace Premium is $12/month billed yearly or $20 monthly, with 1,200 credits a month. Better Memory Pro is $7.50/month billed yearly or $15 monthly. Both have higher tiers or limits for heavy use; check the pricing pages for current numbers.",
+          `As listed in October 2026, SciSpace Premium is $12/month billed yearly or $20 monthly, with 1,200 credits a month. Better Memory Pro is ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY} monthly. Both have higher tiers or limits for heavy use; check the pricing pages for current numbers.`,
         ],
       },
     ],
     faqs: [
       {
         question: "Is there a cheaper SciSpace alternative?",
-        answer:
-          "Better Memory Pro costs $7.50/month billed yearly or $15 monthly, against $12 or $20 for SciSpace Premium. Better Memory has fewer writing tools but adds study tools and a free plan.",
+        answer: `Better Memory Pro costs ${PRO_YEARLY}/month billed yearly or ${PRO_MONTHLY} monthly, against $12 or $20 for SciSpace Premium. Better Memory has fewer writing tools but adds study tools and a free plan.`,
       },
       {
         question: "Does SciSpace use credits?",
@@ -1368,8 +1368,7 @@ export const COMPETITOR_COMPARE_PAGES: SeoContentPageConfig[] = [
       },
       {
         question: "Does Perplexity have a student discount?",
-        answer:
-          "Yes. Perplexity lists Education Pro at $10/month for students verified through SheerID. Better Memory Pro is $7.50/month billed yearly for everyone.",
+        answer: `Yes. Perplexity lists Education Pro at $10/month for students verified through SheerID. Better Memory Pro is ${PRO_YEARLY}/month billed yearly for everyone.`,
       },
       {
         question: "Can Perplexity read my whole PDF?",

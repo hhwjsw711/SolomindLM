@@ -195,8 +195,10 @@ function collectRegisteredFaqs(): RegisteredFaq[] {
   return [...byQuestion.values()];
 }
 
-function sortFaqsForCategory(faqs: RegisteredFaq[]): RegisteredFaq[] {
-  return faqs.toSorted((a, b) => a.question.localeCompare(b.question));
+function sortFaqsForCategory(faqs: RegisteredFaq[], locale: UiLocale = "en"): RegisteredFaq[] {
+  return faqs.toSorted((a, b) =>
+    a.question.localeCompare(b.question, locale === "zh-CN" ? "zh-CN" : undefined)
+  );
 }
 
 /** The billing & plans questions, as the /faq page lists them (the /pricing page repeats them). */
@@ -382,9 +384,10 @@ function collectLocalizedRegisteredFaqs(locale: UiLocale): RegisteredFaq[] {
 
 export function getLocalizedBillingFaqs(locale: UiLocale): FAQItem[] {
   if (locale !== "zh-CN") return getBillingFaqs();
-  return collectLocalizedRegisteredFaqs("zh-CN")
-    .filter((faq) => faq.category === "billing")
-    .map((faq) => ({ question: faq.question, answer: faq.answer }));
+  return sortFaqsForCategory(
+    collectLocalizedRegisteredFaqs("zh-CN").filter((faq) => faq.category === "billing"),
+    "zh-CN"
+  ).map((faq) => ({ question: faq.question, answer: faq.answer }));
 }
 
 export function getLocalizedFaqCategoriesWithItems(
@@ -396,7 +399,10 @@ export function getLocalizedFaqCategoriesWithItems(
     ...category,
     title: FAQ_CATEGORIES_ZH[category.id].title,
     description: FAQ_CATEGORIES_ZH[category.id].description,
-    faqs: allFaqs.filter((faq) => faq.category === category.id),
+    faqs: sortFaqsForCategory(
+      allFaqs.filter((faq) => faq.category === category.id),
+      "zh-CN"
+    ),
   })).filter((category) => category.faqs.length > 0);
 }
 

@@ -4,6 +4,7 @@ import { Navigate } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { useToast } from "@/shared/contexts/useToast";
+import { useI18n } from "@/shared/i18n/useI18n";
 import { getUserFacingErrorMessage } from "@/shared/utils/errorParser";
 import { useAllFeedback, useCreateGithubIssue, useIsFeedbackAdmin } from "../services/feedbackApi";
 
@@ -11,6 +12,7 @@ import { useAllFeedback, useCreateGithubIssue, useIsFeedbackAdmin } from "../ser
 type AdminFeedbackRow = ReturnType<typeof toAdminFeedbackRow>;
 
 export function AdminFeedbackPage() {
+  const { t } = useI18n();
   const isAdmin = useIsFeedbackAdmin(); // boolean | undefined (undefined while loading)
   // Only subscribe once we know the caller is an admin — listAll throws for
   // everyone else, and useQuery would re-throw that during render before the
@@ -21,7 +23,7 @@ export function AdminFeedbackPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   if (isAdmin === undefined) {
-    return <main className="p-6 text-sm text-muted-foreground">Loading…</main>;
+    return <main className="p-6 text-sm text-muted-foreground">{t("admin.feedback.loading")}</main>;
   }
   if (!isAdmin) return <Navigate to="/home" replace />;
 
@@ -29,11 +31,14 @@ export function AdminFeedbackPage() {
     setBusyId(id);
     try {
       const { url } = await createIssue(id);
-      toast.success("GitHub issue created", {
-        action: { label: "Open", onClick: () => window.open(url, "_blank", "noopener,noreferrer") },
+      toast.success(t("admin.feedback.issueCreated"), {
+        action: {
+          label: t("admin.feedback.openLink"),
+          onClick: () => window.open(url, "_blank", "noopener,noreferrer"),
+        },
       });
     } catch (e) {
-      toast.error(getUserFacingErrorMessage(e, "Failed to create issue"));
+      toast.error(getUserFacingErrorMessage(e, t("admin.feedback.createFailed")));
     } finally {
       setBusyId(null);
     }
@@ -41,11 +46,11 @@ export function AdminFeedbackPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 overflow-auto p-6">
-      <h1 className="mb-4 text-xl font-display font-bold">Feedback triage</h1>
+      <h1 className="mb-4 text-xl font-display font-bold">{t("admin.feedback.title")}</h1>
       {rows === undefined ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground">{t("admin.feedback.loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No feedback yet.</p>
+        <p className="text-sm text-muted-foreground">{t("admin.feedback.empty")}</p>
       ) : (
         <Card variant="flush">
           <ul className="divide-y divide-border/60">
@@ -58,7 +63,7 @@ export function AdminFeedbackPage() {
                       : "bg-primary/10 text-primary"
                   }`}
                 >
-                  {r.type === "bug" ? "bug" : "idea"}
+                  {r.type === "bug" ? t("admin.feedback.typeBug") : t("admin.feedback.typeIdea")}
                 </span>
                 <span className="flex-1 truncate" title={r.body}>
                   {r.body.split("\n")[0]}
@@ -84,7 +89,7 @@ export function AdminFeedbackPage() {
                     onClick={() => onCreateIssue(r.id)}
                     className="shrink-0"
                   >
-                    {busyId === r.id ? "Creating…" : "Open GitHub issue"}
+                    {busyId === r.id ? t("admin.feedback.creating") : t("admin.feedback.openIssue")}
                   </Button>
                 )}
               </li>

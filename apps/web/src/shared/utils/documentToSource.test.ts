@@ -70,4 +70,16 @@ describe("documentToSource failureReason", () => {
     });
     expect(source.paper?.fullTextSource).toEqual({ method: "oa_pdf", version: "acceptedVersion" });
   });
+
+  it("formats source date according to the requested UI locale", () => {
+    const createdAt = Date.UTC(2026, 4, 15, 12, 0, 0);
+    const enSource = documentToSource({ ...base, createdAt });
+    const zhSource = documentToSource({ ...base, createdAt }, "zh-CN");
+    expect(enSource.date).toBe(
+      new Date(createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    );
+    expect(zhSource.date).toBe(
+      new Date(createdAt).toLocaleDateString("zh-CN", { month: "short", day: "numeric" })
+    );
+  });
 });

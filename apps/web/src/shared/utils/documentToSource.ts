@@ -1,3 +1,4 @@
+import type { UiLocale } from "../i18n/locales";
 import { Source } from "../types";
 
 /** The stored user-facing reason a document failed, if it failed and one was recorded. */
@@ -21,7 +22,8 @@ function processingNoticeOf(doc: {
 }
 
 // Transform Convex Document type to Source UI type
-export function documentToSource(doc: any): Source {
+export function documentToSource(doc: any, locale: UiLocale = "en"): Source {
+  const dateLocale = locale === "zh-CN" ? "zh-CN" : "en-US";
   let type: Source["type"] = "PDF";
 
   if (doc.fileType === "paper_record") {
@@ -30,7 +32,10 @@ export function documentToSource(doc: any): Source {
       id: doc._id,
       title: doc.fileName || "Paper",
       type: "PAPER",
-      date: new Date(doc.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      date: new Date(doc.createdAt).toLocaleDateString(dateLocale, {
+        month: "short",
+        day: "numeric",
+      }),
       selected: true,
       content: "",
       status: doc.status,
@@ -147,7 +152,10 @@ export function documentToSource(doc: any): Source {
     id: doc._id,
     title: displayTitle,
     type,
-    date: new Date(doc.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    date: new Date(doc.createdAt).toLocaleDateString(dateLocale, {
+      month: "short",
+      day: "numeric",
+    }),
     selected: true,
     content: "",
     status: doc.status,

@@ -65,4 +65,20 @@ describe("exportAsMarkdown", () => {
 
     expect(await downloaded().blob.text()).toContain("January 15, 2024");
   });
+
+  it("localizes markdown headings and role labels for zh-CN", async () => {
+    const messages = [
+      makeMessage("user", "什么是间隔重复？"),
+      makeMessage("assistant", "一种按遗忘曲线安排复习的方法。"),
+    ];
+
+    exportAsMarkdown(messages, "学习笔记", "2026/05/01 10:00", "zh-CN");
+
+    const text = await downloaded().blob.text();
+    expect(text).toContain("# 对话导出 - 学习笔记");
+    expect(text).toContain("**日期：** 2026/05/01 10:00");
+    expect(text).toContain("**笔记本：** 学习笔记");
+    expect(text).toContain("## 你");
+    expect(text).toContain("## 助手");
+  });
 });

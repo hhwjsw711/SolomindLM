@@ -4,6 +4,8 @@ import {
   getAllFaqs,
   getFaqCategoriesWithItems,
   getHomepageFaqs,
+  getLocalizedBillingFaqs,
+  getLocalizedFaqCategoriesWithItems,
   LANDING_FAQS,
 } from "./faqRegistry";
 
@@ -70,5 +72,19 @@ describe("faqRegistry", () => {
     expect(privacyFaq?.learnMorePath).toBe("/privacy");
     expect(uploadLimitFaq?.learnMoreLabel).toBe("See pricing");
     expect(uploadLimitFaq?.learnMorePath).toBe("/pricing");
+  });
+
+  it("sorts zh-CN categorized and billing FAQs consistently with localeCompare", () => {
+    const categories = getLocalizedFaqCategoriesWithItems("zh-CN");
+    for (const category of categories) {
+      const questions = category.faqs.map((faq) => faq.question);
+      const sorted = questions.toSorted((a, b) => a.localeCompare(b, "zh-CN"));
+      expect(questions).toEqual(sorted);
+    }
+
+    const billingQuestions = getLocalizedBillingFaqs("zh-CN").map((faq) => faq.question);
+    expect(billingQuestions).toEqual(
+      billingQuestions.toSorted((a, b) => a.localeCompare(b, "zh-CN"))
+    );
   });
 });

@@ -1,11 +1,14 @@
 import { FREE_FEATURE_LIMITS, PRO_FEATURE_LIMITS } from "@convex/_lib/errors";
+import { formatUsd, PRO_PRICE_USD, PRO_YEARLY_PER_MONTH_USD } from "@/features/billing/planPricing";
 import type { SeoContentPageTranslation } from "./localizeLandingPages";
 
 const FREE = FREE_FEATURE_LIMITS;
 const PRO = PRO_FEATURE_LIMITS;
 const FREE_STUDIO_PER_DAY = FREE.flashcard?.rate ?? 0;
+const PRO_YEARLY = formatUsd(PRO_YEARLY_PER_MONTH_USD);
+const PRO_MONTHLY = formatUsd(PRO_PRICE_USD.monthly);
 
-const SOLOMINDLM_PRICING_ZH = `免费版：5 个笔记本、每个笔记本 20 个来源，每日 ${FREE.chat?.rate} 条对话消息、每项工作室工具每日 ${FREE_STUDIO_PER_DAY} 次生成，每周 ${FREE.audio?.rate} 次音频概览，每 30 天 ${FREE.literatureReview?.rate} 次文献综述；深度研究和信息图仅限 Pro。Pro 版：年付 $7.50/月或月付 $15/月，含 200 个笔记本、每个 200 个来源，每日每项工作室工具 ${PRO.flashcard.rate} 次生成、${PRO.audio.rate} 次音频概览、${PRO.infographic.rate} 次信息图、${PRO.literatureReview.rate} 次文献综述和 ${PRO.deepResearch.rate} 次深度研究。`;
+const SOLOMINDLM_PRICING_ZH = `免费版：5 个笔记本、每个笔记本 20 个来源，每日 ${FREE.chat?.rate} 条对话消息、每项工作室工具每日 ${FREE_STUDIO_PER_DAY} 次生成，每周 ${FREE.audio?.rate} 次音频概览，每 30 天 ${FREE.literatureReview?.rate} 次文献综述；深度研究和信息图仅限 Pro。Pro 版：年付 ${PRO_YEARLY}/月或月付 ${PRO_MONTHLY}/月，含 200 个笔记本、每个 200 个来源，每日每项工作室工具 ${PRO.flashcard.rate} 次生成、${PRO.audio.rate} 次音频概览、${PRO.infographic.rate} 次信息图、${PRO.literatureReview.rate} 次文献综述和 ${PRO.deepResearch.rate} 次深度研究。`;
 
 export const COMPETITOR_COMPARE_PAGES_ZH: Record<string, SeoContentPageTranslation> = {
   "/compare/better-memory-vs-notebooklm": {
@@ -68,7 +71,7 @@ export const COMPETITOR_COMPARE_PAGES_ZH: Record<string, SeoContentPageTranslati
       },
       {
         topic: "定价",
-        solomindlm: "提供免费版；Pro 年付 $7.50/月或月付 $15/月。",
+        solomindlm: `提供免费版；Pro 年付 ${PRO_YEARLY}/月或月付 ${PRO_MONTHLY}/月。`,
         competitor: "提供免费版，或通过 Google AI 方案订阅：Plus $4.99/月、Pro $19.99/月及 Ultra。",
       },
     ],
@@ -293,8 +296,7 @@ export const COMPETITOR_COMPARE_PAGES_ZH: Record<string, SeoContentPageTranslati
       },
       {
         question: "Elicit 和 Better Memory 哪款更便宜？",
-        answer:
-          "Better Memory Pro 年付 $7.50/月（月付 $15/月）；截至 2026 年 10 月官网定价，Elicit Pro 为年付 $49/月。",
+        answer: `Better Memory Pro 年付 ${PRO_YEARLY}/月（月付 ${PRO_MONTHLY}/月）；截至 2026 年 10 月官网定价，Elicit Pro 为年付 $49/月。`,
       },
       {
         question: "可以把 Zotero 文献库导入 Better Memory 吗？",
@@ -427,8 +429,7 @@ export const COMPETITOR_COMPARE_PAGES_ZH: Record<string, SeoContentPageTranslati
       },
       {
         question: "Consensus 和 Better Memory 的价格相差多少？",
-        answer:
-          "2026 年 10 月核查时，Consensus Pro 为年付 $12/月、Deep 为年付 $45/月；Better Memory Pro 为年付 $7.50/月或月付 $15/月。",
+        answer: `2026 年 10 月核查时，Consensus Pro 为年付 $12/月、Deep 为年付 $45/月；Better Memory Pro 为年付 ${PRO_YEARLY}/月或月付 ${PRO_MONTHLY}/月。`,
       },
     ],
     ctaLabel: "免费试用 Better Memory",
@@ -654,15 +655,14 @@ export const COMPETITOR_COMPARE_PAGES_ZH: Record<string, SeoContentPageTranslati
       {
         h2: "两者的价格如何对比？",
         paragraphs: [
-          "截至 2026 年 10 月公开定价，SciSpace Premium 为年付 $12/月（月付 $20/月），每月含 1,200 积分；Better Memory Pro 为年付 $7.50/月（月付 $15/月）。两者针对重度用户均有更高档位或配额，购买前请查阅各自官网最新定价。",
+          `截至 2026 年 10 月公开定价，SciSpace Premium 为年付 $12/月（月付 $20/月），每月含 1,200 积分；Better Memory Pro 为年付 ${PRO_YEARLY}/月（月付 ${PRO_MONTHLY}/月）。两者针对重度用户均有更高档位或配额，购买前请查阅各自官网最新定价。`,
         ],
       },
     ],
     faqs: [
       {
         question: "有更便宜的 SciSpace 替代品吗？",
-        answer:
-          "Better Memory Pro 年付 $7.50/月（月付 $15/月），低于 SciSpace Premium 的 $12/月（月付 $20/月）。Better Memory 写作改写类工具较少，但增加了完整的学习工具和免费方案。",
+        answer: `Better Memory Pro 年付 ${PRO_YEARLY}/月（月付 ${PRO_MONTHLY}/月），低于 SciSpace Premium 的 $12/月（月付 $20/月）。Better Memory 写作改写类工具较少，但增加了完整的学习工具和免费方案。`,
       },
       {
         question: "SciSpace 是按积分扣费的吗？",
@@ -1166,8 +1166,7 @@ export const COMPETITOR_COMPARE_PAGES_ZH: Record<string, SeoContentPageTranslati
       },
       {
         question: "Perplexity 有学生优惠吗？",
-        answer:
-          "有。通过 SheerID 认证的学生可享受 $10/月的 Education Pro。Better Memory Pro 则面向所有用户提供年付 $7.50/月的定价。",
+        answer: `有。通过 SheerID 认证的学生可享受 $10/月的 Education Pro。Better Memory Pro 则面向所有用户提供年付 ${PRO_YEARLY}/月的定价。`,
       },
       {
         question: "Perplexity 能完整阅读我的长 PDF 吗？",

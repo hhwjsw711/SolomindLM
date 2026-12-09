@@ -98,7 +98,7 @@ export function DiscoverSourcesDialog({
     // One-time clamp for session keys saved when the slider allowed 50.
   }, []);
 
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const discover = useUnifiedDiscovery();
   const createDocument = useCreateDocument();
   const { error: showError, success } = useToast();
@@ -176,7 +176,10 @@ export function DiscoverSourcesDialog({
         id: response.documentId,
         title: result.title,
         type: "PAPER",
-        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+        date: new Date().toLocaleDateString(locale === "zh-CN" ? "zh-CN" : "en-US", {
+          month: "short",
+          day: "numeric",
+        }),
         selected: true,
         status: "pending",
         url: result.metadata.landingPageUrl || result.url,
@@ -202,7 +205,10 @@ export function DiscoverSourcesDialog({
       id: response.documentId,
       title: result.title,
       type: "WEB",
-      date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      date: new Date().toLocaleDateString(locale === "zh-CN" ? "zh-CN" : "en-US", {
+        month: "short",
+        day: "numeric",
+      }),
       selected: true,
       status: "pending",
       url: result.url,

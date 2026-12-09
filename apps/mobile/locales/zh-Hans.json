@@ -1,0 +1,5 @@
+{
+  "NSPhotoLibraryUsageDescription": "允许 Better Memory 访问你的相册，以便上传资料来源。",
+  "NSCameraUsageDescription": "允许 Better Memory 使用相机拍摄并导入文档。",
+  "NSMicrophoneUsageDescription": "允许 Better Memory 使用麦克风进行语音输入对话。"
+}

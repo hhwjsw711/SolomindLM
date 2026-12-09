@@ -233,4 +233,19 @@ describe("zh-CN upgrade messages", () => {
       expect(msg).not.toContain("{{");
     }
   });
+
+  it("localizes known storage operations in zh-CN service errors", () => {
+    expect(
+      getServiceErrorMessage(
+        { kind: "storage", operation: "getUrl", detail: "Missing URL" },
+        "zh-CN"
+      )
+    ).toBe("存储操作（获取文件链接）失败。");
+    expect(getServiceErrorMessage({ kind: "storage", operation: "read" }, "zh-CN")).toBe(
+      "存储操作（读取）失败。"
+    );
+    expect(getServiceErrorMessage({ kind: "storage", operation: "customOp" }, "zh-CN")).toBe(
+      "存储操作（customOp）失败。"
+    );
+  });
 });

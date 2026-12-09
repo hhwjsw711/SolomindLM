@@ -29,7 +29,7 @@ interface UseSourceManagerProps {
 }
 
 export function useSourceManager({ documents, notebookId }: UseSourceManagerProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [sources, setSources] = useState<Source[]>([]);
   const sourcesRef = useRef<Source[]>([]);
   useEffect(() => {
@@ -38,6 +38,7 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
   const prevInputRef = useRef<{
     documents: readonly DocumentSummary[];
     notebookId: string | null;
+    locale: string;
   } | null>(null);
   /** Rows added locally whose document is not in `documents` yet. */
   const localIdsRef = useRef(new Set<string>());
@@ -56,12 +57,13 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
     if (
       prevInput &&
       !notebookChanged &&
+      prevInput.locale === locale &&
       prevInput.documents.length === documents.length &&
       prevInput.documents.every((d, i) => sameValue(d, documents[i]))
     ) {
       return;
     }
-    prevInputRef.current = { documents, notebookId };
+    prevInputRef.current = { documents, notebookId, locale };
     // Switching notebooks drops local-only rows, even when both lists are the same (e.g. empty).
     if (notebookChanged) localIdsRef.current.clear();
     const serverIds = new Set<string>(documents.map((d) => d._id));
@@ -74,12 +76,12 @@ export function useSourceManager({ documents, notebookId }: UseSourceManagerProp
       const serverRows = documents
         .filter((d) => !deletingIds.has(d._id))
         .map((d) => {
-          const source = documentToSource(d);
+          const source = documentToSource(d, locale);
           return { ...source, selected: selectedById.get(source.id) ?? true };
         });
       return [...localRows, ...serverRows];
     });
-  }, [documents, notebookId]);
+  }, [documents, notebookId, locale]);
 
   const handleToggleSource = useCallback((id: string) => {
     setSources((prev) =>

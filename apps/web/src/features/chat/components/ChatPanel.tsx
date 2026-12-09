@@ -214,7 +214,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
     useState<Id<"literatureReviewSessions"> | null>(null);
   const [chatAcademicFilters, setChatAcademicFilters] =
     useSessionStorage<DiscoveryAcademicFilterState>("chat-academic-filters", {});
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [isCreatingConversation, setIsCreatingConversation] = useState(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
@@ -408,7 +408,7 @@ const ChatPanelContent: React.FC<ChatPanelProps> = ({
       toastError(t("chat.toast.noMessagesExport"));
       return;
     }
-    exportAsMarkdown(messages, notebookTitle);
+    exportAsMarkdown(messages, notebookTitle, undefined, locale);
     success(t("chat.toast.exported"));
   };
 

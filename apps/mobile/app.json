@@ -7,6 +7,9 @@
     "icon": "./assets/images/icon.png",
     "scheme": "bettermemory",
     "userInterfaceStyle": "automatic",
+    "locales": {
+      "zh-Hans": "./locales/zh-Hans.json"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.bettermemory.app",
@@ -15,7 +18,8 @@
         "com.apple.developer.applesignin": ["Default"]
       },
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {

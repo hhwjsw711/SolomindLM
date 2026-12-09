@@ -509,6 +509,21 @@ export function parseServiceError(error: unknown): ParsedServiceError | null {
   return null;
 }
 
+const STORAGE_OPERATION_KEYS: Record<string, TranslationKey> = {
+  getUrl: "error.storageOp.getUrl",
+  read: "error.storageOp.read",
+  put: "error.storageOp.put",
+  upload: "error.storageOp.upload",
+  write: "error.storageOp.write",
+  download: "error.storageOp.download",
+  delete: "error.storageOp.delete",
+};
+
+function localizeStorageOperation(operation: string, locale: UiLocale): string {
+  const key = STORAGE_OPERATION_KEYS[operation];
+  return key ? translate(locale, key) : operation;
+}
+
 export function getServiceErrorMessage(
   parsed: ParsedServiceError,
   locale: UiLocale = getActiveLocale()
@@ -523,7 +538,9 @@ export function getServiceErrorMessage(
       );
     case "storage":
       if (locale === "en" && parsed.detail) return parsed.detail;
-      return translate(locale, "error.service.storageFailed", { operation: parsed.operation });
+      return translate(locale, "error.service.storageFailed", {
+        operation: localizeStorageOperation(parsed.operation, locale),
+      });
     case "input_validation":
       if (locale === "en" && parsed.detail) return parsed.detail;
       return translate(locale, "error.service.invalidInput");
