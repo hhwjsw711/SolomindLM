@@ -13,9 +13,7 @@ export type SmartModelBrand =
   | "qwen"
   | "zai";
 
-import type { UiLocale } from "../i18n/locales";
 import type { TranslationKey } from "../i18n/messages/en";
-import { translate } from "../i18n/translate";
 
 export interface SmartModel {
   id: string;
@@ -81,10 +79,6 @@ export const AVAILABLE_SMART_MODELS: SmartModel[] = [
     contextWindowTokens: 1_048_575,
   },
 ];
-
-export function getSmartModelDescription(model: SmartModel, locale: UiLocale): string {
-  return translate(locale, model.descriptionKey);
-}
 
 /**
  * Find a model by its ID.
