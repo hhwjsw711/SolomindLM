@@ -25,6 +25,7 @@ import {
   SEO_DEFAULT_DESCRIPTION,
   SEO_DEFAULT_KEYWORDS,
   SEO_DEFAULT_OG_IMAGE,
+  SEO_DEFAULT_OG_IMAGE_ALT,
   SEO_DEFAULT_TITLE,
 } from "./seoConstants";
 import {
@@ -162,7 +163,7 @@ const PUBLIC_SEO_PAGES: PublicSeoPage[] = [
     description: SEO_DEFAULT_DESCRIPTION,
     keywords: SEO_DEFAULT_KEYWORDS,
     ogImage: SEO_DEFAULT_OG_IMAGE,
-    ogImageAlt: "Better Memory logo",
+    ogImageAlt: SEO_DEFAULT_OG_IMAGE_ALT,
     changefreq: "weekly",
     priority: 1.0,
     structuredData: HOME_STRUCTURED_DATA,

@@ -1,5 +1,11 @@
 import { PRO_PRICE_USD, PRO_YEARLY_PER_MONTH_USD } from "@/features/billing/planPricing";
-import { SEO_BASE_URL, SEO_DEFAULT_DESCRIPTION, SEO_DEFAULT_OG_IMAGE } from "./seoConstants";
+import {
+  SEO_BASE_URL,
+  SEO_DEFAULT_DESCRIPTION,
+  SEO_DEFAULT_LOGO,
+  SEO_DEFAULT_OG_IMAGE,
+  SEO_ORGANIZATION_SAME_AS,
+} from "./seoConstants";
 
 /** schema.org prices are plain decimals: 0 → "0", 15 → "15", 7.5 → "7.50". */
 function schemaPrice(amount: number): string {
@@ -31,9 +37,11 @@ export const generateOrganizationStructuredData = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Better Memory",
+  alternateName: "Better Memory AI",
   url: SEO_BASE_URL,
-  logo: SEO_DEFAULT_OG_IMAGE,
+  logo: SEO_DEFAULT_LOGO,
   description: SEO_DEFAULT_DESCRIPTION,
+  sameAs: [...SEO_ORGANIZATION_SAME_AS],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
@@ -48,6 +56,7 @@ export const generateWebSiteStructuredData = () => ({
   name: "Better Memory",
   url: SEO_BASE_URL,
   description: SEO_DEFAULT_DESCRIPTION,
+  inLanguage: ["en", "zh-Hans"],
 });
 
 export const generateSoftwareApplicationStructuredData = () => ({
@@ -55,7 +64,10 @@ export const generateSoftwareApplicationStructuredData = () => ({
   "@type": "SoftwareApplication",
   name: "Better Memory",
   applicationCategory: "https://schema.org/ResearchTool",
+  operatingSystem: "Web, iOS, Android",
+  inLanguage: ["en", "zh-Hans"],
   url: SEO_BASE_URL,
+  image: SEO_DEFAULT_OG_IMAGE,
   description: SEO_DEFAULT_DESCRIPTION,
   offers: [
     {
@@ -121,6 +133,7 @@ export const generateArticleStructuredData = ({
   "@type": articleType,
   headline,
   description,
+  image: SEO_DEFAULT_OG_IMAGE,
   url: `${SEO_BASE_URL}${path}`,
   datePublished,
   dateModified,
@@ -134,7 +147,7 @@ export const generateArticleStructuredData = ({
     name: "Better Memory",
     logo: {
       "@type": "ImageObject",
-      url: SEO_DEFAULT_OG_IMAGE,
+      url: SEO_DEFAULT_LOGO,
     },
   },
   mainEntityOfPage: `${SEO_BASE_URL}${path}`,

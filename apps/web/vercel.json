@@ -23,22 +23,53 @@
       },
       "continue": true
     },
-    { "handle": "filesystem" },
+    {
+      "src": "/compare/solomindlm-vs-(.+)",
+      "status": 301,
+      "headers": {
+        "Location": "/compare/better-memory-vs-$1"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
     {
       "src": "/api/(.*)",
       "dest": "${VITE_CONVEX_SITE_URL}/api/$1",
       "env": ["VITE_CONVEX_SITE_URL"]
     },
-    { "src": "/home/?", "dest": "/app.html" },
-    { "src": "/billing/?", "dest": "/app.html" },
-    { "src": "/sign-in/?", "dest": "/app.html" },
-    { "src": "/folder/([^/]+)/?", "dest": "/app.html" },
+    {
+      "src": "/home/?",
+      "dest": "/app.html"
+    },
+    {
+      "src": "/billing/?",
+      "dest": "/app.html"
+    },
+    {
+      "src": "/sign-in/?",
+      "dest": "/app.html"
+    },
+    {
+      "src": "/folder/([^/]+)/?",
+      "dest": "/app.html"
+    },
     {
       "src": "/notebook/([^/]+)(/table/[^/]+|/report/[^/]+)?/?",
       "dest": "/app.html"
     },
-    { "src": "/admin/feedback/?", "dest": "/app.html" },
-    { "src": "/share/fork/([^/]+)/?", "dest": "/app.html" },
-    { "src": "/(.*)", "status": 404, "dest": "/404.html" }
+    {
+      "src": "/admin/feedback/?",
+      "dest": "/app.html"
+    },
+    {
+      "src": "/share/fork/([^/]+)/?",
+      "dest": "/app.html"
+    },
+    {
+      "src": "/(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    }
   ]
 }

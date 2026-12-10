@@ -2,9 +2,10 @@
 
 > Better Memory is an AI learning and research assistant that helps you work with PDFs, videos, and papers. Upload or import sources into notebooks, chat with your materials, and generate flashcards, quizzes, mind maps, audio overviews, reports, literature reviews, and more—all grounded in the documents you provide. Free to start; no credit card required.
 
-Last-updated: 2026-10-11
+Last-updated: 2026-12-10
 Category: AI learning and research assistant
 Audience: Students, researchers, knowledge workers
+Languages: English, Simplified Chinese (简体中文)
 
 Website: https://better-memory.com
 Sitemap: https://better-memory.com/sitemap.xml
@@ -24,6 +25,7 @@ Pricing (Markdown): https://better-memory.com/pricing.md
 - NotebookLM written questions alternative
 - Chat with your own documents and research sources
 - Deep research reports combining web search and notebook sources
+- Bilingual AI study and research workspace (English & Simplified Chinese / 简体中文)
 
 ## Primary use cases
 
@@ -46,15 +48,15 @@ Manage literature: discover and import academic papers (DOI, BibTeX, Zotero, Men
 
 ### Compare and guides
 - All comparisons: https://better-memory.com/compare
-- Better Memory vs NotebookLM (now Gemini Notebook): https://better-memory.com/compare/solomindlm-vs-notebooklm
-- Better Memory vs Elicit: https://better-memory.com/compare/solomindlm-vs-elicit
-- Better Memory vs Consensus: https://better-memory.com/compare/solomindlm-vs-consensus
-- Better Memory vs ChatPDF: https://better-memory.com/compare/solomindlm-vs-chatpdf
-- Better Memory vs SciSpace: https://better-memory.com/compare/solomindlm-vs-scispace
-- Better Memory vs Humata: https://better-memory.com/compare/solomindlm-vs-humata
-- Better Memory vs Stanford STORM: https://better-memory.com/compare/solomindlm-vs-storm
-- Better Memory vs Quizlet: https://better-memory.com/compare/solomindlm-vs-quizlet
-- Better Memory vs Perplexity: https://better-memory.com/compare/solomindlm-vs-perplexity
+- Better Memory vs NotebookLM (now Gemini Notebook): https://better-memory.com/compare/better-memory-vs-notebooklm
+- Better Memory vs Elicit: https://better-memory.com/compare/better-memory-vs-elicit
+- Better Memory vs Consensus: https://better-memory.com/compare/better-memory-vs-consensus
+- Better Memory vs ChatPDF: https://better-memory.com/compare/better-memory-vs-chatpdf
+- Better Memory vs SciSpace: https://better-memory.com/compare/better-memory-vs-scispace
+- Better Memory vs Humata: https://better-memory.com/compare/better-memory-vs-humata
+- Better Memory vs Stanford STORM: https://better-memory.com/compare/better-memory-vs-storm
+- Better Memory vs Quizlet: https://better-memory.com/compare/better-memory-vs-quizlet
+- Better Memory vs Perplexity: https://better-memory.com/compare/better-memory-vs-perplexity
 - How to study from PDFs with AI: https://better-memory.com/guides/how-to-study-from-pdfs-with-ai
 - How to do an AI literature review: https://better-memory.com/guides/how-to-do-an-ai-literature-review
 

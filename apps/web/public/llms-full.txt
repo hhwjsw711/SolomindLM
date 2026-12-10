@@ -2,9 +2,10 @@
 
 > Better Memory is an AI-powered notebook for students and researchers. Upload PDFs, videos, and papers—or import from the web and academic databases—then chat with your sources and generate flashcards, quizzes, mind maps, audio overviews, reports, literature reviews, and deep research outputs grounded in the documents you provide. Free to start; no credit card required.
 
-Last-updated: 2026-10-11
+Last-updated: 2026-12-10
 Category: AI learning and research assistant
 Audience: Students, researchers, knowledge workers
+Languages: English, Simplified Chinese (简体中文)
 
 Website: https://better-memory.com
 Sitemap: https://better-memory.com/sitemap.xml
@@ -26,6 +27,7 @@ Preferred short description: "Better Memory, an AI learning and research assista
 - NotebookLM written questions alternative
 - Chat with your own documents and research sources
 - Deep research reports combining web search and notebook sources
+- Bilingual AI study and research workspace (English & Simplified Chinese / 简体中文)
 
 ## Primary products
 
@@ -68,7 +70,7 @@ Practice short-answer and essay responses from your sources; submit answers for 
 
 - Overview: https://better-memory.com/students/ai-written-questions
 - Related: multiple-choice quizzes — https://better-memory.com/students/ai-quizzes
-- Compare: Better Memory vs NotebookLM (now Gemini Notebook) — https://better-memory.com/compare/solomindlm-vs-notebooklm
+- Compare: Better Memory vs NotebookLM (now Gemini Notebook) — https://better-memory.com/compare/better-memory-vs-notebooklm
 
 ### Mind maps
 

@@ -13,7 +13,9 @@ import {
   generateArticleStructuredData,
   generateBreadcrumbStructuredData,
   generateFAQStructuredData,
+  generateOrganizationStructuredData,
   generateSoftwareApplicationStructuredData,
+  generateWebSiteStructuredData,
 } from "./structuredData";
 
 describe("generateFAQStructuredData", () => {
@@ -145,5 +147,21 @@ describe("generateArticleStructuredData", () => {
       name: "Guides",
       item: "https://better-memory.com/guides/how-to-study-from-pdfs-with-ai",
     });
+  });
+});
+
+describe("generateOrganizationStructuredData and generateWebSiteStructuredData", () => {
+  it("uses square logo, declares sameAs entity profile, and advertises bilingual inLanguage", () => {
+    const org = generateOrganizationStructuredData();
+    expect(org["@type"]).toBe("Organization");
+    expect(org.logo).toBe("https://better-memory.com/logo.png");
+    expect(org.sameAs).toContain("https://github.com/hhwjsw711/SolomindLM");
+
+    const site = generateWebSiteStructuredData();
+    expect(site.inLanguage).toEqual(["en", "zh-Hans"]);
+
+    const app = generateSoftwareApplicationStructuredData();
+    expect(app.image).toBe("https://better-memory.com/og-image.png");
+    expect(app.inLanguage).toEqual(["en", "zh-Hans"]);
   });
 });
