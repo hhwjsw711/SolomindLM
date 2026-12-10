@@ -13,8 +13,6 @@ export const SEO_DEFAULT_LOGO = `${SEO_BASE_URL}/logo.png`;
 
 /** 1200x630 Open Graph / Twitter social sharing card. */
 export const SEO_DEFAULT_OG_IMAGE = `${SEO_BASE_URL}/og-image.png`;
-export const SEO_DEFAULT_OG_IMAGE_WIDTH = "1200";
-export const SEO_DEFAULT_OG_IMAGE_HEIGHT = "630";
 export const SEO_DEFAULT_OG_IMAGE_ALT =
   "Better Memory — AI study and research assistant for PDFs, papers, flashcards, quizzes, mind maps, and literature reviews";
 
