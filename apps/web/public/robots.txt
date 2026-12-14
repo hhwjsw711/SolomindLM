@@ -12,13 +12,13 @@ Allow: /pricing.md
 # https://better-memory.com/llms.txt
 # https://better-memory.com/llms-full.txt
 
-# Disallow authenticated/protected routes
-Disallow: /home
+# App entry routes (/home, /sign-in) are intentionally crawlable so Googlebot can
+# read their X-Robots-Tag and meta noindex directives instead of indexing them blindly.
+# Disallow private/dynamic authenticated routes:
 Disallow: /billing
 Disallow: /folder/
 Disallow: /notebook/
 Disallow: /share/
-Disallow: /sign-in
 Disallow: /auth/
 
 # Disallow API endpoints (if any)

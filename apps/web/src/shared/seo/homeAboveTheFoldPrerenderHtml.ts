@@ -267,8 +267,8 @@ export function buildHomeAboveTheFoldHtml(): { navHtml: string; heroAndSourcesHt
         ${navLinks}
       </nav>
       <div class="flex items-center gap-2">
-        <a href="/sign-in" class="hidden h-11 items-center justify-center rounded-lg px-6 font-sans text-sm font-semibold tracking-wide hover:bg-accent hover:text-accent-foreground md:inline-flex">Log in</a>
-        <a href="/home" class="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-6 font-sans text-sm font-semibold tracking-wide text-primary-foreground shadow-md shadow-primary/25">Get started</a>
+        <a href="/sign-in" rel="nofollow" class="hidden h-11 items-center justify-center rounded-lg px-6 font-sans text-sm font-semibold tracking-wide hover:bg-accent hover:text-accent-foreground md:inline-flex">Log in</a>
+        <a href="/home" rel="nofollow" class="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-6 font-sans text-sm font-semibold tracking-wide text-primary-foreground shadow-md shadow-primary/25">Get started</a>
       </div>
     </div>
   </header>`;
@@ -290,7 +290,7 @@ export function buildHomeAboveTheFoldHtml(): { navHtml: string; heroAndSourcesHt
           Better Memory won&rsquo;t write your essay. It reads your sources with you, answers with citations, and quizzes you until it sticks &mdash; so what you know at the exam is actually yours.
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="/home" class="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-primary px-8 font-sans text-base font-semibold tracking-wide text-primary-foreground shadow-md shadow-primary/25">Start free</a>
+          <a href="/home" rel="nofollow" class="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-primary px-8 font-sans text-base font-semibold tracking-wide text-primary-foreground shadow-md shadow-primary/25">Start free</a>
           <a href="/#features" class="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-surface-raised px-8 font-sans text-base font-semibold tracking-wide shadow-xs ring-1 ring-hairline">How it works</a>
         </div>
         <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-sans text-xs text-muted-foreground">

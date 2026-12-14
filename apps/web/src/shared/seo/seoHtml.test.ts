@@ -17,7 +17,13 @@ import {
 } from "./publicSeoPrerenderHtml";
 import { SEO_BASE_URL } from "./seoConstants";
 import { buildSeoContentPrerenderBody } from "./seoContentPrerenderHtml";
-import { applySeoToHtml, canonicalUrl, injectPrerenderBody, seoPageToHeadInput } from "./seoHtml";
+import {
+  applyAppShellNoIndex,
+  applySeoToHtml,
+  canonicalUrl,
+  injectPrerenderBody,
+  seoPageToHeadInput,
+} from "./seoHtml";
 
 const MINIMAL_HTML = `<!doctype html>
 <html lang="en">
@@ -312,5 +318,25 @@ describe("prerendered body theme", () => {
     for (const path of ["/privacy", "/terms", PDF_TO_FLASHCARDS_PAGE.path]) {
       expect(buildPublicSeoPrerenderBody(path), path).not.toContain(LIGHT_PIN);
     }
+  });
+});
+
+describe("app shell noindex", () => {
+  it("marks app.html noindex, nofollow and removes the root canonical tag", () => {
+    const template = `<!doctype html><html><head>
+      <link rel="canonical" href="https://better-memory.com/" />
+      <meta name="robots" content="index, follow" />
+      <meta name="googlebot" content="index, follow" />
+    </head><body><div id="root"></div></body></html>`;
+    const out = applyAppShellNoIndex(template);
+    expect(out).toContain('name="robots" content="noindex, nofollow"');
+    expect(out).toContain('name="googlebot" content="noindex, nofollow"');
+    expect(out).not.toContain('rel="canonical"');
+  });
+
+  it("marks homepage prerendered app entry links rel=nofollow", () => {
+    const body = buildPublicSeoPrerenderBody("/");
+    expect(body).toContain('<a href="/home" rel="nofollow"');
+    expect(body).toContain('<a href="/sign-in" rel="nofollow"');
   });
 });

@@ -65,4 +65,25 @@ describe("GEO/AEO crawler manifests (llms.txt, llms-full.txt, og-image, vercel r
       headers: { Location: "/compare/better-memory-vs-$1" },
     });
   });
+
+  it("allows crawlers to read noindex on /home and /sign-in and sets X-Robots-Tag on app shell routes", () => {
+    const robots = readFileSync(path.join(publicDir, "robots.txt"), "utf-8");
+    expect(robots).not.toMatch(/^Disallow:\s*\/home\b/m);
+    expect(robots).not.toMatch(/^Disallow:\s*\/sign-in\b/m);
+    expect(robots).toMatch(/^Disallow:\s*\/notebook\//m);
+    expect(robots).toMatch(/^Disallow:\s*\/api\//m);
+
+    const vercelConfig = JSON.parse(readFileSync(path.join(webRoot, "vercel.json"), "utf-8")) as {
+      routes: Array<{
+        src?: string;
+        dest?: string;
+        headers?: Record<string, string>;
+      }>;
+    };
+    const appShellRoutes = vercelConfig.routes.filter((r) => r.dest === "/app.html");
+    expect(appShellRoutes.length).toBeGreaterThanOrEqual(5);
+    for (const route of appShellRoutes) {
+      expect(route.headers?.["X-Robots-Tag"], route.src).toBe("noindex, nofollow");
+    }
+  });
 });

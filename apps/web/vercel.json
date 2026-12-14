@@ -31,6 +31,13 @@
       }
     },
     {
+      "src": "/app\\.html",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "continue": true
+    },
+    {
       "handle": "filesystem"
     },
     {
@@ -40,30 +47,51 @@
     },
     {
       "src": "/home/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/app.html"
     },
     {
       "src": "/billing/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/app.html"
     },
     {
       "src": "/sign-in/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/app.html"
     },
     {
       "src": "/folder/([^/]+)/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/app.html"
     },
     {
       "src": "/notebook/([^/]+)(/table/[^/]+|/report/[^/]+)?/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/app.html"
     },
     {
       "src": "/admin/feedback/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/app.html"
     },
     {
       "src": "/share/fork/([^/]+)/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/app.html"
     },
     {

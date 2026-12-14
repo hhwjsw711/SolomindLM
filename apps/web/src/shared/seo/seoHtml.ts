@@ -145,6 +145,14 @@ export function applySeoToHtml(
 
 const ROOT_DIV_PATTERN = /<div id="root">\s*<\/div>/;
 
+/** Mark the shared SPA app shell (app.html) noindex so app routes never enter search indexes. */
+export function applyAppShellNoIndex(html: string): string {
+  let out = html.replace(/\s*<link\s+rel="canonical"[^>]*\/?>/gi, "");
+  out = setMetaContent(out, "name", "robots", "noindex, nofollow");
+  out = setMetaContent(out, "name", "googlebot", "noindex, nofollow");
+  return out;
+}
+
 /** Inject static crawlable content inside #root before React hydrates. */
 export function injectPrerenderBody(html: string, bodyHtml: string): string {
   if (!ROOT_DIV_PATTERN.test(html)) {

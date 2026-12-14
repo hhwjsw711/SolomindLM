@@ -7,6 +7,7 @@ import { getIndexablePublicSeoPages } from "../src/shared/seo/publicSeoPages.ts"
 import { buildPublicSeoPrerenderBody } from "../src/shared/seo/publicSeoPrerenderHtml.ts";
 import { SEO_BASE_URL } from "../src/shared/seo/seoConstants.ts";
 import {
+  applyAppShellNoIndex,
   applySeoToHtml,
   injectPrerenderBody,
   seoPageToHeadInput,
@@ -27,7 +28,7 @@ const templateHtml = fs.readFileSync(indexPath, "utf-8");
 // authenticated/app routes (/home, /notebook/*, /sign-in, /billing) so refreshing them
 // never flashes the marketing landing page before React mounts.
 const appShellPath = path.join(distDir, "app.html");
-fs.writeFileSync(appShellPath, templateHtml, "utf-8");
+fs.writeFileSync(appShellPath, applyAppShellNoIndex(templateHtml), "utf-8");
 console.log(`[prerender-seo] Wrote clean app shell -> ${path.relative(distDir, appShellPath)}`);
 
 for (const page of getIndexablePublicSeoPages()) {
